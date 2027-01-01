@@ -1,0 +1,8 @@
+# Distribute the exact issued files across platforms, including CAD line endings.
+*.pdf binary
+*.dxf binary
+*.ifc binary
+docs/files/* binary linguist-generated
+docs/review-pdf.js -text -diff linguist-generated
+docs/index.html linguist-generated
+output/house/index.html linguist-generated

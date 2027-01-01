@@ -1,6 +1,6 @@
 # Eden Cottage
 
-**[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [Five-second flyby](output/house/Flyby.mp4)
+**[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Downloads](https://jedix420.github.io/edencottage/#downloads) · [Review sheets](https://jedix420.github.io/edencottage/#review/A-101) · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [Five-second flyby](output/house/Flyby.mp4)
 
 ![The entrance and east elevation](output/house/Exterior.png)
 
@@ -20,6 +20,13 @@ The two main floors are about 2,797 sq ft combined. The above total excludes bal
 ## Review the design
 
 Use **Guided tour** for an overview or choose **Ground**, **First** or **Roof** and tap a room label. Tap the compass for a north-up plan view that lines up with the printed drawings. In **Walk**, drag to look and move with the joystick or W A S D. Use the west flight to go upstairs, turn at the landing, then continue up the east flight. The tour opens doors and lets the camera pass through low furnishings. Check physical clearances on the measured plan. See [viewer notes](web/README.md).
+
+### Return comments or CAD changes
+
+1. Open [Downloads](https://jedix420.github.io/edencottage/#downloads) on the phone or Mac. Choose the full PDF, the three plans or an individual PDF or JPEG. For editable files use the [engineering pack](https://jedix420.github.io/edencottage/files/Engineering-R01.zip). It includes the reference PDFs, DXFs, IFC4 model and a scale check guide.
+2. Select a drawing title to start a [review](https://jedix420.github.io/edencottage/#review/A-101). Zoom in, tap the location, describe the change with dimensions and units, then select **Save note**. Use the sheet menu to mark further drawings.
+3. Select **Marked PDF** to save the annotated sheets and linked notes. Send the file to the project owner. **Copy notes** gives you text and a link to each marked location for messaging. The browser keeps your saved notes locally. They are never posted to GitHub. A link by itself points to a location and contains no comment text.
+4. For edits in CAD, check scale against the written dimensions, retain R01 and return a separate revised file with a marked PDF or change list. Name the return with the base issue, discipline and sequence, for example `Plans-R01-Civil-01.dxf`. These are architectural concept drawings for coordination. Structural and construction drawings require separate professional design.
 
 | Files | Use |
 | --- | --- |
@@ -56,7 +63,7 @@ npm --prefix web run build
 npm --prefix web test
 ```
 
-For the renders and the complete PDF, run the following commands from the same project root. The video step renders 120 frames. The PDF uses the exterior and aerial images.
+For the renders and the complete PDF, run the following commands from the same project root. The video step renders 120 frames. The PDF uses the exterior and aerial images. The downloads step uses Poppler (pdftoppm) and libjpeg-turbo (cjpeg).
 
 ```sh
 BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
@@ -66,7 +73,9 @@ BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_mobile.py
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_elevations.py
 .venv/bin/python house/issue.py
+.venv/bin/python house/downloads.py
+npm --prefix web run build
 .venv/bin/python house/check.py
 ```
 
-GitHub Pages serves `docs/` on `main`. The web build writes matching standalone HTML files in `docs/` and `output/house/`. Commit both files, the scene and the corresponding source when publishing a revision. There is no remote asset dependency or telemetry in the viewer.
+GitHub Pages serves `docs/` on `main`. The web build writes matching standalone HTML files in `docs/` and `output/house/`. The tour runs offline. Downloads and review load drawings and the PDF writer on demand. Test the served directory using the [viewer instructions](web/README.md). Commit the source, both HTML files, scene, issued drawings, `docs/files/` and `docs/review-pdf.js` together. Keep the private survey and returned reviews out of the published files.

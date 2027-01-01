@@ -1,3 +1,4 @@
+import {library} from './library.js';
 import * as T from 'three';
 import {assemble} from './architecture.js';
 import {navigation,clamp,levelNames} from './navigation.js';
@@ -6,6 +7,10 @@ const model=__EDEN_SCENE__;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 const icons={
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  pen:'M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z',
+  open:'M13 4h7v7M20 4l-9 9M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4',
+  pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
   tag:'M3 4h8l10 10-7 7L3 11zM7 8h.1',play:'M6 4L20 12 6 20Z',stop:'M5 5H19V19H5Z',screen:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
   help:'M21 12A9 9 0 1 1 3 12 9 9 0 1 1 21 12ZM9.5 9a2.5 2.5 0 1 1 4.3 1.8c-1 1-1.8 1-1.8 2.7M12 16.5v.05',
   orbit:'M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM19 7c5 0 4.5 4-5.5 8.1S-1 16 5 11',
@@ -21,6 +26,8 @@ const icons={
 const svg=key=>'<svg viewBox="0 0 24 24" fill="'+(['play','stop'].includes(key)?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="'+icons[key]+'"/></svg>';
 all('[data-icon]').forEach(el=>el.innerHTML=svg(el.dataset.icon));
 
+let suspend=()=>0;
+const files=$('library');
 function start(){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.035,145),nav=navigation(model);
@@ -244,8 +251,13 @@ function start(){
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
     if(e.pointerId===stickId){stickId=null;dropKeys();}
   };
+  suspend=()=>{
+    stop();closeMenu();dropKeys();pointers.clear();stickId=null;
+    return level;
+  };
   const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   addEventListener('keydown',e=>{
+    if(files.open)return;
     if(e.key==='Escape'){closeMenu();stop();return;}
     if($('guide').open||e.metaKey||e.altKey||e.ctrlKey||!movement.includes(e.code))return;
     e.preventDefault();stop();closeMenu();keys.add(e.code);
@@ -303,7 +315,7 @@ function start(){
   let last=performance.now();
   function tick(now){
     const dt=clamp((now-last)/1000,0,.08);last=now;
-    if(!document.hidden){
+    if(!document.hidden&&!files.open){
       if(tour!==-1){
         const elapsed=(now-since)/1000;
         if(elapsed>5.5){
@@ -334,5 +346,8 @@ function start(){
 }
 try{start();}catch(e){
   console.error(e);
+  $('fallbackFiles').hidden=false;
   $('cover').querySelector('p').textContent='The 3D tour could not start. Open this file in a recent Safari or Chrome browser with WebGL 2 enabled.';
 }
+
+library({svg,suspend:()=>suspend()});

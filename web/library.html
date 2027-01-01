@@ -1,0 +1,99 @@
+<dialog id="library" aria-labelledby="libraryTitle">
+  <div class="libraryHead">
+    <div>
+      <div class="eyebrow">Eden Cottage &nbsp; / &nbsp; Concept R01</div>
+      <h2 id="libraryTitle">Project drawings</h2>
+    </div>
+    <div class="switcher" role="group" aria-label="Drawing tools">
+      <button id="filesView" type="button" aria-pressed="true"><i data-icon="download"></i>Downloads</button>
+      <button id="markView" type="button" aria-pressed="false"><i data-icon="pen"></i>Review sheets<span id="noteCount" hidden></span></button>
+    </div>
+    <button id="libraryClose" type="button" title="Close drawings" aria-label="Close drawings" autofocus><i data-icon="close"></i></button>
+  </div>
+  <div id="fileList">
+    <div id="filesGrid">
+      <section class="sets">
+        <div class="complete">
+          <div class="heroText">
+            <div class="eyebrow">Complete set &nbsp; / &nbsp; 9 sheets</div>
+            <h3>Eden Cottage</h3>
+            <div class="heroActions">
+              <a class="heroDL" aria-label="Download complete Eden Cottage PDF" data-file="Eden-Cottage.pdf"><i data-icon="download"></i>PDF <span data-mb="Eden-Cottage.pdf"></span></a>
+              <a class="openDoc" data-file="Eden-Cottage.pdf" data-open>View PDF<i data-icon="open"></i></a>
+            </div>
+          </div>
+          <img id="coverThumb" alt="" width="520" height="368">
+        </div>
+        <div class="batchFiles" id="setsList"></div>
+      </section>
+      <section class="sheets">
+        <h3>Individual sheets</h3>
+        <p>Select a title to zoom in and pin a comment.</p>
+        <div id="sheetList"></div>
+        <div class="reviewGuide"><i data-icon="pin"></i><div><b>Suggest a change</b>
+          <p>Mark the spot, add a note and share the marked PDF. For CAD edits, return a revised DXF with your changes listed.</p>
+        </div></div>
+      </section>
+      <section class="cad">
+        <h3>Editable drawings &amp; model</h3>
+        <div id="editList"></div>
+      </section>
+    </div>
+    <div class="fileFoot"><strong>Check scale</strong> &nbsp;The main house measures 11,800 × 11,500 mm in CAD. Use written dimensions. JPEGs are for viewing.<br>Concept review only. Structural and construction drawings are outside this set.</div>
+  </div>
+  <div id="review" hidden>
+    <div class="sheetPane">
+      <div class="sheetTools">
+        <select id="sheetPicker" aria-label="Drawing sheet"></select>
+        <div class="magnify">
+          <button id="sheetOut" aria-label="Zoom out of drawing" title="Zoom out"><i data-icon="minus"></i></button>
+          <button id="sheetFit" aria-label="Fit sheet" title="Fit sheet"><i data-icon="screen"></i></button>
+          <button id="sheetIn" aria-label="Zoom in on drawing" title="Zoom in"><i data-icon="plus"></i></button>
+        </div>
+      </div>
+      <div id="paperView" tabindex="0" role="group" aria-label="Drawing. Click to mark a spot. Or use arrow keys to pan, plus or minus to zoom and Enter to pin at the centre.">
+        <div id="paper" hidden>
+          <img id="drawingImage" draggable="false" alt="">
+          <div id="markers"></div>
+        </div>
+        <div class="cross" aria-hidden="true"></div>
+        <div id="paperState" role="status">Loading sheet…</div>
+      </div>
+      <div class="sheetHint">
+        <span id="gestureHint">Tap to pin · Drag to pan · Pinch or scroll to zoom</span>
+        <a id="rawSheet" target="_blank" rel="noopener">Open PDF<i data-icon="open"></i></a>
+      </div>
+    </div>
+    <div class="reviewRail">
+      <form id="noteForm" hidden>
+        <div class="captionRow"><b id="editingPin"></b><button type="button" class="plain" id="cancelPin">Cancel</button></div>
+        <label for="remark">What would you change?</label>
+        <textarea id="remark" required maxlength="420" rows="4" placeholder="Describe the change and any dimensions, including units."></textarea>
+        <small>Tap another spot to move this pin.</small>
+        <div class="captionRow">
+          <button class="plain" type="button" id="removePin" hidden>Delete</button>
+          <button class="solid" type="submit" id="savePin" disabled>Save note</button>
+        </div>
+      </form>
+      <div id="reviewBook">
+        <div class="commentHead"><h3>Review notes</h3><span id="commentTotal"></span></div>
+        <div id="noNotes"><i data-icon="pin"></i>
+          <p>Tap a spot on the drawing to add your first note. You can mark several sheets in one review.</p>
+        </div>
+        <div id="comments"></div>
+        <div id="exportBox">
+          <label for="author">Reviewer <span>(optional)</span></label>
+          <input type="text" id="author" autocomplete="off" placeholder="Name or initials" maxlength="60">
+          <div class="exportButtons">
+            <button id="pdfNotes" class="solid" disabled><i data-icon="download"></i><span>Marked PDF</span></button>
+            <button id="copyNotes" class="outlined" disabled>Copy notes</button>
+          </div>
+          <button id="sendNotes" class="outlined" hidden>Share marked PDF</button>
+          <small id="privacy">Saved in this browser only. Send the marked PDF or copied notes to the owner.</small>
+          <button id="clearReview" class="plain" hidden>Clear this review</button>
+        </div>
+      </div>
+      <div id="reviewStatus" role="status" aria-live="polite" hidden></div>
+    </div>
+  </div>
+</dialog>

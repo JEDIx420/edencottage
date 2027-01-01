@@ -2,6 +2,7 @@
 import json
 import math
 import subprocess
+from shutil import copyfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -82,6 +83,13 @@ def pack(name,items):
         for item in items:z.write(out/item,item)
     with ZipFile(dest) as z:assert z.testzip() is None
     print(dest.name,len(items),'files')
-pack('Engineering',['Eden-Cottage.pdf','Plans.pdf','Plans.dxf','Site-and-elevations.dxf','Eden-Cottage.ifc'])
+# The local and website handoffs should contain identical drawings and scale notes.
+engineering=root/'docs/files/Engineering-R01.zip'
+with ZipFile(engineering) as z:
+    assert z.testzip() is None and 'README.txt' in z.namelist()
+    for name in ['Eden-Cottage.pdf','Plans.pdf','Plans.dxf','Site-and-elevations.dxf','Eden-Cottage.ifc']:
+        assert z.read(name)==(out/name).read_bytes(), f'Rebuild website drawings via house/downloads.py for {name}'
+copyfile(engineering,out.parent/'Eden-Cottage-Engineering-R01.zip')
+print('Engineering pack matched the local issue.')
 pack('Family',['Eden-Cottage.pdf','index.html','Exterior.png','Garden.png','Flyby.mp4','Eden-Cottage.usdz','Eden-Cottage.glb']+
      ['Elevations/'+n+'.png' for n in ['North','East','South','West']])

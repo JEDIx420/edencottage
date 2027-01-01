@@ -1,0 +1,202 @@
+"""Publish an allowlisted copy of the local R01 issue to docs/files/.
+
+Run with the project's Python environment after house/issue.py. Poppler
+(pdftoppm) renders the sheets. libjpeg-turbo (cjpeg) encodes RGB rasters
+with no chroma subsampling, preserving fine coloured drawing lines.
+"""
+
+import math
+from pathlib import Path
+import re
+from shutil import copyfile, which
+from struct import pack
+from subprocess import run
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
+
+import ezdxf
+import ifcopenshell
+from PIL import Image, JpegImagePlugin
+from pypdf import PdfReader, PdfWriter
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "output/house"
+DEST = ROOT / "docs/files"
+DPI = 240
+ISSUE = "Eden-Cottage.pdf"
+PLANS = "Plans.pdf"
+MODEL = "Eden-Cottage.ifc"
+DXFS = ("Plans.dxf", "Site-and-elevations.dxf")
+ORIGINALS = (ISSUE, PLANS, *DXFS, MODEL)
+SHEETS = {
+    "S-01": "Site and approach",
+    "A-101": "Ground floor",
+    "A-102": "First floor",
+    "A-103": "Roof terrace",
+    "A-201": "North and east elevations",
+    "A-202": "South and west elevations",
+    "A-301": "Stair and roof section",
+}
+PLAN_JPEGS = ("A-101.jpg", "A-102.jpg", "A-103.jpg")
+
+HANDOFF = """Eden Cottage | R01 | Thirumala, Thiruvananthapuram
+Architectural concept for coordination only
+No professional sign-off or permit approval. Do not use for construction.
+
+Files
+Eden-Cottage.pdf contains the full nine-page A3 concept set.
+Plans.pdf contains the three A3 plans at 1:60. Print at 100%.
+Plans.dxf contains the ground floor, first floor and roof terrace.
+Site-and-elevations.dxf contains the site, four elevations and section.
+Eden-Cottage.ifc is the IFC4 building and carport coordination model.
+It excludes building services, landscaping and loose furniture.
+
+Before editing
+Open each DXF in model space at 1:1 in millimetres. Check that the main
+outside wall width measures 11800 mm and depth measures 11500 mm.
+Compare text, layers, door swings and dimensions with the matching PDF.
+The ground plan uses the northwest wall corner as (0,0) with north up.
+First and roof plan origins are (20000,0) and (40000,0) respectively.
+The IFC uses the ground plan origin with positive Y north. Coordinates
+are local. The site outline and levels are provisional. Obtain field
+measurements and verify boundaries, levels, access and local requirements.
+
+Returning revisions
+Keep the R01 files intact. Return a marked PDF and the revised DXF or IFC
+with a short change list. Name each return after the source, base revision,
+discipline and return number, for example Plans-R01-Civil-01.dxf and
+Plans-R01-Civil-01.pdf. Increment the last number on subsequent returns.
+Accepted changes must be reconciled with the design before a new issue.
+"""
+
+
+def require(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+def check_public(data, name):
+    # Check uncompressed text too. The exact originals must never be silently redacted.
+    private = rb"/Users/|/home/|[a-z]:[\\/]Users[\\/]|file://|[\w.+-]+@[\w.-]+\.[a-z]{2,}"
+    require(not re.search(private, data, re.I), f"Check private references in {name}")
+
+
+def pdf_check(path, count):
+    reader = PdfReader(path, strict=True)
+    require(len(reader.pages) == count, f"Unexpected page count in {path.name}")
+    require(not reader.attachments and not reader.xmp_metadata, f"Unexpected embedded data in {path.name}")
+    check_public(str(reader.metadata).encode(), path.name)
+    for page in reader.pages:
+        size = [float(n) * 25.4 / 72 for n in (page.mediabox.width, page.mediabox.height)]
+        require(page.rotation == 0 and abs(size[0]-420)<.1 and abs(size[1]-297)<.1,
+                f"Expected landscape A3 in {path.name}")
+        check_public(page.extract_text().encode(), path.name)
+    return reader
+
+
+def render(sheet, dest):
+    # pdftoppm is the only renderer. cjpeg encodes its PPM without resizing.
+    ppm = run(["pdftoppm", "-singlefile", "-r", str(DPI), str(sheet)],
+              check=True, capture_output=True).stdout
+    jpg = bytearray(run(["cjpeg", "-quality", "95", "-sample", "1x1", "-optimize",
+                         "-progressive", "-strict"], input=ppm, check=True,
+                        capture_output=True).stdout)
+    # The PPM stream has no DPI field. Restore physical sheet size in JFIF APP0.
+    require(jpg.startswith(b"\xff\xd8\xff\xe0\x00\x10JFIF\0"), "Expected a JFIF header")
+    jpg[13:18] = pack(">BHH", 1, DPI, DPI)
+    dest.write_bytes(jpg)
+    with Image.open(dest) as image:
+        image.load()
+        require(image.format=="JPEG" and image.mode=="RGB" and image.info["dpi"]==(DPI,DPI)
+                and image.size==tuple(math.ceil(mm*DPI/25.4) for mm in (420,297))
+                and JpegImagePlugin.get_sampling(image)==0 and not image.getexif()
+                and not image.info.get("comment"), f"Invalid sheet raster {dest.name}")
+
+
+def archive(path, members):
+    # Only explicit flat names and content, no host file paths, permissions or extra files.
+    with ZipFile(path, "w") as output:
+        for name, content in members.items():
+            entry = ZipInfo(name)
+            entry.compress_type = ZIP_STORED if name.endswith(".jpg") else ZIP_DEFLATED
+            output.writestr(entry, content)
+    with ZipFile(path) as check:
+        require(check.testzip() is None and check.namelist()==list(members)
+                and all(check.read(n)==data for n,data in members.items()),
+                f"Invalid archive {path.name}")
+
+
+def prepare(dest):
+    for name in ORIGINALS:
+        src = SOURCE/name
+        require(src.is_file() and not src.is_symlink(), f"Expected a regular file at {src}")
+        copyfile(src, dest/name)
+        data = (dest/name).read_bytes()
+        require(data == src.read_bytes(), f"Source changed during copy of {name}")
+        if name.endswith((".ifc", ".dxf")):
+            check_public(data, name)
+    for name in DXFS:
+        drawing = ezdxf.readfile(dest/name)
+        audit = drawing.audit()
+        dims = {round(entity.get_measurement()) for entity in drawing.modelspace().query("DIMENSION")}
+        require(drawing.units==4 and not audit.has_errors and not audit.has_fixes
+                and {11800,11500} <= dims, f"Unexpected units, dimensions or audit findings in {name}")
+    ifc = ifcopenshell.open(str(dest/MODEL))
+    require(ifc.schema=="IFC4" and len(ifc.by_type("IfcBuildingStorey"))==3
+            and "R01" in ifc.by_type("IfcProject")[0].Name, "Unexpected IFC issue")
+
+    full = pdf_check(dest/ISSUE, 9)
+    plans = pdf_check(dest/PLANS, 3)
+    run(["pdftoppm", "-f", "1", "-l", "1", "-singlefile", "-scale-to", "520",
+         "-jpeg", "-jpegopt", "quality=92,optimize=y", str(dest/ISSUE), str(dest/"cover")],
+        check=True)
+    with Image.open(dest/"cover.jpg") as preview:
+        preview.load()
+        require(preview.format=="JPEG" and preview.width==520 and preview.height in (367,368)
+                and not preview.getexif(), "Check cover preview")
+    for page, (code,title) in zip(full.pages[1:8], SHEETS.items(), strict=True):
+        text = page.extract_text()
+        require(code in text and "R01" in text and "NOT FOR CONSTRUCTION" in text,
+                f"Wrong sheet or missing revision note for {code}")
+        if code+".jpg" in PLAN_JPEGS:
+            plan = plans.pages[PLAN_JPEGS.index(code+".jpg")]
+            require(plan.get_contents().get_data() == page.get_contents().get_data(),
+                    f"The standalone plan differs from the issue at {code}")
+        sheet = dest/(code+".pdf")
+        writer = PdfWriter()
+        writer.add_page(page)
+        writer.add_metadata({"/Title":f"Eden Cottage | {code} | {title} | R01","/Author":"Eden Cottage"})
+        with sheet.open("wb") as output:
+            writer.write(output)
+        extracted = pdf_check(sheet, 1).pages[0]
+        require(extracted.get_contents().get_data()==page.get_contents().get_data()
+                and extracted.extract_text()==text, f"Page mismatch for {code}")
+        render(sheet, dest/(code+".jpg"))
+
+    archive(dest/"Engineering-R01.zip", {
+        "README.txt": HANDOFF.encode("utf-8"),
+        **{name:(dest/name).read_bytes() for name in ORIGINALS},
+    })
+    archive(dest/"Plans-JPEG-R01.zip", {name:(dest/name).read_bytes() for name in PLAN_JPEGS})
+
+
+def main():
+    for command in ("pdftoppm", "cjpeg"):
+        require(which(command), f"Missing {command}. Install Poppler and libjpeg-turbo.")
+    scratch = ROOT/"tmp/house"
+    scratch.mkdir(parents=True,exist_ok=True)
+    with TemporaryDirectory(prefix="downloads-",dir=scratch) as staging:
+        stage = Path(staging)
+        prepare(stage)
+        files = sorted(stage.iterdir())
+        size = sum(p.stat().st_size for p in files)
+        require(size < 90_000_000, "Downloads exceed the 90 MB budget")
+        DEST.mkdir(parents=True,exist_ok=True)
+        for path in files:
+            print(f"{path.name:30} {path.stat().st_size:>12,} bytes")
+            path.replace(DEST/path.name)
+        print(f"{len(files)} downloads, {size:,} bytes")
+
+
+if __name__ == "__main__":
+    main()
