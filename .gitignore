@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+tmp/
+*.blend[0-9]*
+.DS_Store
+node_modules/
+web/checks/
+.env
+.env.*
+*.log
+*.zip
+*.jpeg
+*.jpg
+output/pdf/
+output/pilot/

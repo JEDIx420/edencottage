@@ -1,0 +1,313 @@
+import * as T from 'three';
+import {assemble} from './architecture.js';
+import {navigation,clamp,levelNames} from './navigation.js';
+
+const model=__EDEN_SCENE__;
+const $=id=>document.getElementById(id);
+const all=s=>[...document.querySelectorAll(s)];
+const icons={
+  tag:'M3 4h8l10 10-7 7L3 11zM7 8h.1',play:'M6 4L20 12 6 20Z',stop:'M5 5H19V19H5Z',screen:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
+  help:'M21 12A9 9 0 1 1 3 12 9 9 0 1 1 21 12ZM9.5 9a2.5 2.5 0 1 1 4.3 1.8c-1 1-1.8 1-1.8 2.7M12 16.5v.05',
+  orbit:'M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM19 7c5 0 4.5 4-5.5 8.1S-1 16 5 11',
+  walk:'M15.5 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM5.5 12l2-4 5-1 3.5 4 3 .5M12.5 7l-2 7 4 2.5 2 5M10 14l-2 5-3.5 2',
+  stack:'M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+  roof:'M3 20h18M4 17V7h16v10M2 7h20M9 7V4h6v3M8 12h8',
+  first:'M4 20V4h16v16zM4 12h16M7 8h10M7 9h10M7 7h10',
+  ground:'M4 20V4h16v16zM4 12h16M7 16h10M7 17h10M7 15h10',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  reset:'M4 5v6h6M4 11a8.2 8.2 0 1 1 2.5 7',
+  up:'M5 15l7-7 7 7',plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'M6 6l12 12M6 18L18 6'
+};
+const svg=key=>'<svg viewBox="0 0 24 24" fill="'+(['play','stop'].includes(key)?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="'+icons[key]+'"/></svg>';
+all('[data-icon]').forEach(el=>el.innerHTML=svg(el.dataset.icon));
+
+function start(){
+  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.035,145),nav=navigation(model);
+  const canvas=renderer.domElement;
+  $('stage').append(canvas);
+  const display=assemble(renderer,scene,model);
+  const floors=all('[data-level]'),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const cx=model.width/2,cy=model.depth/2;
+  let walking=false,level=-1,dirty=true,tour=-1,since=0;
+  let player,orbit,goal;
+  const keys=new Set(),pointers=new Map(),joy={x:0,y:0};
+  const point=new T.Vector3();
+  const hotspots=nav.places.filter(v=>v.room).sort((a,b)=>b.room.area-a.room.area).map(v=>{
+    const el=document.createElement('button');
+    el.textContent=v.name;
+    el.title='Enter '+v.name;
+    el.onclick=()=>visit(v);
+    $('tags').append(el);
+    const [x,y]=v.room.label;
+    return {el,level:v.level,anchor:new T.Vector3(x,model.heights[v.level]+1.1,y),width:0};
+  });
+  let labels=true;
+  $('labels').onclick=()=>{
+    labels=!labels;
+    $('labels').setAttribute('aria-pressed',labels);
+    dirty=true;
+  };
+  function labelRooms(){
+    const hidden=walking||level===-1;
+    $('labels').hidden=hidden;
+    $('tags').hidden=!labels||hidden||orbit.pitch<.81;
+    if($('tags').hidden)return;
+    const occupied=[];
+    for(const tag of hotspots){
+      const {el,anchor}=tag;
+      if(tag.level!==level){el.hidden=true;continue;}
+      point.copy(anchor).project(cam);
+      const x=(1+point.x)*innerWidth/2,y=(1-point.y)*innerHeight/2;
+      const w=(innerWidth<760?5.2:6.3)*el.textContent.length/2+14;
+      const visible=x>w+6&&x<innerWidth-w-6&&y>84&&y<innerHeight-119&&point.z<1&&
+        !occupied.some(([a,b,c])=>Math.abs(b-y)<31&&Math.abs(a-x)<w+c+5);
+      el.hidden=!visible;
+      if(visible){
+        occupied.push([x,y,w]);
+        el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';
+      }
+    }
+  }
+  const showStates=()=>{
+    document.body.classList.toggle('walking',walking);
+    $('orbit').setAttribute('aria-pressed',!walking);
+    $('walk').setAttribute('aria-pressed',walking);
+    $('tour').setAttribute('aria-pressed',tour!==-1);
+    $('tour').querySelector('span').textContent=tour===-1?'Guided tour':'Stop';
+    $('tour').setAttribute('aria-label',tour===-1?'Guided tour':'Stop tour');
+    $('tour').querySelector('i').innerHTML=svg(tour===-1?'play':'stop');
+    $('hint').textContent=tour!==-1?'Guided tour   ·   '+(tour+1)+' / '+model.views.length+'   ·   '+model.views[tour].name:
+      walking?'W A S D to move   ·   Drag to look   ·   Doors open':
+        (level===-1?'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan':'Cutaway   ·   Select a room to enter');
+    floors.forEach(el=>el.setAttribute('aria-pressed',+el.dataset.level===level));
+    display(level,walking);
+    dirty=true;
+  };
+  function closeMenu(){
+    $('places').hidden=true;
+    $('rooms').setAttribute('aria-expanded',false);
+    $('hint').style.visibility='';
+    $('guide').close();
+  }
+  function stop(){
+    if(tour!==-1){tour=-1;showStates();}
+  }
+  function dropKeys(){
+    keys.clear();joy.x=joy.y=0;
+    $('stick').firstElementChild.style.transform='';
+  }
+  function curtain(){
+    if(reduced)return;
+    $('stage').animate([{opacity:.38,filter:'blur(5px)'},{opacity:1,filter:'none'}],{duration:420,easing:'ease-out'});
+  }
+  function fit(l){
+    const portrait=innerHeight>innerWidth;
+    const aim=l===-1?3.2:model.heights[l]+1.04;
+    const pitch=l===-1?.185:1.218;
+    const fov=portrait?53:36;
+    const halfWidth=l===-1?9.65:8.15;
+    const distance=Math.max(l===-1?28.5:27.2,halfWidth/(Math.tan(fov*Math.PI/360)*cam.aspect));
+    return {x:cx,y:cy-.4,z:aim,azimuth:l===-1?Math.PI-.605:Math.PI-.185,pitch,distance,fov};
+  }
+  function orbitAt(l,snap=false){
+    closeMenu();stop();dropKeys();
+    const jump=walking;
+    walking=false;level=l;goal=fit(l);
+    if(snap||jump||reduced){orbit={...goal};if(jump)curtain();}
+    else goal.azimuth=orbit.azimuth+Math.atan2(Math.sin(goal.azimuth-orbit.azimuth),Math.cos(goal.azimuth-orbit.azimuth));
+    showStates();
+  }
+  function visit(view,animate=true){
+    const [x,y,z]=view.eye,[a,b,c]=view.target;
+    closeMenu();dropKeys();
+    walking=true;level=view.level;
+    player={x,y,preset:view,floor:model.heights[level],height:z,level,flight:null,yaw:Math.atan2(a-x,b-y),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))};
+    if(animate)curtain();
+    showStates();
+  }
+  function enter(l){
+    stop();visit(nav.places.find(v=>v.level===l&&(l!==0||v.name==='Living')));
+  }
+  function tourVisit(i){
+    tour=i;since=performance.now();
+    visit(nav.places[tour]);
+    if(!reduced)player.yaw-=.22;
+  }
+  for(let l=0;l<=2;l++){
+    const title=document.createElement('h3');title.textContent=levelNames[l];$('placeList').append(title);
+    for(const v of nav.places.filter(p=>p.level===l)){
+      const b=document.createElement('button');
+      b.textContent=v.name;
+      if(v.room){const a=document.createElement('span');a.textContent=v.room.area.toFixed(1)+' m²';b.append(a);}
+      b.onclick=()=>{stop();visit(v);};
+      $('placeList').append(b);
+    }
+  }
+  $('tour').onclick=()=>tour===-1?tourVisit(0):stop();
+  $('orbit').onclick=()=>orbitAt(level);
+  $('walk').onclick=()=>{if(!walking)enter(Math.max(0,level));else stop();};
+  $('reset').onclick=()=>orbitAt(-1);
+  $('rooms').onclick=()=>{
+    stop();
+    if(!$('places').hidden)return closeMenu();
+    $('places').hidden=false;
+    $('hint').style.visibility='hidden';
+    $('rooms').setAttribute('aria-expanded',true);
+    const heading=$('places').querySelectorAll('h3')[Math.max(level,0)];
+    $('placeList').scrollTop=heading.offsetTop-$('placeList').offsetTop-8;
+  };
+  $('help').onclick=()=>{stop();closeMenu();dropKeys();$('guide').showModal();};
+  all('[data-close]').forEach(b=>b.onclick=closeMenu);
+  $('guide').onclick=e=>{if(e.target===$('guide')&&(e.offsetX<0||e.offsetX>e.target.clientWidth||e.offsetY<0||e.offsetY>e.target.clientHeight))closeMenu();};
+  if(!document.fullscreenEnabled)$('screen').hidden=true;
+  $('screen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  floors.forEach(el=>el.onclick=()=>{
+    const l=+el.dataset.level;
+    if(walking&&l!==-1)enter(l);
+    else orbitAt(l);
+  });
+  function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,68);dirty=true;}
+  $('closer').onclick=()=>zoom(.81);
+  $('farther').onclick=()=>zoom(1.23);
+  function pan(dx,dy){
+    const a=goal.azimuth,m=goal.distance*Math.tan(goal.fov*Math.PI/360)*2/innerHeight;
+    goal.x=clamp(goal.x-m*(Math.cos(a)*dx+Math.sin(a)*dy),-5,20);
+    goal.y=clamp(goal.y+m*(Math.sin(a)*dx-Math.cos(a)*dy),-10,34);
+  }
+  const drag=(dx,dy,shift)=>{
+    if(walking){
+      player.yaw+=dx*.0045;
+      player.pitch=clamp(player.pitch+dy*.0045,-1.41,1.41);
+    }else if(shift)pan(dx,dy);
+    else{
+      goal.azimuth-=dx*.006;
+      goal.pitch=clamp(goal.pitch+dy*.005,.028,1.556);
+    }
+    dirty=true;
+  };
+  canvas.oncontextmenu=e=>e.preventDefault();
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(!walking)zoom(Math.exp(clamp(e.deltaY,-150,150)*.00144));
+  },{passive:false});
+  canvas.onpointerdown=e=>{
+    stop();closeMenu();canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===2||e.button===1||e.shiftKey});
+  };
+  canvas.onpointermove=e=>{
+    const a=pointers.get(e.pointerId);
+    if(!a)return;
+    const dx=e.clientX-a.x,dy=e.clientY-a.y;
+    if(pointers.size===1)drag(dx,dy,a.pan||e.shiftKey);
+    else if(!walking){
+      const b=[...pointers.values()].find(p=>p!==a);
+      const old=Math.hypot(a.x-b.x,a.y-b.y),now=Math.hypot(e.clientX-b.x,e.clientY-b.y);
+      if(now>6&&old>6)zoom(old/now);
+      pan(dx*.5,dy*.5);
+    }
+    a.x=e.clientX;a.y=e.clientY;
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
+  const stick=$('stick');
+  let stickId=null;
+  function stickMove(e){
+    if(e.pointerId!==stickId)return;
+    const rect=stick.getBoundingClientRect(),dx=e.clientX-rect.x-rect.width/2,dy=e.clientY-rect.y-rect.height/2;
+    const range=rect.width*.31,n=Math.max(range,Math.hypot(dx,dy));
+    joy.x=dx/n;joy.y=dy/n;
+    stick.firstElementChild.style.transform='translate('+joy.x*range+'px,'+joy.y*range+'px)';
+  }
+  stick.onpointerdown=e=>{stop();closeMenu();stick.setPointerCapture(e.pointerId);stickId=e.pointerId;stickMove(e);};
+  stick.onpointermove=stickMove;
+  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
+    if(e.pointerId===stickId){stickId=null;dropKeys();}
+  };
+  const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+  addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeMenu();stop();return;}
+    if($('guide').open||e.metaKey||e.altKey||e.ctrlKey||!movement.includes(e.code))return;
+    e.preventDefault();stop();closeMenu();keys.add(e.code);
+  });
+  addEventListener('keyup',e=>keys.delete(e.code));
+  addEventListener('blur',()=>{dropKeys();pointers.clear();});
+  const held=(...codes)=>Number(codes.some(code=>keys.has(code)));
+  function move(dt){
+    const side=joy.x+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft');
+    const forward=-joy.y+held('KeyW','ArrowUp')-held('KeyS','ArrowDown');
+    if(!side&&!forward)return;
+    if(!walking){drag(side*dt*-210,forward*dt*170,false);return;}
+    const speed=1.86*dt/Math.max(1,Math.hypot(side,forward)),a=player.yaw;
+    const dx=(forward*Math.sin(a)-side*Math.cos(a))*speed,dy=(forward*Math.cos(a)+side*Math.sin(a))*speed;
+    nav.move(player,dx,dy);
+    if(player.preset&&Math.hypot(player.x-player.preset.eye[0],player.y-player.preset.eye[1])>.37)player.preset=null;
+    if(level!==player.level){level=player.level;showStates();}
+    dirty=true;
+  }
+  function resize(){
+    renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth>750?1.6:2));
+    renderer.setSize(innerWidth,innerHeight);
+    cam.aspect=innerWidth/innerHeight;
+    if(!walking&&goal){
+      const next=fit(level);
+      goal.fov=next.fov;goal.distance=next.distance;
+    }
+    dirty=true;
+  }
+  function render(){
+    if(walking){
+      cam.fov=cam.aspect<.95?86:70;
+      const {x,y,height,yaw,pitch}=player;
+      cam.position.set(x,height,y);
+      point.set(Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch),Math.cos(pitch)*Math.cos(yaw)).add(cam.position);
+      cam.lookAt(point);
+      $('where').textContent=player.preset?.name||nav.describe(player);
+      $('location').textContent=levelNames[level];
+      nav.map(player,$('plan'));
+    }else{
+      const {x,y,z,azimuth,pitch,distance,fov}=orbit;
+      cam.fov=fov;
+      cam.position.set(x+distance*Math.cos(pitch)*Math.sin(azimuth),z+distance*Math.sin(pitch),y+distance*Math.cos(pitch)*Math.cos(azimuth));
+      cam.lookAt(x,z,y);
+    }
+    cam.updateProjectionMatrix();
+    renderer.render(scene,cam);
+    labelRooms();
+    dirty=false;
+  }
+  let last=performance.now();
+  function tick(now){
+    const dt=clamp((now-last)/1000,0,.08);last=now;
+    if(!document.hidden){
+      if(tour!==-1){
+        const elapsed=(now-since)/1000;
+        if(elapsed>5.5){
+          if(tour+1===model.views.length)stop();
+          else tourVisit(tour+1);
+        }else if(!reduced){player.yaw+=.08*dt;dirty=true;}
+      }
+      move(dt);
+      const blend=reduced?1:1-Math.exp(-13*dt);
+      if(!walking){
+        for(const k of Object.keys(goal)){
+          const diff=goal[k]-orbit[k];
+          if(diff){orbit[k]+=Math.abs(diff)<.00005?diff:diff*blend;dirty=true;}
+        }
+      }else{
+        const diff=player.floor+1.58-player.height;
+        if(Math.abs(diff)>.0001){player.height+=blend*diff;dirty=true;}
+      }
+      if(dirty)render();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize',resize);
+  resize();orbitAt(-1,true);render();
+  $('cover').style.opacity=0;
+  setTimeout(()=>$('cover').hidden=true,500);
+  requestAnimationFrame(tick);
+}
+try{start();}catch(e){
+  console.error(e);
+  $('cover').querySelector('p').textContent='The 3D tour could not start. Open this file in a recent Safari or Chrome browser with WebGL 2 enabled.';
+}
