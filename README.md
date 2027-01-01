@@ -1,12 +1,23 @@
 # Eden Cottage
 
-**[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Downloads](https://jedix420.github.io/edencottage/#downloads) · [Review sheets](https://jedix420.github.io/edencottage/#review/A-101) · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [Five-second flyby](output/house/Flyby.mp4)
+**[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Send feedback](https://jedix420.github.io/edencottage/#feedback) · [Downloads](https://jedix420.github.io/edencottage/#downloads) · [Review sheets](https://jedix420.github.io/edencottage/#review/A-101) · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [Five-second flyby](output/house/Flyby.mp4)
 
 ![The entrance and east elevation](output/house/Exterior.png)
 
-## Thirumala, Thiruvananthapuram · R01
+## Thirumala, Thiruvananthapuram · R02
 
-A two-storey tropical house with three bedrooms, an office that doubles as a cinema, five bathrooms, a furnished rooftop and a separate two-car canopy. The house occupies the northwestern part of the plot. A path from the east lane leads to the north entrance. The carport farther south keeps traffic away from the living-room frontage.
+A two-storey tropical house with three bedrooms, an office that doubles as a cinema, five bathrooms, a furnished rooftop and a separate two-car canopy. The house occupies the northwestern part of the plot. The entrance faces the east lane. The pedestrian gate, porch steps, 1.40 m front opening and foyer share a centreline. The separate driveway gate farther south serves the carport.
+
+[Walk in from the gate](https://jedix420.github.io/edencottage/#walk/east-gate) · [See the full plot](https://jedix420.github.io/edencottage/#site) · [Visit the kitchen](https://jedix420.github.io/edencottage/#walk/kitchen) · [See the garden](https://jedix420.github.io/edencottage/#walk/chicken-run)
+
+### What changed in R02
+
+- Continue west past the stair and turn north into the living area. The model passes a 1.20 m wide clearance check along this route with the gate and door open. The three porch steps remain. This is a geometric check only.
+- The former entrance is now a double-height window nook. The sofas sit by the north and west windows. The kitchen has a south-facing L-shaped counter with the middle kept open. Dining remains in the southeast.
+- A stone, plaster and timber boundary encloses the garden. The 3.50 × 5.00 m underground tank reservation sits west of the carport, clear of both vehicle paths. Two hatches are shown. Tank capacity, depth, structural support and drainage need engineering review.
+- At the far end, the 4 × 5 m wire-mesh chicken run includes an overhead mesh and a raised shelter. A separate guard surrounds the 3 × 2.4 m pond. Review water quality, drainage, bird welfare and barriers with local specialists.
+
+[Entrance detail](output/house/Entrance.png) · [Coop and pond](output/house/Pond-and-coop.png) · [Tank position](https://jedix420.github.io/edencottage/#walk/tank-access)
 
 | Floor | Arrangement | Approximate gross area |
 | --- | --- | ---: |
@@ -19,24 +30,28 @@ The two main floors are about 2,797 sq ft combined. The above total excludes bal
 
 ## Review the design
 
-Use **Guided tour** for an overview or choose **Ground**, **First** or **Roof** and tap a room label. Tap the compass for a north-up plan view that lines up with the printed drawings. In **Walk**, drag to look and move with the joystick or W A S D. Use the west flight to go upstairs, turn at the landing, then continue up the east flight. The tour opens doors and lets the camera pass through low furnishings. Check physical clearances on the measured plan. See [viewer notes](web/README.md).
+Choose **Walk** from the exterior to begin on the lane. Use **Guided tour** for an overview or choose **Ground**, **First** or **Roof** and tap a room label. Tap the compass for a north-up plan view that lines up with the printed drawings. In **Walk**, drag to look and move with the joystick or W A S D. Use the west flight to go upstairs, turn at the landing, then continue up the east flight. The tour opens doors and blocks the main furniture, garden enclosures and perimeter walls. Check physical clearances on the measured plan. See [viewer notes](web/README.md).
 
 ### Return comments or CAD changes
 
-1. Open [Downloads](https://jedix420.github.io/edencottage/#downloads) on the phone or Mac. Choose the full PDF, the three plans or an individual PDF or JPEG. For editable files use the [engineering pack](https://jedix420.github.io/edencottage/files/Engineering-R01.zip). It includes the reference PDFs, DXFs, IFC4 model and a scale check guide.
+1. Open [Downloads](https://jedix420.github.io/edencottage/#downloads) on the phone or Mac. Choose the full PDF, the three plans or an individual PDF or JPEG. For editable files use the [engineering pack](https://jedix420.github.io/edencottage/files/Engineering-R02.zip). It includes the reference PDFs, DXFs, IFC4 model and a scale check guide.
 2. Select a drawing title to start a [review](https://jedix420.github.io/edencottage/#review/A-101). Zoom in, tap the location, describe the change with dimensions and units, then select **Save note**. Use the sheet menu to mark further drawings.
-3. Select **Marked PDF** to save the annotated sheets and linked notes. Send the file to the project owner. **Copy notes** gives you text and a link to each marked location for messaging. The browser keeps your saved notes locally. They are never posted to GitHub. A link by itself points to a location and contains no comment text.
-4. For edits in CAD, check scale against the written dimensions, retain R01 and return a separate revised file with a marked PDF or change list. Name the return with the base issue, discipline and sequence, for example `Plans-R01-Civil-01.dxf`. These are architectural concept drawings for coordination. Structural and construction drawings require separate professional design.
+3. Choose [Feedback](https://jedix420.github.io/edencottage/#feedback) to send a general suggestion or include the saved pins. Check the preview, optionally add your name, then press **Submit feedback**. Keep the reference number. Only the project team can read submissions. You can still use **Marked PDF** or **Copy notes** for your own record.
+4. For edits in CAD, check scale against the written dimensions, retain R02 and return a separate revised file with a marked PDF or change list. Name the return with the base issue, discipline and sequence, for example `Plans-R02-Civil-01.dxf`. These are architectural concept drawings for coordination. Structural and construction drawings require separate professional design.
 
 | Files | Use |
 | --- | --- |
 | [Presentation and drawings](output/house/Eden-Cottage.pdf) | A3 sheets with site layout, areas, plans, four elevations, stair section and design decisions. The plans print at 1:60 on A3 at 100%. |
 | [Plan DXF](output/house/Plans.dxf) · [Site, elevations and section DXF](output/house/Site-and-elevations.dxf) | Editable DXF R2010, drawn in millimetres at 1:1. Measure the main wall width as 11,800 mm and depth as 11,500 mm. The three plan origins are offset 20,000 mm along X. Site coordinates are local and cannot be used for setting out. |
-| [IFC4](output/house/Eden-Cottage.ifc) | Building elements for coordination, with doors, windows, stairs, balconies, roof, railings, screens and carport. Services, decorative details, planting and loose furniture are excluded. |
+| [IFC4](output/house/Eden-Cottage.ifc) | Building elements for coordination, with doors, windows, stairs, balconies, roof, railings, screens, carport, enclosure walls, gates, tank reservation, run and pond. Services, planting and loose furniture are excluded. |
 | [Blender](output/house/Eden-Cottage.blend) · [GLB](output/house/Eden-Cottage.glb) · [USDZ](output/house/Eden-Cottage.usdz) | Edit the render scene in Blender or inspect the presentation model in a compatible viewer. USDZ is for Apple Quick Look. |
 | [Garden and parking](output/house/Garden.png) · [Elevations](output/house/Elevations/) | Exterior images for family review. Orthographic views omit trees at grade, boundary walls and the detached carport for visibility. |
 
 ![The roof, garden and covered parking](output/house/Garden.png)
+
+## Feedback privacy
+
+The viewer sends suggestions to a separate Netlify Forms project only on explicit submission. Opening the site or saving a pin does not publish a note. The inbox is available in the signed-in project dashboard. The source repository contains the static form and its submission code. It has no inbox credentials or submissions. For maintenance, see [the feedback guide](feedback/README.md).
 
 ## Assumptions and limits
 
@@ -48,7 +63,7 @@ The DXFs have been reopened and audited in ezdxf. Their appearance in the engine
 
 ## Rebuild
 
-The design scripts are authoritative for R01. Read the [coordinate and geometry notes](house/schema.md) before editing. The [earlier pilot](pilot/README.md) contains a separate fictional test room. Its outputs do not belong to this house.
+The design scripts are authoritative for R02. Read the [coordinate and geometry notes](house/schema.md) before editing. The [earlier pilot](pilot/README.md) contains a separate fictional test room. Its outputs do not belong to this house.
 
 On the original Mac the toolchain uses Python 3.12 with uv, Node.js 24, Blender 5.2 LTS, FFmpeg, and the PT Sans and PT Serif collections in the macOS supplemental fonts directory. Rebuilding replaces generated files. Save edited copies separately.
 
@@ -72,6 +87,7 @@ BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render.py -- --video
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_mobile.py
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_elevations.py
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_details.py
 .venv/bin/python house/issue.py
 .venv/bin/python house/downloads.py
 npm --prefix web run build

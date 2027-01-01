@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import ezdxf
 import ifcopenshell
 from pypdf import PdfReader
-from shapely.geometry import Polygon,box
+from shapely.geometry import Polygon,box,LineString
 from shapely.affinity import rotate
 
 root = Path(__file__).resolve().parents[1]
@@ -25,6 +25,32 @@ assert plot.contains(box(5.14,15.08,11.58,21.36))
 assert sum('Bath ' in r['name'] for r in data['rooms'])==4
 assert sum('Common bath' in r['name'] for r in data['rooms'])==1
 assert sum('Bedroom ' in r['name'] for r in data['rooms'])==3
+# Check the R02 entry against the actual modeled geometry, including open gate leaves,
+# passage furniture, the fixed door jambs and stair rails. The door leaf opens inward.
+site=data['site']
+entry=next(w for w in data['walls'] if w['level']==0 and w['a']==[11.7,.2])
+door=next(o for o in entry['openings'] if o['kind']=='door')
+axis=entry['a'][1]+door['start']+door['w']/2
+assert abs(axis-site['entryAxis'])<1e-5 and abs(axis-sum(site['pedestrianGate'][1::2])/2)<1e-5
+assert not any(o['name'] in ('Island','Stool','Buffet') for o in data['objects'])
+for key in ['tank','pondGuard','run']:
+    assert plot.contains(box(*site[key]))
+assert not box(*site['tank']).intersects(box(5.14,15,15.01,21.45))
+assert box(*site['run']).disjoint(box(*site['pondGuard']))
+route=LineString([(16.4,axis),(3.93,axis),(3.93,4.20),(3.60,3.31),(3.60,2.05)])
+clearance=10
+for o in data['objects']:
+    if o['level']>0 or 'center' not in o:continue
+    if o['name'] in ('Door leaf','Pull','Timber joint'):continue
+    cx,cy,cz=o['center']
+    dx,dy,dz=o['size']
+    # Ignore the floor finishes, steps and overhead canopy.
+    if cz-dz/2>=2.10 or cz+dz/2<=.026:continue
+    footprint=rotate(box(cx-dx/2,cy-dy/2,cx+dx/2,cy+dy/2),o['angle'])
+    d=route.distance(footprint)
+    clearance=min(clearance,d)
+    assert d>=.60,(o['name'],cx,cy,d)
+print(f'Gate to living room test passed with a 1.20 m strip. Closest fixed geometry {clearance:.3f} m from centreline.')
 # Door clearance check on rigid above-floor parts. It does not model body clearance.
 for wall in data['walls']:
     x,y=wall['a']
@@ -66,7 +92,7 @@ for file in ('Plans','Site-and-elevations'):
     assert 11800 in dims and 11500 in dims
     print(file,len(dims),'native dimensions')
 model=ifcopenshell.open(str(out/'Eden-Cottage.ifc'))
-assert len(model.by_type('IfcWall'))==len(data['walls'])
+assert sum((w.Tag or '').startswith('WALL-') for w in model.by_type('IfcWall'))==len(data['walls'])
 assert len(model.by_type('IfcBuildingStorey'))==3
 assert len(model.by_type('IfcOpeningElement'))==sum(len(w['openings']) for w in data['walls'])
 assert len(model.by_type('IfcStairFlight'))==4
@@ -78,18 +104,18 @@ for f in out.rglob('*'):
     if f.is_file():assert b'/Users/' not in f.read_bytes(), f
 print('Model, drawing, film and HTML checks passed.')
 def pack(name,items):
-    dest=out.parent/('Eden-Cottage-'+name+'-R01.zip')
+    dest=out.parent/('Eden-Cottage-'+name+'-R02.zip')
     with ZipFile(dest,'w',ZIP_DEFLATED) as z:
         for item in items:z.write(out/item,item)
     with ZipFile(dest) as z:assert z.testzip() is None
     print(dest.name,len(items),'files')
 # The local and website handoffs should contain identical drawings and scale notes.
-engineering=root/'docs/files/Engineering-R01.zip'
+engineering=root/'docs/files/Engineering-R02.zip'
 with ZipFile(engineering) as z:
     assert z.testzip() is None and 'README.txt' in z.namelist()
     for name in ['Eden-Cottage.pdf','Plans.pdf','Plans.dxf','Site-and-elevations.dxf','Eden-Cottage.ifc']:
         assert z.read(name)==(out/name).read_bytes(), f'Rebuild website drawings via house/downloads.py for {name}'
-copyfile(engineering,out.parent/'Eden-Cottage-Engineering-R01.zip')
+copyfile(engineering,out.parent/'Eden-Cottage-Engineering-R02.zip')
 print('Engineering pack matched the local issue.')
-pack('Family',['Eden-Cottage.pdf','index.html','Exterior.png','Garden.png','Flyby.mp4','Eden-Cottage.usdz','Eden-Cottage.glb']+
+pack('Family',['Eden-Cottage.pdf','index.html','Exterior.png','Garden.png','Entrance.png','Pond-and-coop.png','Flyby.mp4','Eden-Cottage.usdz','Eden-Cottage.glb']+
      ['Elevations/'+n+'.png' for n in ['North','East','South','West']])

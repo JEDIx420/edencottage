@@ -8,24 +8,28 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 - Select Ground, First or Roof to lift the higher levels. Tap a label to enter. The tag icon hides the labels. Tap the compass to align the plan with north at the top.
 - Walk with the joystick or W A S D and drag to look. Doors and sliding panels open in Walk mode. Use Rooms to jump directly to a space. Selecting a level while walking jumps straight to that floor.
 - Approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
+- Walk from **East gate** through the pedestrian gate and foyer, continue west past the stair and turn north toward Living. Exterior destinations include the carport, tank access, chicken run and pond. Use the compass in the All view to see the entire property.
 - Start Guided tour for a sequence of room views. Drag or press Stop to explore on your own. The circular arrow resets the exterior.
 
 ## Drawing review
 
 Open [Downloads](https://jedix420.github.io/edencottage/#downloads) and tap the title of one of seven sheets. [Ground floor](https://jedix420.github.io/edencottage/#review/A-101) opens A-101 directly. Use the zoom buttons, wheel or pinch. Drag to pan, then tap to pin a location. For keyboard access, focus the drawing, zoom with + or −, use the arrow keys and press Enter to pin at the centre. A second tap moves a pin while the editor is open. Select a saved pin or its note to edit or delete it.
 
+Choose **Send feedback** or open [Feedback](https://jedix420.github.io/edencottage/#feedback). To send a general suggestion, type in the box. To include existing pins, check the list and keep **Include saved notes** on. The optional reviewer name is shared between the two panels. Click **Submit feedback** to send to the private inbox. Keep the reference in case you need to follow up. Direct submission is available on the published site.
+
 **Marked PDF** keeps the A3 sheets with numbered markers and adds a linked A4 log for each reviewed sheet. Send the downloaded PDF by email or messaging. Compatible phones also offer **Share marked PDF**. **Copy notes** includes links with the sheet ID and coordinates measured from its top-left corner. These fractions identify positions on the sheet, not dimensions on site. Copying a location URL alone does not transfer the note text.
 
-Saved notes and the optional reviewer name use local browser storage for this revision. They can be lost if browser data is cleared. Save and send the PDF before using **Clear this review** on a shared device. There is no submission service or telemetry. The site only requests published assets.
+Saved notes and the optional reviewer name use local browser storage for this revision. They can be lost if browser data is cleared. Save and send the PDF before using **Clear this review** on a shared device. Submission loads a separate form on demand and sends the fields selected in the Feedback pane to Netlify Forms. General comments are held in the open tab. See [the feedback guide](../feedback/README.md).
 
 ## Rebuild and test
 
-Use Node.js and npm from the project root. The checked-in drawings are sufficient to build the viewer. When the R01 drawings change, first regenerate the issue and run `.venv/bin/python house/downloads.py` as described in the [project README](../README.md).
+Use Node.js and npm from the project root. The checked-in drawings are sufficient to build the viewer. When the R02 drawings change, first regenerate the issue and run `.venv/bin/python house/downloads.py` as described in the [project README](../README.md).
 
 ```sh
 npm --prefix web ci
 npm --prefix web run build
 npm --prefix web test
+node web/check-feedback.mjs
 ```
 
 The build reads `scene.json` and `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
@@ -38,4 +42,4 @@ python3 -m http.server --bind 127.0.0.1 --directory docs 8341
 
 In a second terminal, run `node web/check-library.mjs`. It compares the 21 downloads with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
 
-The visualization keeps plan coordinates in metres. Site context, planting, textures, light and furniture are illustrative. Walk mode checks walls, openings, guards and selected tall objects. It allows walking through low furnishings. A professional should check clearances and accessibility separately. Three.js and font license texts are embedded in the HTML.
+The visualization keeps plan coordinates in metres. Site context, planting, textures, light and furniture are illustrative. Walk mode checks walls, openings, guards and major furniture, including sofas and dining chairs. Decorative items and vegetation remain illustrative. A professional should check clearances and accessibility separately. Three.js and font license texts are embedded in the HTML.

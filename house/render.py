@@ -6,10 +6,10 @@ The default saves GLB, BLEND and Exterior.png. Append --models for models only,
 same design and framing. The --draft flag previews either main or garden view.
 """
 from pathlib import Path
-import json, math, random, os, sys
+import json, random, sys
 from math import sin, cos, radians, pi
 import bpy, bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector
 
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(base/'house'))
@@ -29,7 +29,7 @@ bpy.context.preferences.filepaths.save_version = 0
 sc=bpy.context.scene
 sc.render.use_stamp_filename=False  # Do not embed the local path in public render metadata.
 sc.render.engine='CYCLES'
-sc.cycles.samples=6 if draft else 4 if video else 36
+sc.cycles.samples=5 if draft else 3 if video else 26
 sc.cycles.use_denoising=True
 sc.cycles.max_bounces=4
 sc.cycles.diffuse_bounces=2
@@ -84,6 +84,9 @@ def make_mat(name,hexval,rough=.69,leaf=False):
         bs.inputs['Metallic'].default_value=.35
         bs.inputs['Alpha'].default_value=.34
         bs.inputs['Roughness'].default_value=.11
+    if tag=='pool':
+        bs.inputs['Roughness'].default_value=.11
+        bs.inputs['Metallic'].default_value=.22
     if tag=='glow':
         bs.inputs['Emission Color'].default_value=(1,.55,.23,1)
         bs.inputs['Emission Strength'].default_value=6
@@ -230,6 +233,15 @@ def add_texture(name,m):
     bs=nt.nodes['Principled BSDF']
     tag=name.lower()
     if tag=='glow': return
+    if tag=='pool':
+        pos=node(nt,'NewGeometry').outputs['Position']
+        ripple=noise(nt,scaled(nt,pos,(1.,3.1,1.)),3.1,4,.59)
+        water=node(nt,'MixRGB',Factor=ripple,Color1=(.003,.058,.077,1),Color2=(.036,.59,.46,1))
+        ln(water.outputs[0],bs.inputs['Base Color'])
+        ln(node(nt,'Bump',Height=ripple,Strength=.26,Distance=.028).outputs[0],bs.inputs['Normal'])
+        bs.inputs['Coat Weight'].default_value=.52
+        bs.inputs['Coat Roughness'].default_value=.09
+        return
     if tag=='glass':
         # Thin sheet glazing, with a reflective component and transmitted daylight.
         bs.inputs['Alpha'].default_value=1
@@ -322,11 +334,30 @@ def environment():
         place('Fern',(uni(2.1,8.7),uni(6.2,7.3),-.5),uni(.30,.54))
     for x,y,dx,dy,n in [(-1.98,3.48,.205,.022,80),(-.46,.63,.21,0,21),(7.5,.55,.21,0,20),(14.29,-.13,0,-.22,63)]:
         for j in range(n):
-            place('Fern',(x+j*dx+uni(-.1,.1),y+j*dy+uni(-.12,.13),-.44),uni(.16,.46))
+            py = y+j*dy
+            if x>11.8 and -8.75<py<-5.8: continue
+            place('Fern',(x+j*dx+uni(-.1,.1),py+uni(-.12,.13),-.44),uni(.16,.46))
     for x,y in [(7.9,4.37),(13,4.59),(2.7,3.67),(1.,.72),(-1.3,2.1),(10.8,4.36),(12.8,-12.5)]:
         for j in range(5):
             place('Heliconia',(x+uni(-.56,.56),y+uni(-.3,.24),-.44),uni(.34,.98))
 
+    # Off-site planting is visual context only, separate from the site and camera sightlines.
+    for i in range(90):
+        x=uni(-23,-6.6)
+        y=uni(-38,22)
+        place('Trees',(x,y,-.5),uni(.75,1.52))
+        if i%6==0: place('Grove',(x,y,-.5),uni(.8,1.29))
+    for i in range(60):
+        place('Heliconia',(uni(19.75,22),uni(-32,16),-.5),uni(1.06,3.6))
+    for i in range(64):
+        place('Heliconia',(uni(-6,4),uni(6.05,9.7),-.5),uni(1.76,3.96))
+    for i in range(52):
+        place('Trees',(uni(-16,33),uni(11.52,23),-.5),uni(.83,1.17))
+    for i in range(20):
+        place('Grove',(uni(-10,20),uni(10.8,16),-.5),uni(.82,1.31))
+
+    for i in range(24):
+        place('Trees',(uni(-14,-4),uni(-41,-30),-.5),uni(.68,1.13))
     # Reusable lawn patches for the foreground and site, omitted from the small GLB.
     shades=[make_mat('Meadow',c,.7,True) for c in ('697644','859454','879949','566637','a4ac63')]
     turf=Patch()
@@ -348,6 +379,7 @@ def environment():
             make_object('Meadow',turfmesh,context,(x,y,z))
     for x in range(-1,5):
         for y in range(-21,-12):
+            if x<4 and -21<=y<=-15: continue
             make_object('Meadow',turfmesh,context,(x,y,-.454))
 environment()
 
@@ -370,7 +402,7 @@ def sky():
     light.color=(1,.83,.63)
     light.angle=.075
     sun=make_object("Sun",light,rig,(12,12,18))
-    sun.rotation_euler=Vector((.64,-1.15,-1.2)).to_track_quat('-Z','Y').to_euler()
+    sun.rotation_euler=Vector((-1.05,-.88,-1.26)).to_track_quat('-Z','Y').to_euler()
     return light,bg
 solar,skybg=sky()
 def ceiling_light(x,y,z,power,size,color=(1,.621,.33)):
@@ -386,7 +418,8 @@ for level in [0,1]:
         ceiling_light(x,y,3.0+3.3*level,65,1.9)
 ceiling_light(5.89,1.14,6.23,190,1.47)
 ceiling_light(5.89,4.06,9.11,90,1.2)
-ceiling_light(5.92,-.94,2.735,33,1.6)
+ceiling_light(12.72,7.22,2.735,57,1.48)
+ceiling_light(11.01,7.22,2.92,64,1.0)
 ceiling_light(2.4,-.83,2.94,33,1.8)
 ceiling_light(2.4,-.83,6.26,33,1.8)
 
@@ -410,12 +443,22 @@ def save_render(path):
     sc.render.filepath=str(path)
     bpy.ops.render.render(write_still=True)
 
-view((16.6,15.75,2.85),(6.13,-4.4,3.96),32.5)
+# Keep the pedestrian gate on a clear sightline to the east front door.
+view((27.2,2.65,4.97),(6.80,-6.03,3.56),29.9)
+for obj in context.objects:
+    x,y,z=obj.location
+    # The southeast corner cuts back diagonally. Keep the background understory
+    # out of the narrow southern tip, including views into the chicken enclosure.
+    if y<-29 and x<13 and obj.name.startswith('Heliconia'):
+        obj.hide_render=True
+    if not alternate and (x>18.7 or (y>9 and x>3)):
+        obj.hide_render=True
 if alternate:
-    view((22.05,-28.3,18.8),(6.46,-12.0,2.7),25.4,False)
+    view((25.8,-38.3,42.2),(6.32,-15.95,1.46),28.2,False)
     for obj in context.objects:
         x,y,z=obj.location
-        if x>18 and y<-16 and obj.name.startswith(('Grove','Trees','Palm')): obj.hide_render=True
+        if x>18 and obj.name.startswith(('Palm','Grove')): obj.hide_render=True
+        if (x>18 and y<-19 and obj.name.startswith(('Palm','Grove','Trees'))) or (x>0 and y<-36.7): obj.hide_render=True
     bpy.data.objects['Sun'].rotation_euler=Vector((-.51,.94,-1.12)).to_track_quat('-Z','Y').to_euler()
 if draft:
     save_render(tmp/('back.png' if alternate else 'front.png'))
@@ -431,7 +474,7 @@ elif not video:
         space.region_3d.view_perspective='PERSP'
         space.region_3d.view_location=(5.91,-5.62,3.8)
         space.region_3d.view_distance=28.5
-        space.region_3d.view_rotation=Vector((-12,-20,-6.3)).to_track_quat('-Z','Y')
+        space.region_3d.view_rotation=Vector((-21,-6,-7.2)).to_track_quat('-Z','Y')
         space.overlay.show_overlays=False
         space.shading.type='SOLID'
         space.shading.color_type='MATERIAL'
@@ -456,22 +499,22 @@ else:
     import subprocess
     for obj in context.objects:
         x,y,z=obj.location
-        if y>9 or (x>18 and y>3):
+        if (y>8 and x>3) or x>18.6:
             obj.hide_render=True
     sc.render.resolution_x,sc.render.resolution_y=1024,576
-    sc.cycles.samples=4
+    sc.cycles.samples=3
     sc.render.image_settings.file_format='PNG'
     sc.render.image_settings.compression=9
-    frames=tmp/'flight'
+    frames=tmp/'flight-R02'
     frames.mkdir(exist_ok=True)
     count=120
     for i in (range(count) if '--check' not in sys.argv else [0,1,60,119]):
         k=i/(count-1)
         k=k*.5+.25*(1-cos(pi*k))
-        a=radians(-2+44*k)
-        d=21.85+1.05*k
-        x,y=6+d*sin(a),-4.4+d*cos(a)
-        view((x,y,2.33+3.17*k),(6.,-4.4,3.91),29.5)
+        a=radians(47+48*k)
+        d=23.45-1.65*k
+        x,y=6.25+d*sin(a),-5.7+d*cos(a)
+        view((x,y,5.62-2.53*k),(6.25,-5.7,3.75),28.8+2.38*k)
         path=frames/f'{i:04d}.png'
         if '--resume' not in sys.argv or not path.exists():
             save_render(path)
@@ -479,4 +522,4 @@ else:
         subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','24',
                         '-i',str(frames/'%04d.png'),'-frames:v',str(count),'-an',
                         '-pix_fmt','yuv420p','-c:v','libx264','-crf','16','-movflags','+faststart',
-                        '-metadata','title=Eden Cottage | North facade',str(out/'Flyby.mp4')],check=True)
+                        '-metadata','title=Eden Cottage R02 | East entrance and lane',str(out/'Flyby.mp4')],check=True)

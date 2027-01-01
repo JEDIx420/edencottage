@@ -1,8 +1,8 @@
-"""Build the R01 architectural coordination IFC from the shared metric scene.
+"""Build the R02 architectural coordination IFC from the shared metric scene.
 
 The plan origin is the northwest slab corner, +X east and +Y north. The IFC
 project uses millimetres. The scene uses metres and +Y south. This file models
-the named building elements and carport, not landscaping or loose furnishings.
+the building, entry, carport and selected external works for coordination.
 """
 from collections import Counter, defaultdict
 import json
@@ -24,10 +24,11 @@ F = project.create_file(version='IFC4')
 F.header.file_name.name = TARGET.name
 F.header.file_name.author = ('Eden Cottage',)
 F.header.file_name.organization = ('Eden Cottage',)
-F.header.file_name.authorization = 'R01 concept only. Not for construction.'
+F.header.file_name.authorization = 'R02 concept only. Not for construction.'
 counts = Counter()
 bounds = {}
 volumes = {}
+curved = set()
 
 
 def product(cls, name, typ=None, key=None):
@@ -40,8 +41,9 @@ def product(cls, name, typ=None, key=None):
     return obj
 
 
-project_obj = product('IfcProject', 'Eden Cottage | R01 | Concept only')
+project_obj = product('IfcProject', 'Eden Cottage | R02 | Concept only')
 project_obj.Description = 'Coordination model. Local datum and assumed levels. Not for construction.'
+project_obj.GlobalId = '2K0zM2up9NuvXjtLgoACp2'  # Permanent project identity across issues.
 unit.assign_unit(F)
 model = context.add_context(F, context_type='Model')
 body = context.add_context(F, context_type='Model', context_identifier='Body',
@@ -85,7 +87,7 @@ def create(cls, name, level, parts, typ=None, origin=None, angle=0,
     if parent is not None:
         aggregate.assign_object(F, products=[el], relating_object=parent)
     elif hole_in is None:
-        spatial.assign_container(F, products=[el], relating_structure=storeys[level])
+        spatial.assign_container(F, products=[el], relating_structure=site if level == -1 else storeys[level])
     mat = np.eye(4)
     mat[:3,:3] = R = rotation(angle)
     if origin is None:
@@ -98,7 +100,7 @@ def create(cls, name, level, parts, typ=None, origin=None, angle=0,
         return el
     solids, colors, ext = [], [], []
     for o in parts:
-        assert o['kind']=='box', o
+        assert o['kind'] in ('box','cyl'), o
         width, depth, height = (float(v*1000) for v in o['size'])
         center = xyz(o)
         basis = rotation(-o.get('angle',0))
@@ -110,7 +112,12 @@ def create(cls, name, level, parts, typ=None, origin=None, angle=0,
         location = F.createIfcAxis2Placement3D(
             F.createIfcCartesianPoint(pos.tolist()), F.createIfcDirection((0.,0.,1.)),
             F.createIfcDirection(ref.tolist()))
-        profile = F.createIfcRectangleProfileDef('AREA', None, None, width, depth)
+        if o['kind']=='cyl':
+            curved.add(el.GlobalId)
+            assert abs(width-depth)<1e-4, o
+            profile = F.createIfcCircleProfileDef('AREA', None, None, width/2)
+        else:
+            profile = F.createIfcRectangleProfileDef('AREA', None, None, width, depth)
         solid = F.createIfcExtrudedAreaSolid(profile, location, F.createIfcDirection((0.,0.,1.)), height)
         solids.append(solid)
         colors.append(styles[o['mat']])
@@ -186,6 +193,8 @@ def walls():
                         level,pieces,'DOOR' if is_door else 'WINDOW',lower+tangent*(b if reverse else a),
                         angle+(180 if reverse else 0),key=f'fill-{i}-{j}')
             fill.Tag=tag
+            if kind=='door' and level==0 and vertical and x>11:
+                fill.Name=f'{tag} | Main entrance on east lane'
             fill.OverallWidth,fill.OverallHeight=float(1000*width),float(1000*h)
             if kind=='door':
                 left=(op['hinge']=='start')!=reverse
@@ -233,6 +242,12 @@ def envelope():
     special={
         'Stair pavilion roof':('IfcSlab','ROOF'), 'Carport roof':('IfcSlab','ROOF'),
         'Portal pier':('IfcColumn','PILASTER'), 'Portal head':('IfcBeam','LINTEL'),
+        'Screen pier':('IfcColumn','PILASTER'), 'Screen head':('IfcBeam','LINTEL'),
+        'Entrance hood':('IfcSlab','ROOF'),
+        'Canopy downlight':('IfcLightFixture','POINTSOURCE'),
+        'Canopy light':('IfcLightFixture','DIRECTIONSOURCE'),
+        'Portal trim':('IfcCovering','CLADDING'),
+        'Foyer stone':('IfcCovering','FLOORING'), 'Foyer inlay':('IfcCovering','FLOORING'),
         'Carport post':('IfcColumn','COLUMN'), 'Carport beam':('IfcBeam','BEAM'),
         'Pergola girder':('IfcBeam','BEAM'), 'Pergola post':('IfcMember','POST'),
         'South sitting step':('IfcSlab','LANDING'), 'Deck':('IfcCovering','FLOORING'),
@@ -264,6 +279,89 @@ def envelope():
         create(cls,name,level,parts,typ)
 
 
+def site_elements():
+    """Site-level assemblies stay distinct from the three building storeys."""
+    models = {
+        'Compound cap': ('IfcCovering', 'CLADDING'),
+        'Compound plinth': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Compound sill': ('IfcCovering', 'CLADDING'),
+        'Pier cap': ('IfcCovering', 'CLADDING'),
+        'Gate cap': ('IfcCovering', 'CLADDING'),
+        'Gate track': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Gate trim': ('IfcCovering', 'CLADDING'),
+        'Entry call panel': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Garden path': ('IfcCovering', 'FLOORING'),
+        'Garden flag': ('IfcCovering', 'FLOORING'),
+        'Compound slat': ('IfcRailing', 'GUARDRAIL'),
+        'Compound pier': ('IfcColumn', 'COLUMN'),
+        'Gate pier': ('IfcColumn', 'COLUMN'),
+        'Pedestrian gate': ('IfcDoor', 'GATE'),
+        'Vehicle gate': ('IfcDoor', 'GATE'),
+        'Buried tank': ('IfcTank', 'STORAGE'),
+        'Tank cover': ('IfcPlate', 'SHEET'),
+        'Tank collar': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Tank hatch': ('IfcPlate', 'SHEET'),
+        'Tank service pad': ('IfcCovering','FLOORING'),
+        'Tank vent': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Vent cover': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Access lid': ('IfcPlate','SHEET'),
+        'Chicken run': ('IfcCovering', 'FLOORING'),
+        'Run post': ('IfcMember', 'POST'),
+        'Run rail': ('IfcMember', 'MEMBER'),
+        'Run mesh': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Overhead mesh': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Coop': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Coop post': ('IfcMember', 'POST'),
+        'Coop ramp': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Coop rung': ('IfcMember', 'MEMBER'),
+        'Coop roof': ('IfcSlab', 'ROOF'),
+        'Coop eaves': ('IfcCovering', 'CLADDING'),
+        'Run door': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Pond base': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Pond edge': ('IfcCovering', 'CLADDING'),
+        'Pond post': ('IfcMember', 'POST'),
+        'Pond frame': ('IfcRailing', 'GUARDRAIL'),
+        'Pond': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Pond guard': ('IfcRailing', 'GUARDRAIL'),
+        'Entry path': ('IfcCovering', 'FLOORING'),
+        'Entry forecourt': ('IfcCovering', 'FLOORING'),
+        'Entry landing': ('IfcCovering', 'FLOORING'),
+        'Side path': ('IfcCovering', 'FLOORING'),
+        'Stepping stone': ('IfcCovering', 'FLOORING'),
+        'Drive apron': ('IfcCovering', 'FLOORING'),
+        'Patio': ('IfcCovering', 'FLOORING'),
+    }
+    groups = defaultdict(list)
+    for part in S['objects']:
+        if part['level'] != -1:
+            continue
+        name = part['name']
+        if name == 'Compound wall':
+            wall = create('IfcWall', name, -1, [part], 'SOLIDWALL', angle=-part.get('angle',0))
+            wall.Tag = f"BOUNDARY-{counts[('IfcWall', name)]:02d}"
+        elif name in models:
+            groups[name].append(part)
+    for name, parts in groups.items():
+        cls, kind = models[name]
+        obj = create(cls,name,-1,parts,kind)
+        if kind == 'GATE':
+            gate = S['site']['pedestrianGate' if name == 'Pedestrian gate' else 'vehicleGate']
+            obj.OverallWidth = round((gate[3]-gate[1])*1000,2)
+            lo,hi = bounds[obj.GlobalId]
+            obj.OverallHeight = round((hi[2]-lo[2])*1000,2)
+            if name == 'Pedestrian gate':
+                obj.OperationType = 'DOUBLE_DOOR_SLIDING'
+        elif name == 'Buried tank':
+            obj.Name = 'Underground water tank | Space allowance'
+            obj.Description = 'Indicative envelope only. Capacity, installation and construction to be designed.'
+        elif name == 'Pond':
+            obj.Description = 'Indicative pond footprint and finishes. Liner and services not designed.'
+        elif name == 'Coop':
+            obj.Name = 'Chicken coop'
+    assert {'Pedestrian gate','Vehicle gate','Buried tank','Tank hatch','Pond','Pond guard',
+            'Coop','Chicken run'}.issubset(groups), groups.keys()
+
+
 def validate(path):
     saved=ifcopenshell.open(str(path))
     log=ifcopenshell.validate.json_logger()
@@ -272,16 +370,23 @@ def validate(path):
     n=sum(len(w['openings']) for w in S['walls'])
     assert len(saved.by_type('IfcRelVoidsElement'))==n
     assert len(saved.by_type('IfcRelFillsElement'))==len(window_parts())
-    assert len(saved.by_type('IfcWall'))==len(S['walls'])
+    all_walls=saved.by_type('IfcWall')
+    assert len([w for w in all_walls if w.Tag.startswith('WALL-')])==len(S['walls'])
+    assert any(w.Tag.startswith('BOUNDARY-') for w in all_walls)
+    assert len([d for d in saved.by_type('IfcDoor') if d.PredefinedType=='GATE'])==2
+    assert len(saved.by_type('IfcTank'))==1
     assert len(saved.by_type('IfcStairFlight'))==4
     assert len(saved.by_type('IfcBuildingStorey'))==3
     settings=ifcopenshell.geom.settings()
     settings.set(settings.USE_WORLD_COORDS,True)
+    settings.set(settings.MESHER_LINEAR_DEFLECTION,.0001)
     for uid,(lo,hi) in bounds.items():
         obj=saved.by_guid(uid)
         mesh=ifcopenshell.geom.create_shape(settings,obj)
         pts=shape.get_vertices(mesh.geometry)
-        assert np.allclose([pts.min(axis=0),pts.max(axis=0)],[lo,hi],atol=.00002), obj
+        # Circular tessellations can fall just inside the analytical profile.
+        tolerance=.00012 if uid in curved else .00002
+        assert np.allclose([pts.min(axis=0),pts.max(axis=0)],[lo,hi],atol=tolerance), obj
         if uid in volumes:
             assert np.isclose(shape.get_volume(mesh.geometry),volumes[uid],atol=1e-6),obj
     print('Validated IFC4 schema and world bounds for',len(bounds),'represented objects.')
@@ -293,5 +398,8 @@ if __name__=='__main__':
     walls()
     stairs()
     envelope()
-    F.write(str(TARGET))
-    validate(TARGET)
+    site_elements()
+    draft = TARGET.with_suffix('.staged.ifc')
+    F.write(str(draft))
+    validate(draft)
+    draft.replace(TARGET)

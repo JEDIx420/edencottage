@@ -32,7 +32,7 @@ function occupancy(){
   const index=(x,n,m=0)=>Math.max(0,Math.min(n,Math.round(12*(x+m))));
   const cache=[];
   function capture(o){
-    if(!o.center||o.kind!=='box'||o.mat==='glass'||o.category==='door'||o.angle||Math.max(...o.size)<.11)return;
+    if(!o.center||o.kind!=='box'||o.mat==='glass'||['door','gate'].includes(o.category)||o.angle||Math.max(...o.size)<.11)return;
     const [x,y,z]=o.center,[w,d,h]=o.size;
     const a=index(x-w/2,nx,4),b=index(x+w/2,nx,4),c=index(z-h/2,ny,.5),e=index(z+h/2,ny,.5),f=index(y-d/2,nz,4),g=index(y+d/2,nz,4);
     if(b>a&&e>c&&g>f)cache.push([a,b,c,e,f,g,o.level]);
@@ -139,11 +139,12 @@ function glazing(){
 function skyDome(noise){
   return new T.Mesh(new T.SphereGeometry(105,32,20),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,uniforms:{noiseTex:{value:noise}},
-    vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    // Centre the sky on the viewer, including distant plan and portrait cameras.
+    vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
     fragmentShader:`
       varying vec3 pos;uniform sampler2D noiseTex;
       void main(){
-        vec3 r=normalize(pos-cameraPosition);
+        vec3 r=normalize(pos);
         vec2 q=r.xz/max(.05,r.y+.05)*.015;
         float cloud=.5*texture2D(noiseTex,q).x+.27*texture2D(noiseTex,q*2.5).x+.15*texture2D(noiseTex,q*6.).x+.08*texture2D(noiseTex,q*16.).x;
         vec3 sky=mix(vec3(.87,.90,.84),vec3(.18,.52,.77),smoothstep(-.05,.68,pow(max(0.,r.y),.72)));
@@ -159,7 +160,7 @@ export function assemble(renderer,scene,model){
   const bins=new Map(),meshes=[];
   for(const o of model.objects){
     field.capture(o);
-    const door=o.category==='door',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost');
+    const door=o.category==='door'||o.name==='Vehicle gate',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost');
     if(!bins.has(key))bins.set(key,{level:o.level,door,pane,frost:o.mat==='frost',geos:[]});
     let g=shape(o);
     if(g.index)g=g.toNonIndexed();
@@ -180,7 +181,9 @@ export function assemble(renderer,scene,model){
   }
   bins.clear();
   const cx=model.width/2,cz=model.depth/2;
-  scene.add(skyDome(noise));
+  const sky=skyDome(noise);
+  sky.frustumCulled=false;
+  scene.add(sky);
   scene.fog=new T.FogExp2(0xdbe6df,.014);
   const groundLevel=(model.objects.find(o=>o.category==='site'&&o.kind==='poly')?.z??-.53)-.04;
   const ground=new T.Mesh(new T.PlaneGeometry(175,175),new T.MeshLambertMaterial({color:'#6f8051'}));

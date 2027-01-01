@@ -95,14 +95,23 @@ for L in [0,1]:
     F('Bed art','sage',L,7.455,1.47,.032,1.15,.7,1.37)
     F('Art accent','sand',L,7.487,1.65,.019,.3,.49,1.462)
 # Ground
-F('Rug','sand',0,.76,1.01,2.47,2.36,.025)
-sofa(0,.65,.67,2.72,.87,'N')
+F('Rug','sand',0,.67,1.01,2.15,2.36,.025)
+sofa(0,.48,.67,2.36,.87,'N')
 sofa(0,.41,1.69,.88,1.72,'W','sage')
-low(0,2.08,2.40,.025)
+low(0,2.02,2.40,.025)
 F('Low console','teak',0,.39,3.74,1.87,.36,.44)
 F('Living display','night',0,.53,4.048,1.57,.055,.912,.90)
 F('Living display','screen',0,.575,4.04,1.484,.011,.817,.952)
-F('Entry bench','oak',0,6.91,.48,.375,1.27,.45)
+# A north reading seat, beyond the main circulation route.
+F('Window seat','oak',0,6.67,.43,.608,1.53,.35)
+F('Window seat','sage',0,6.66,.43,.62,1.53,.112,.35)
+F('Window seat','sand',0,7.13,.43,.15,1.53,.39,.462)
+roundel('Window cushion','rust',0,6.98,1.65,.29,.35,.29,.47,'ball')
+# A flush stone inset defines the east foyer. No furniture intrudes into the hall.
+B('Foyer stone','sand',0,'detail',9.43,6.235,.001,11.59,8.19,.005)
+B('Foyer inlay','marble',0,'detail',9.50,6.305,.005,11.52,8.12,.007)
+for x in [9.87,10.51,11.15]:
+    roundel('Recessed light','glow',0,x,7.22,.102,.102,.018,3.079)
 # Kitchen faces south. Counter below full garden window. Utility with separate washer and worktop.
 for x,y,w,d in [(.21,8.58,.61,2.71),(.82,10.67,3.48,.62)]:
     F('Kitchen counter','teak',0,x,y,w,d,.87)
@@ -114,25 +123,17 @@ for x in (.4,.62):
     for y in (9.37,9.74):roundel('Burner','stone',0,x,y,.175,.175,.019,.958)
 F('Fridge','metal',0,2.47,6.26,.79,.71,2.06)
 F('Fridge','ash',0,2.47,6.96,.79,.042,1.4,.66)
-F('Island','teak',0,2.16,8.68,2.10,.79,.92)
-F('Island','marble',0,2.07,8.56,2.31,1.01,.066,.92)
-for x in (2.77,3.41,4.05):
-    roundel('Stool','walnut',0,x,8.231,.19,.19,.59)
-    roundel('Stool','sage',0,x,8.231,.429,.429,.078,.59)
-    pendant(0,x,9.03,2.13)
 F('Utility counter','ash',0,.216,6.27,.61,2.1,.81)
 F('Utility counter','marble',0,.206,6.27,.63,2.1,.08,.81)
 F('Washer','pearl',0,.85,7.73,.66,.63,.9)
 # Dining table
-F('Dining table','teak',0,8.09,8.37,2.42,1.07,.091,.742)
-for x in [8.29,10.22]:F('Dining table','walnut',0,x,8.43,.09,.95,.74)
+F('Dining table','teak',0,8.09,9.13,2.42,.96,.091,.742)
+for x in [8.29,10.22]:F('Dining table','walnut',0,x,9.19,.09,.84,.74)
 for x in [8.46,9.30,10.13]:
-    for y,s in [(8.11,'N'),(9.70,'S')]:chair(0,x,y,s)
-    pendant(0,x,8.91,2.19)
-for x,s in [(7.82,'W'),(10.78,'E')]:chair(0,x,8.9,s)
-roundel('Centrepiece','clay',0,9.29,8.901,.34,.34,.28,.836,'ball')
-F('Buffet','teak',0,9.49,6.245,1.92,.45,.84)
-F('Buffet','marble',0,9.455,6.23,1.995,.485,.047,.84)
+    for y,s in [(8.90,'N'),(10.32,'S')]:chair(0,x,y,s)
+    pendant(0,x,9.61,2.19)
+for x,s in [(7.82,'W'),(10.78,'E')]:chair(0,x,9.61,s)
+roundel('Centrepiece','clay',0,9.29,9.61,.34,.34,.28,.836,'ball')
 # First
 bed(1,2.13,.94,True)
 unit('Wardrobe',1,1.41,3.56,1.53,.53)

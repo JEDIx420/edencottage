@@ -1,4 +1,4 @@
-"""Eden Cottage R01. Local grid metres. East is +X, south +Y. Heights are relative to the ground-floor datum."""
+"""Eden Cottage R02. Local grid metres. East is +X, south +Y. Heights are relative to the ground-floor datum."""
 from pathlib import Path
 from math import sin,cos,atan2,acos,hypot,pi
 import json,random
@@ -26,7 +26,7 @@ rx=plot[1][0];road=[[rx,-11],[rx+3.6,-11],[rx+3.6,plot[2][1]],[rx,plot[2][1]]]
 palette={'white':'F5F3EA','ivory':'EDE9DE','ash':'B2AA99','teak':'B37342','walnut':'76422C','stone':'60625D','concrete':'B7B7AB','black':'252924','bronze':'594433','metal':'323C3D','glass':'94BBBD','glow':'FFD49B','grass':'80975D','paving':'D5CDBB','road':'727674','gravel':'8D897F','linen':'E7DED0','sage':'769080','clay':'B45936','sand':'DCC4A3','green':'455F44','pool':'5C989A','oak':'CA9D69','screen':'192C32','book':'9A6138','copper':'BF8457','pearl':'FFFCF4','rust':'AA5940','tile':'D8DAD2','blue':'365465','fabric':'E4D1B6','marble':'F5F1E4','night':'252B2D','greige':'A49A8A','wall':'EFEDE4','frost':'B4CAC7','amber':'AD6643'}
 objects=[]; walls=[]; rooms=[];plants=[]; views=[]
 stair={'x':4.65,'y':2.28,'width':2.5,'run':2.52,'landing':1.2,'treads':9}
-S=dict(width=11.8,depth=11.5,heights=[0,3.3,6.6],plot=plot,road=road,materials={k:'#'+v for k,v in palette.items()},objects=objects,walls=walls,rooms=rooms,plants=plants,views=views,stair=stair)
+S=dict(revision='R02',width=11.8,depth=11.5,heights=[0,3.3,6.6],plot=plot,road=road,materials={k:'#'+v for k,v in palette.items()},objects=objects,walls=walls,rooms=rooms,plants=plants,views=views,stair=stair)
 def obj(name,mat,level,cat,**kw):
     assert mat in palette,mat
     objects.append(dict(name=name,mat=mat,level=level,category=cat,**kw))
@@ -94,9 +94,9 @@ def grid():
         if l==2:floor(l,4.65,0,7.15,2.28)
     floor(1,-.22,-1.35,4.65,0)
     for l in (0,1):
-        H(l,.1,0,11.8,*([W(.63,3.22,.23),D(5.05,1.45,1,True),W(6.55,.5,.08)] if l==0 else [T(.65,3.16),W(4.82,2.16,.04,3.0)]),W(7.93,3.15,.58),t=.2,mat='white')
+        H(l,.1,0,11.8,*([W(.63,3.22,.23),W(4.82,2.16,.13,3.0)] if l==0 else [T(.65,3.16),W(4.82,2.16,.04,3.0)]),W(7.93,3.15,.58),t=.2,mat='white')
         J(l,.1,.2,11.3,W(.98,2.05,.8),W(4.62,.94,1.68,2.49),*([W(6.87,1.05,1.28),W(9.17,1.1,1.15)] if l==0 else [W(7.2,2.1,.45)]),t=.2,mat='white')
-        J(l,11.7,.2,11.3,W(1.15,2.02,.76),W(4.65,.85,1.68,2.49),*([W(6.89,3.15,.33)] if l==0 else [W(6.63,.85,1.68,2.49),W(8.65,1.7,.85)]),t=.2,mat='white')
+        J(l,11.7,.2,11.3,W(1.15,2.02,.76),W(4.65,.85,1.68,2.49),*([D(6.32,1.40,-1),W(8.36,2.32,.33)] if l==0 else [W(6.63,.85,1.68,2.49),W(8.65,1.7,.85)]),t=.2,mat='white')
         if l==0:H(0,11.4,0,11.8,W(.85,2.82,1.05),D(4.88,1.02,-1),T(7.18,3.87),t=.2,mat='white')
         else:
             H(1,11.4,4.5,11.8,W(.47,1.91,.55),W(3.51,3,.77),t=.2,mat='white')
@@ -133,12 +133,12 @@ def grid():
                 B('Stairwell guard','glass',1,'rail',x,.2,3.3,x+.025,6,4.38)
                 B('Guard cap','metal',1,'rail',x-.01,.2,4.38,x+.034,6,4.42)
             B('Return guard','glass',1,'rail',5.9,5.99,3.3,5.92,6.01,4.34)
-    # The double height foyer and stair opening have no intervening floor slab.
+    # The double height window nook and stair opening have no intervening floor slab.
     # Continue the front spandrel and internal spine across that 200 mm zone.
     B('Foyer infill','white',1,'detail',4.65,0,3.10,7.15,.2,3.3)
     B('Stair infill','stone',1,'detail',4.65,2.13,3.10,7.15,2.28,3.3)
     B('Spine infill','teak',1,'detail',5.84,3.48,3.10,5.96,6,3.3)
-    # Enclosed laundry, open kitchen with island and rear garden access
+    # Enclosed laundry, open L-shaped kitchen and rear garden access
     H(0,8.48,.2,2.35)
     J(0,2.35,6.225,8.55,D(.73,.91,-1,False))
     # Office with bathroom abutting bedroom stack
@@ -159,10 +159,11 @@ def grid():
         R(l,'Bath 1' if l==0 else 'Bath 3',9.425,4.275,11.6,6.075)
         R(l,'Common bath' if l==0 else 'Bath 2',.2,4.275,2.275,6.075)
         R(l,'Living' if l==0 else 'Bedroom 2',.2,.2,4.325,4.125)
-    R(0,'Foyer',4.45,.2,7.295,2.13)
+    R(0,'Window nook',4.45,.2,7.295,2.13,5.73,1.07)
+    R(0,'Foyer',9.425,6.225,11.6,8.22,10.48,7.22)
     R(0,'Utility',.2,6.225,2.275,8.405)
     R(0,'Kitchen',.2,6.225,4.68,11.3,3.42,8.68,17.6)
-    R(0,'Dining',7.2,6.225,11.6,11.3)
+    R(0,'Dining',7.2,8.22,11.6,11.3,9.29,9.61)
     R(1,'Bath 4',9.425,6.225,11.6,8.075)
     R(1,'Office / theatre',7.425,7.325,11.6,11.3,9.32,9.55,14.64)
     R(1,'Family lounge',.2,7.25,7.275,10.0,3.22,8.8,22.8)
@@ -172,8 +173,19 @@ def grid():
     R(2,'Sky lounge',.3,1.3,4.1,6)
     R(2,'Open terrace',.3,8,11.5,11.15)
     R(2,'Roof garden',7.8,.95,11.35,6.8)
-    V(0,'Front door',5.73,-1.18,5.75,1.74); V(0,'Living',4.02,3.81,1.16,1.45);V(0,'Dining',6.16,7.17,9.55,9)
-    V(0,'Kitchen',4.98,7.42,1.9,10.34);V(0,'Bedroom 1',7.98,3.77,10.05,1.4)
+    # The lane, pedestrian gate, porch and entrance share one uninterrupted axis.
+    V(0,'East gate',18.04,7.22,11.65,7.22,1.15,1.44)
+    V(0,'Front door',13.89,7.22,6.28,7.22,1.15,1.51)
+    V(0,'Foyer',10.86,7.22,4.91,7.23,1.58,1.37)
+    V(0,'Living',4.02,3.81,1.16,1.45)
+    V(0,'Window nook',4.34,1.83,6.72,.42,1.58,1.16)
+    V(0,'Dining',6.36,8.12,9.55,9.78,1.58,1.15)
+    V(0,'Kitchen',4.98,7.42,1.9,10.34)
+    V(0,'Bedroom 1',7.98,3.77,10.05,1.4)
+    V(0,'Covered parking',13.98,17.53,7.14,18.89,1.17,1.04)
+    V(0,'Tank access',3.72,14.16,1.56,17.79,1.21,-.34)
+    V(0,'Chicken run',5.04,23.17,3.97,28.25,1.15,.48)
+    V(0,'Pond',9.82,22.39,8.46,26.39,1.15,-.23)
     V(1,'Family lounge',6.92,6.72,2.76,8.94); V(1,'Bedroom 2',3.78,3.6,1.45,1.49)
     V(1,'Bedroom 3',7.98,3.77,10.05,1.4);V(1,'Office / theatre',7.97,7.88,10.14,9.72)
     V(2,'Terrace',6.25,10.46,2.5,4.03);V(2,'Sky lounge',3.88,6.73,1.29,2.18)

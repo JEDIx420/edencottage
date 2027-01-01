@@ -110,7 +110,9 @@ export function plantGarden(scene,model,grade){
   };
   for(const {x,y,z,h,kind} of model.plants)addPlant(x,y,z,h,kind);
   for(let i=0;i<78;i++){
-    const a=tau*(i+random())/78,r=rand(24,39);
+    const a=tau*(i+random())/78;
+    // Leave the entire tapering rear garden free of off-site scenery.
+    const r=rand(24,39)+(Math.sin(a)>.78 ? 14 : 0);
     addPlant(w+r*Math.cos(a),d+r*Math.sin(a),grade-.06,rand(5,11),'tree',true);
     if(i%3===0)addPlant(w+r*Math.cos(a),d+r*Math.sin(a),grade-.06,rand(9,17),'palm',true);
   }
@@ -122,7 +124,7 @@ export function plantGarden(scene,model,grade){
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       vec2 centre=vec2(${w.toFixed(3)},${d.toFixed(3)});
-      if(dot(instanceMatrix[3].xz-centre,cameraPosition.xz-centre)>60.)
+      if(cameraPosition.y>48. || dot(instanceMatrix[3].xz-centre,cameraPosition.xz-centre)>60.)
         gl_Position=vec4(2.,2.,2.,1.);
     `);
   };

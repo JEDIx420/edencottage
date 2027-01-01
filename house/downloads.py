@@ -1,4 +1,4 @@
-"""Publish an allowlisted copy of the local R01 issue to docs/files/.
+"""Publish an allowlisted copy of the local R02 issue to docs/files/.
 
 Run with the project's Python environment after house/issue.py. Poppler
 (pdftoppm) renders the sheets. libjpeg-turbo (cjpeg) encodes RGB rasters
@@ -39,7 +39,7 @@ SHEETS = {
 }
 PLAN_JPEGS = ("A-101.jpg", "A-102.jpg", "A-103.jpg")
 
-HANDOFF = """Eden Cottage | R01 | Thirumala, Thiruvananthapuram
+HANDOFF = """Eden Cottage | R02 | Thirumala, Thiruvananthapuram
 Architectural concept for coordination only
 No professional sign-off or permit approval. Do not use for construction.
 
@@ -47,9 +47,20 @@ Files
 Eden-Cottage.pdf contains the full nine-page A3 concept set.
 Plans.pdf contains the three A3 plans at 1:60. Print at 100%.
 Plans.dxf contains the ground floor, first floor and roof terrace.
-Site-and-elevations.dxf contains the site, four elevations and section.
-Eden-Cottage.ifc is the IFC4 building and carport coordination model.
-It excludes building services, landscaping and loose furniture.
+Site-and-elevations.dxf includes the site, four house elevations, east
+boundary elevation and stair section. Dimensions in CAD are in mm.
+Eden-Cottage.ifc contains the IFC4 house, carport, site walls, two gates,
+buried tank reservation, chicken run, coop and guarded pond. Services,
+loose furniture and planting are outside this coordination model.
+
+East entrance and garden
+Check the gate and door centreline 7220 mm south of the north wall.
+The pedestrian opening between piers is 2000 mm. The sliding vehicle
+gate has a separate 6650 mm opening serving two covered parking bays.
+Verify turning paths, thresholds, access and the gate tracks on site.
+The tank envelope west of parking is provisional. Confirm capacity,
+ground conditions, structural support, drainage and service access.
+Review pond guarding, the poultry enclosure and runoff separately.
 
 Before editing
 Open each DXF in model space at 1:1 in millimetres. Check that the main
@@ -62,10 +73,10 @@ are local. The site outline and levels are provisional. Obtain field
 measurements and verify boundaries, levels, access and local requirements.
 
 Returning revisions
-Keep the R01 files intact. Return a marked PDF and the revised DXF or IFC
+Keep the R02 files intact. Return a marked PDF and the revised DXF or IFC
 with a short change list. Name each return after the source, base revision,
-discipline and return number, for example Plans-R01-Civil-01.dxf and
-Plans-R01-Civil-01.pdf. Increment the last number on subsequent returns.
+discipline and return number, for example Plans-R02-Civil-01.dxf and
+Plans-R02-Civil-01.pdf. Increment the last number on subsequent returns.
 Accepted changes must be reconciled with the design before a new issue.
 """
 
@@ -90,7 +101,10 @@ def pdf_check(path, count):
         size = [float(n) * 25.4 / 72 for n in (page.mediabox.width, page.mediabox.height)]
         require(page.rotation == 0 and abs(size[0]-420)<.1 and abs(size[1]-297)<.1,
                 f"Expected landscape A3 in {path.name}")
-        check_public(page.extract_text().encode(), path.name)
+        content=page.extract_text()
+        require("R02" in content and "NOT FOR CONSTRUCTION" in content,
+                f"Wrong issue or missing concept note in {path.name}")
+        check_public(content.encode(), path.name)
     return reader
 
 
@@ -139,11 +153,18 @@ def prepare(dest):
         drawing = ezdxf.readfile(dest/name)
         audit = drawing.audit()
         dims = {round(entity.get_measurement()) for entity in drawing.modelspace().query("DIMENSION")}
+        required = {11800,11500,3208} | ({1400,6520} if name=="Plans.dxf" else {2000,6650,3500,5000,4000,3000,2400})
         require(drawing.units==4 and not audit.has_errors and not audit.has_fixes
-                and {11800,11500} <= dims, f"Unexpected units, dimensions or audit findings in {name}")
+                and required <= dims and any("R02" in t.dxf.text for t in drawing.modelspace().query("TEXT")),
+                f"Unexpected issue, units, dimensions or audit findings in {name}")
     ifc = ifcopenshell.open(str(dest/MODEL))
     require(ifc.schema=="IFC4" and len(ifc.by_type("IfcBuildingStorey"))==3
-            and "R01" in ifc.by_type("IfcProject")[0].Name, "Unexpected IFC issue")
+            and "R02" in ifc.by_type("IfcProject")[0].Name, "Unexpected IFC issue")
+    walls=ifc.by_type("IfcWall")
+    require(sum(w.Tag.startswith("WALL-") for w in walls)==39
+            and sum(w.Tag.startswith("BOUNDARY-") for w in walls)==6
+            and {d.OverallWidth for d in ifc.by_type("IfcDoor") if d.PredefinedType=="GATE"}=={2000,6650}
+            and len(ifc.by_type("IfcTank"))==1, "Incomplete IFC site coordination model")
 
     full = pdf_check(dest/ISSUE, 9)
     plans = pdf_check(dest/PLANS, 3)
@@ -156,7 +177,7 @@ def prepare(dest):
                 and not preview.getexif(), "Check cover preview")
     for page, (code,title) in zip(full.pages[1:8], SHEETS.items(), strict=True):
         text = page.extract_text()
-        require(code in text and "R01" in text and "NOT FOR CONSTRUCTION" in text,
+        require(code in text and "R02" in text and "NOT FOR CONSTRUCTION" in text,
                 f"Wrong sheet or missing revision note for {code}")
         if code+".jpg" in PLAN_JPEGS:
             plan = plans.pages[PLAN_JPEGS.index(code+".jpg")]
@@ -165,7 +186,7 @@ def prepare(dest):
         sheet = dest/(code+".pdf")
         writer = PdfWriter()
         writer.add_page(page)
-        writer.add_metadata({"/Title":f"Eden Cottage | {code} | {title} | R01","/Author":"Eden Cottage"})
+        writer.add_metadata({"/Title":f"Eden Cottage | {code} | {title} | R02","/Author":"Eden Cottage"})
         with sheet.open("wb") as output:
             writer.write(output)
         extracted = pdf_check(sheet, 1).pages[0]
@@ -173,11 +194,11 @@ def prepare(dest):
                 and extracted.extract_text()==text, f"Page mismatch for {code}")
         render(sheet, dest/(code+".jpg"))
 
-    archive(dest/"Engineering-R01.zip", {
+    archive(dest/"Engineering-R02.zip", {
         "README.txt": HANDOFF.encode("utf-8"),
         **{name:(dest/name).read_bytes() for name in ORIGINALS},
     })
-    archive(dest/"Plans-JPEG-R01.zip", {name:(dest/name).read_bytes() for name in PLAN_JPEGS})
+    archive(dest/"Plans-JPEG-R02.zip", {name:(dest/name).read_bytes() for name in PLAN_JPEGS})
 
 
 def main():

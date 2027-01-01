@@ -7,6 +7,7 @@ const model=__EDEN_SCENE__;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 const icons={
+  message:'M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4ZM7 9h10M7 13h6',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
   pen:'M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z',
   open:'M13 4h7v7M20 4l-9 9M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4',
@@ -117,16 +118,16 @@ function start(){
       // Plan +Y is south (world +Z). Looking from the south puts east on the
       // right. Stay just short of the vertical to keep lookAt well defined.
       const whole=l===-1,fov=portrait?44:30;
-      const size=Math.max(whole?14.7:9.5,(whole?11.8:7.25)/cam.aspect);
-      return {x:cx+(whole?1.9:0),y:whole?8.55:cy-.42,z:whole?5:model.heights[l]+1.12,
+      const size=Math.max(whole?(portrait?31:28.5):9.5,(whole?12.4:7.25)/cam.aspect);
+      return {x:cx+(whole?1.9:0),y:whole?15.4:cy-.42,z:whole?5:model.heights[l]+1.12,
         azimuth:0,pitch:Math.PI/2-.0001,distance:size/Math.tan(fov*Math.PI/360),fov};
     }
     const aim=l===-1?3.2:model.heights[l]+1.04;
-    const pitch=l===-1?.185:1.218;
+    const pitch=l===-1?.244:1.218;
     const fov=portrait?53:36;
-    const halfWidth=l===-1?9.65:8.15;
+    const halfWidth=l===-1?(portrait?11.2:9.65):8.15;
     const distance=Math.max(l===-1?28.5:27.2,halfWidth/(Math.tan(fov*Math.PI/360)*cam.aspect));
-    return {x:cx,y:cy-.4,z:aim,azimuth:l===-1?Math.PI-.605:Math.PI-.185,pitch,distance,fov};
+    return {x:cx,y:cy+(l===-1&&portrait?.6:-.4),z:aim,azimuth:l===-1?Math.PI-.985:Math.PI-.185,pitch,distance,fov};
   }
   function orbitAt(l,snap=false,align=false){
     northUp=align;
@@ -142,12 +143,12 @@ function start(){
     const [x,y,z]=view.eye,[a,b,c]=view.target;
     closeMenu();dropKeys();
     walking=true;level=view.level;
-    player={x,y,preset:view,floor:model.heights[level],height:z,level,flight:null,yaw:Math.atan2(a-x,b-y),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))};
+    player={x,y,preset:view,floor:level===0?nav.grade(x,y):model.heights[level],height:z,level,flight:null,yaw:Math.atan2(a-x,b-y),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))};
     if(animate)curtain();
     showStates();
   }
   function enter(l){
-    stop();visit(nav.places.find(v=>v.level===l&&(l!==0||v.name==='Living')));
+    stop();visit(nav.places.find(v=>v.level===l&&(l!==0||v.name==='East gate')));
   }
   function tourVisit(i){
     tour=i;since=performance.now();
@@ -193,7 +194,7 @@ function start(){
     if(walking&&l!==-1)enter(l);
     else orbitAt(l,false,!walking&&northUp);
   });
-  function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,68);dirty=true;}
+  function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,130);dirty=true;}
   $('closer').onclick=()=>zoom(.81);
   $('farther').onclick=()=>zoom(1.23);
   function pan(dx,dy){
@@ -339,7 +340,15 @@ function start(){
     requestAnimationFrame(tick);
   }
   addEventListener('resize',resize);
-  resize();orbitAt(-1,true);render();
+  function linkedView(){
+    const slug=location.hash.slice(1);
+    if(slug==='site')orbitAt(-1,true,true);
+    if(!slug.startsWith('walk/'))return;
+    const view=nav.places.find(v=>'walk/'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===slug);
+    if(view){stop();visit(view,false);}
+  }
+  addEventListener('hashchange',linkedView);
+  resize();orbitAt(-1,true);linkedView();render();
   $('cover').style.opacity=0;
   setTimeout(()=>$('cover').hidden=true,500);
   requestAnimationFrame(tick);

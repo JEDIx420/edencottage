@@ -219,3 +219,63 @@
  .reviewRail{overflow:auto;min-height:0;padding:10px}
  #library .exportButtons{flex-direction:column;align-items:stretch}
 }
+/* Submission is separate from saving a draft to the browser. */
+#feedback{color:#80452b}
+#library.sending{width:min(852px,96vw)}
+#feedbackPanel{overflow:auto;padding:24px 30px 30px;overscroll-behavior:contain}
+#suggestionForm{max-width:620px;margin:auto}
+#library #suggestionForm h3{font-size:31px}
+#library #suggestionForm>p{font-size:13px;line-height:1.6}
+#library #suggestionForm>label{display:block;margin-top:14px}
+#library #includePins{width:17px;height:17px;margin:0;accent-color:var(--ink);flex:none}
+#library #includeRow{display:flex;gap:9px;align-items:center;cursor:pointer}
+#library #includeRow span{color:var(--ink);font-weight:750}
+#pinActions{margin:8px 0 1px}
+#library #pinEditor{font-size:12px}
+#library #pinSummary{background:#ecefe6;padding:5px 14px;border-radius:12px;max-height:150px;overflow:auto}
+#library #pinSummary p{margin:8px 0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#library #submitReview,#library #toFeedback{width:100%;margin-top:13px;min-height:44px;font-size:13px}
+#library #submissionState{background:#e0ecdf;padding:14px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:12px;user-select:text;-webkit-user-select:text}
+#library #submissionState.failure{background:#f6e4d8;color:#772c0d}
+#library #onlineOnly a{color:var(--warm);text-decoration:underline}
+#library #comments:empty{min-height:0}
+@media(max-width:970px){
+ #library .libraryHead{gap:10px}
+ #library .switcher button{padding-inline:10px}
+ #top #feedback{min-width:38px}
+}
+@media(max-width:850px){
+ #library .switcher i{display:none}
+ #library .switcher button{padding-inline:7px;font-size:11px}
+ #library .switcher button#markView{flex:1.27}
+}
+@media(max-width:840px) and (orientation:portrait),(max-width:640px){
+ #library.sending{width:100vw}
+ #feedbackPanel{padding:15px 18px 24px}
+ #library #suggestionForm h3{font-size:26px}
+ #library #suggestionForm>p{font-size:12px}
+}
+@media(max-width:760px),(max-height:540px){
+ #top #feedback{position:fixed;right:var(--edge);top:calc(var(--top) + 102px);background:var(--paper);min-height:39px;border-radius:14px;gap:6px;font-size:12px;min-width:113px;box-shadow:0 4px 16px #12261a26}
+ #top #feedback :is(i,svg){width:17px;height:17px}
+}
+@media(max-height:540px) and (min-width:500px){
+ #top #feedback{position:static;min-height:36px;min-width:35px;box-shadow:none;background:none}
+ #top #feedback span{display:none}
+}
+@media(max-height:540px) and (max-width:499px){
+ #top #feedback,#top #downloads{right:calc(var(--edge) + 67px)}
+}
+@media(max-width:375px){
+ #library .switcher button{padding:0 3px;gap:3px;font-size:10.5px}
+}
+@media(max-height:670px) and (min-width:641px){
+ #reviewBook{flex:none}
+ #comments{max-height:175px;flex:none}
+}
+@media(max-height:540px) and (min-width:500px) and (max-width:640px){
+ #library .libraryHead{gap:5px;padding-inline:9px}
+ #library .switcher{flex:none}
+ #library .switcher button,#library .switcher button#markView{flex:0 0 auto;min-width:0;padding:0 7px;font-size:11px}
+ #library .libraryHead h2{font-size:20px;white-space:nowrap}
+}

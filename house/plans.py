@@ -27,7 +27,7 @@ TIMBER, TILE, MIST = '#E8D9C6', '#E6EFEE', '#EBF0E9'
 LAYERS = {'WALL':(7,50), 'WINDOW':(141,30), 'DOOR':(32,25), 'DIMS':(154,18),
           'NOTES':(7,25), 'FURN':(8,15), 'TAGS':(33,18), 'STAIR':(7,25),
           'RAIL':(74,25), 'SLAB':(9,18), 'OVER':(8,13), 'ROOF':(7,25),
-          'FIXT':(152,18), 'LAND':(94,13)}
+          'FIXT':(152,18), 'LAND':(94,13), 'ROUTE':(32,18), 'GATE':(7,25)}
 TITLES = ['Ground floor','First floor','Roof terrace']
 PREFIX = ['G','F','R']
 
@@ -84,7 +84,7 @@ def acad():
     for pre in PREFIX:
         for name,(color,weight) in LAYERS.items():
             d.layers.add(f'{pre}-{name}',color=color,lineweight=weight,
-                         linetype='EC-DASH' if name=='OVER' else 'Continuous')
+                         linetype='EC-DASH' if name in ('OVER','ROUTE') else 'Continuous')
     d.dimstyles.new('EC-MM', dxfattribs=dict(
         dimlfac=1,dimdec=0,dimtxt=104,dimasz=68,dimgap=35,dimtad=1,dimtsz=55,
         dimexo=60,dimexe=58,dimscale=1,dimtxsty='Standard'))
@@ -100,7 +100,7 @@ class Plan:
             [o for o in scene[key] if o['level']==level] for key in ('rooms','walls','objects'))
         self.scale=60
         self.k=1000/self.scale
-        self.origin=(142-self.k*self.w/2, [60,49.3,47][level])
+        self.origin=(28.2,43.5) if level==0 else (142-self.k*self.w/2, [0,49.3,47][level])
         self.catalog={}
         for w in scene['walls']:
             for op in w['openings']:
@@ -198,6 +198,8 @@ class Plan:
                   a[1]-span*sin(radians(angles[0]+3*i))) for i in range(31)]
             self.line(arc,stroke=CLAY,weight=.16)
             door_tag=fn(mid, .32*swing)
+            if self.level==0 and vertical and w['a'][0]>11:
+                door_tag=fn(mid-.27,.35*swing)
             self.note(*door_tag,str(round(span*1000)),7.2,'Sans',CLAY,layer='TAGS')
         else:
             bar(start,end,-.043,.043,'WINDOW','#D2E6E5',SEA)
@@ -222,7 +224,7 @@ class Plan:
                 offset=.95 if x>6 else (.84 if self.level==1 else .32)
             if self.level==1 and not vertical and y>11:
                 offset=1.10
-            if self.level==1 and not vertical and y<.2 and x>4.7:
+            if self.level<2 and not vertical and y<.2 and x>4.7:
                 offset=.72
             self.tags.append((*fn(mid,out*offset), self.types[key]))
 
@@ -287,7 +289,7 @@ class Plan:
             text(pdf,x,y,msg,*args,align='right')
         path(pdf,[(282,10),(282,287)],HAIR,.23)
         label(292,15,'EDEN COTTAGE',13,'Bold',INK)
-        right(408,15,f'A-10{self.level+1}    /    R01',11,'Bold',CLAY)
+        right(408,15,f'A-10{self.level+1}    /    R02',11,'Bold',CLAY)
         label(292,23,'Thirumala, Thiruvananthapuram',10,'Sans',MUTED)
         hline(30,.24,INK)
         label(292,43,TITLES[self.level],29,'Title',INK)
@@ -343,10 +345,10 @@ class Plan:
         label(292,236,'Door arcs show opening widths in mm. Door height is 2350 mm.',9,'Sans',MUTED)
         hline(242)
         notes=[
-            ['The north porch faces the garden. The east lane serves',
-             'the covered two-car bay shown on site plan S-01.'],
-            ['The front void looks down to the entrance below.',
-             'Both stair flights turn around the northern landing.'],
+            ['Follow the dashed line west from the east gate, past',
+             'the stair, then turn north into the living room.'],
+            ['The double-height opening overlooks the window nook.',
+             'The stair turns at the northern half landing.'],
             ['Allow for drainage, safe maintenance access and shade.',
              'Confirm the parapet and waterproofing with the design team.'],
         ][self.level]
@@ -371,7 +373,7 @@ class Plan:
             text(pdf,13+i*self.k,y-3,str(i)+(' m' if i==3 else ''),7.5,'Sans',INK,'mid')
         text(pdf,13,y-8,'PRINT AT 100%    /    CHECK SCALE BAR',8,'Bold',MUTED)
         for j,msg in enumerate([f"EDEN COTTAGE    /    A-10{self.level+1}    /    {TITLES[self.level].upper()}",
-                "R01   /   1:1 mm   /   NORTH UP   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION"]):
+                "R02   /   1:1 mm   /   NORTH UP   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION"]):
             self.m.add_text(msg, height=[190,125][j],dxfattribs=self.att('NOTES')).set_placement(
                 self.cad((0,self.d+2.87+j*.42)),align=TextEntityAlignment.MIDDLE_LEFT)
         def field(x,j,s):
@@ -401,7 +403,7 @@ class Plan:
             self.rect(4.65,.2,7.15,2.13,'SLAB',HAIR,.16,PAPER)
             for x1,x2 in [(4.65,7.15),(7.15,4.65)]:
                 self.line([(x1,.2),(x2,2.13)],'OVER',HAIR,.15,dash=[1.5,1])
-            self.note(5.9,1.1,'OPEN TO FOYER',8.4,color=MUTED,back=PAPER)
+            self.note(5.9,1.1,'OPEN TO NOOK',8.4,color=MUTED,back=PAPER)
             self.rect(-.22,-1.35,4.65,0,'SLAB',MUTED,.15,MIST)
             self.rect(0,10.2,4.5,11.5,'SLAB',MUTED,.15,MIST)
         if self.level==2:
@@ -427,6 +429,7 @@ class Plan:
     def features(self):
         """Project only architectural features that meet or adjoin this floor."""
         details={
+            'Screen pier':('WALL',INK), 'Screen fin':('WALL','#AF7648'),
             'Porch tread':('SLAB','#E9E6DB'), 'Garden tread':('SLAB','#E9E6DB'),
             'South sitting step':('SLAB','#F1EFE5'), 'Portal pier':('WALL',INK),
             'Portal head':('SLAB','#F0EBDD'), 'Entry fin':('WALL','#AF7648'),
@@ -438,6 +441,17 @@ class Plan:
             'Porte cochere roof':('ROOF','#F0EBDD'), 'South shade':('ROOF','#F0EBDD'),
             'Balcony fascia':('ROOF','#F0EBDD'), 'West shade':('ROOF','#F0EBDD'),
             'East shade':('ROOF','#F0EBDD'), 'Bedroom shade':('ROOF','#F0EBDD')}
+        if self.level==0:
+            self.rect(14.7225,5.38,14.8775,5.84,'GATE',INK,.15,INK)
+            self.rect(14.7225,8.6,14.8775,9.06,'GATE',INK,.15,INK)
+            for o in self.scene['objects']:
+                if o['name']=='Entry path':
+                    self.line(footprint(o),'SLAB',MUTED,.15,'#E0E3D9',True)
+            for o in self.scene['objects']:
+                if o['name']=='Gate pier' and o['center'][1]<10:
+                    self.line(footprint(o),'GATE',INK,.15,INK,True)
+                if o['name']=='Pedestrian gate' and o['size'][1]==1 and o['center'][2]<0:
+                    self.line(footprint(o),'GATE',CLAY,.18,CLAY,True)
         objs=sorted([o for o in self.objects if o['name'] in details],
                     key=lambda o:o['center'][2]+o['size'][2]*.5)
         for o in objs:
@@ -531,18 +545,27 @@ class Plan:
         if self.level in (1,2):
             self.note(7.55 if self.level==2 else 6.1,11.93,'SHADE BELOW',7.6,color=MUTED)
         if self.level==0:
-            self.note(5.86,-1.12,'ENTRY PORCH',8,color=MUTED)
+            # Muted circulation overlay on its own switchable CAD layer.
+            self.line([(14.99,7.22),(3.93,7.22),(3.93,3.31)],'ROUTE',CLAY,.32,dash=[2,.85])
+            for x in (13.98,8.65,5.05):
+                self.line([(x+.17,7.13),(x,7.22),(x+.17,7.31)],'TAGS',CLAY,.28)
+            self.line([(3.83,3.5),(3.93,3.31),(4.03,3.5)],'TAGS',CLAY,.28)
+            self.note(12.47,6.68,'PORCH',7.9,color=INK)
+            self.note(14.24,7.67,'GATE',7.6,color=INK)
+            self.note(14.24,7.95,'2000',7.6,color=INK)
+            self.note(6.1,6.94,'TO LIVING ROOM',7.5,color=CLAY)
             self.note(7.95,11.98,'GARDEN STEP',8,color=MUTED)
         elif self.level==2:
             self.note(2.25,6.46,'PERGOLA ABOVE',8,color=MUTED,back=WHITE)
         for j,r in enumerate(self.rooms):
             x,y={
-                'Living':(3.87,2.86),'Foyer':(6.42,1.8),'Utility':(1.55,6.61),
+                'Living':(3.8,2.86),'Foyer':(9.65,6.73),'East foyer':(9.65,6.73),
+                'Entry foyer':(9.65,6.73),'Window nook':(5.51,1.54),'Utility':(1.55,6.61),
                 'Common bath':(1.44,5.365),'Bath 1':(10.90,5.23),'Bath 2':(.88,5.25),
                 'Bath 3':(10.90,5.23),'Bath 4':(10.06,7.09),
                 'Bedroom 1':(10.72,2.08),'Bedroom 2':(1.05,2.08),'Bedroom 3':(10.72,2.08),
-                'Kitchen':(3.28,10.12),'Dining':(9.4,7.31),'Family lounge':(5.18,8.38),
-                'Office / theatre':(9.37,8.46),'Front balcony':(2.73,-.63),
+                'Kitchen':(3.28,9.6),'Dining':(8.4,8.28),'Family lounge':(5.18,8.38),
+                'Office / theatre':(9.37,8.46),'Front balcony':(2.73,-.63),'North balcony':(2.73,-.63),
                 'Roof garden':(9.575,3.17),'Sky lounge':(2.46,5.46)
             }.get(r['name'],r['label'])
             s=f"{j+1:02}  {r['name']}"
@@ -555,15 +578,27 @@ class Plan:
             if k:
                 self.dimensions([(0,-1.35),(4.65,-1.35),(7.15,0),(w,0)],-2.06)
             else:
-                self.dimensions([(0,0),(w,0)],-2.97)
-                self.dimensions([(0,0),(4.32,-2.49),(7.41,-2.49),(w,0)],-2.63)
-                self.dimensions([(7.41,-2.49),(w,0)],w+1.33,True)
+                self.dimensions([(0,0),(w,0)],-1.9)
+                north=next(wall for wall in self.walls if wall['a']==[0,.1])
+                chain=[0]+[point for op in north['openings'] for point in
+                           (op['start'],op['start']+op['w'])]+[w]
+                self.dimensions([(x,0) for x in chain],-1.33)
                 self.dimensions([(w,d),(11.65,13.73)],w+1.33,True)
+                lane=self.scene['road'][0][0]
+                self.dimensions([(w,4.2),(lane,5.38)],3.7)
+                # Additional setting-out string outside the plotted page in CAD.
+                for a,b in zip([0,6.52,7.92],[6.52,7.92,d]):
+                    self.m.add_linear_dim(self.cad((lane+.55,a)),self.cad((w,b)),self.cad((w,a)),
+                        angle=90,dimstyle='EC-MM',dxfattribs=self.att('DIMS')).render()
             west=[0,4.2,6.15,8.48,d] if not k else [0,4.2,6.15,10.1,d]
             east=[0,4.2,6.15,d] if not k else [0,4.2,6.15,8.15,d]
             south=[0,.85,3.67,4.88,5.9,7.18,11.05,w] if not k else [0,4.5,7.35,w]
-            self.dimensions([(0,y) for y in west],-1.05,True)
-            self.dimensions([(w,y) for y in east],w+1.33,True)
+            self.dimensions([(0,y) for y in west],-1.05 if k else -.74,True)
+            if k:
+                self.dimensions([(w,y) for y in east],w+1.33,True)
+            else:
+                self.dimensions([(w,0),(w,4.2)],w+1.33,True)
+                self.dimensions([(w,8.45),(w,d)],w+1.33,True)
             self.dimensions([(x,d) for x in south],d+(.83 if not k else 1.37))
             if k:
                 self.dimensions([(-.22,-1.35),(-.22,0)],-1.05,True)
@@ -573,7 +608,7 @@ class Plan:
             self.dimensions([(w,0),(7.35,2.08),(7.35,7.42),(w,d)],w+1.15,True)
         if self.level:
             self.dimensions([(0,d),(w,d)],d+1.82)
-        self.dimensions([(0,0),(0,d)],-1.55,True)
+        self.dimensions([(0,0),(0,d)],-1.55 if self.level else -1.18,True)
 
     def build(self):
         self.pdf.setLineCap(1)
@@ -595,7 +630,7 @@ def generate():
     scene=json.loads((OUT/'scene.json').read_text())
     doc=acad()
     pdf=Canvas(str(OUT/'Plans.pdf'),pagesize=(420*mm,297*mm),pageCompression=1)
-    pdf.setTitle('Eden Cottage | Plans | R01')
+    pdf.setTitle('Eden Cottage | Plans | R02')
     pdf.setAuthor('Eden Cottage')
     for i in range(3):
         Plan(doc,pdf,scene,i).build()

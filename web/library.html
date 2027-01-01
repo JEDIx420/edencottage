@@ -1,12 +1,13 @@
 <dialog id="library" aria-labelledby="libraryTitle">
   <div class="libraryHead">
     <div>
-      <div class="eyebrow">Eden Cottage &nbsp; / &nbsp; Concept R01</div>
+      <div class="eyebrow">Eden Cottage &nbsp; / &nbsp; Concept R02</div>
       <h2 id="libraryTitle">Project drawings</h2>
     </div>
     <div class="switcher" role="group" aria-label="Drawing tools">
       <button id="filesView" type="button" aria-pressed="true"><i data-icon="download"></i>Downloads</button>
       <button id="markView" type="button" aria-pressed="false"><i data-icon="pen"></i>Review sheets<span id="noteCount" hidden></span></button>
+      <button id="feedbackView" type="button" aria-pressed="false"><i data-icon="message"></i>Feedback</button>
     </div>
     <button id="libraryClose" type="button" title="Close drawings" aria-label="Close drawings" autofocus><i data-icon="close"></i></button>
   </div>
@@ -31,7 +32,7 @@
         <p>Select a title to zoom in and pin a comment.</p>
         <div id="sheetList"></div>
         <div class="reviewGuide"><i data-icon="pin"></i><div><b>Suggest a change</b>
-          <p>Mark the spot, add a note and share the marked PDF. For CAD edits, return a revised DXF with your changes listed.</p>
+          <p>Mark a spot, save a note and submit it privately under Feedback. For CAD edits, return a revised DXF with your changes listed.</p>
         </div></div>
       </section>
       <section class="cad">
@@ -84,16 +85,37 @@
         <div id="exportBox">
           <label for="author">Reviewer <span>(optional)</span></label>
           <input type="text" id="author" autocomplete="off" placeholder="Name or initials" maxlength="60">
+          <button id="toFeedback" class="solid"><i data-icon="message"></i>Send feedback</button>
           <div class="exportButtons">
-            <button id="pdfNotes" class="solid" disabled><i data-icon="download"></i><span>Marked PDF</span></button>
+            <button id="pdfNotes" class="outlined" disabled><i data-icon="download"></i><span>Marked PDF</span></button>
             <button id="copyNotes" class="outlined" disabled>Copy notes</button>
           </div>
           <button id="sendNotes" class="outlined" hidden>Share marked PDF</button>
-          <small id="privacy">Saved in this browser only. Send the marked PDF or copied notes to the owner.</small>
+          <small id="privacy">Drafts stay in this browser. Choose Send feedback to review and submit your notes.</small>
           <button id="clearReview" class="plain" hidden>Clear this review</button>
         </div>
       </div>
       <div id="reviewStatus" role="status" aria-live="polite" hidden></div>
     </div>
+  </div>
+  <div id="feedbackPanel" hidden>
+    <form id="suggestionForm">
+      <h3>Send a suggestion</h3>
+      <p>Only the project team can read your submission in their Netlify inbox. Leave out sensitive information.</p>
+      <div class="captionRow" id="pinActions">
+        <label id="includeRow"><input type="checkbox" id="includePins" checked><span id="includeCount"></span></label>
+        <button id="pinEditor" class="plain" type="button">Pin a spot on a drawing</button>
+      </div>
+      <div id="pinSummary" hidden></div>
+      <label id="feedbackPrompt" for="suggestion">What would you change?</label>
+      <textarea id="suggestion" rows="4" maxlength="2000" placeholder="Tell us about the room, feature or location you have in mind."></textarea>
+      <label for="reviewer">Your name <span>(optional)</span></label>
+      <input type="text" id="reviewer" autocomplete="off" maxlength="60" placeholder="Name or initials">
+      <input id="website" name="website" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p id="onlineOnly" hidden>For direct submissions, <a href="https://jedix420.github.io/edencottage/#feedback" target="_blank" rel="noopener">open the live viewer ↗</a>. Local drafts stay on this device.</p>
+      <button type="submit" class="solid" id="submitReview" disabled>Submit feedback</button>
+      <div id="submissionState" role="status" aria-live="polite" hidden></div>
+      <button type="button" class="plain" id="submitAnother" hidden>Write another suggestion</button>
+    </form>
   </div>
 </dialog>

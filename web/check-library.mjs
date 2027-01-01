@@ -135,7 +135,7 @@ async function exercise(browser,phone){
     await shot('downloads');
     if(!phone){
       await verifyDownloads(page);
-      const [download]=await Promise.all([page.waitForEvent('download'),click('#sheetList a[download][href$="A-101.pdf"]')]);
+      const [download]=await Promise.all([page.waitForEvent('download'),click('#sheetList a[download][href*="A-101.pdf"]')]);
       assert(readFileSync(await download.path()).equals(readFileSync(join(files,'A-101.pdf'))),'Browser download mismatch');
     }
     await click('#libraryClose');

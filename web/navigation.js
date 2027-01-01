@@ -22,9 +22,20 @@ export function navigation(model){
     }
     wall(u-x+v-y);
   }
+  const site=model.site, ring=site.compoundAxis, street=model.road[0][0];
+  // Gates and the house are separate barriers. Keep the partly open pedestrian
+  // gate as drawn. The vehicle leaves retract in Walk.
+  rect(0,...site.pondGuard);
+  rect(0,...site.run);
+  rect(0,5.46,15.48,5.60,20.93);
+  for (const [lo,hi] of [[ring[1][1],6.60],[7.84,site.vehicleGate[1]],[site.vehicleGate[3],ring[2][1]]])
+    rect(0,14.53,lo,14.98,hi);
+  const blocks=new Set(['Wardrobe','Fridge','Library','Portal pier','Shower screen','Pergola post','Carport post',
+    'Sofa','Coffee table','Bed','Kitchen counter','Dining table','Chair','Low console','Window seat','Work desk',
+    'Washbasin','Washer','Utility counter','AV unit','Reading bench','Cafe table','WC','Nightstand','Planter']);
   for(const o of model.objects){
-    // Keep the lens outside tall cabinets, solid portal piers and shower screens.
-    if(['Wardrobe','Fridge','Library','Portal pier','Shower screen','Pergola post','Carport post'].includes(o.name)){
+    // Collide with actual occupied space, including low seating, but skip rugs and lights.
+    if(o.level>=0 && o.level<=2 && blocks.has(o.name) && o.center[2]+o.size[2]/2>model.heights[o.level]+.055){
       const [x,y]=o.center,[w,d]=o.size;
       furniture[o.level].push([x-w/2,y-d/2,x+w/2,y+d/2]);
     }
@@ -36,17 +47,41 @@ export function navigation(model){
     }))o.category='door';
   }
   for(let l=0;l<3;l++){
-    // Both sides of the opening are guarded, including the double-height foyer.
+    // Both sides of the opening are guarded, including the double-height window nook.
     for(const x of [left,right])rect(l,x-.02,l===1?.15:st.y,x+.02,end);
     if(l===2)rect(l,left,end-.02,mid,end+.03);
   }
   const inStair=(x,y)=>x>left&&x<right&&y>st.y&&y<end;
+  // Reduce duplicate collision tests for overlapping cushions and joinery.
+  const obstacles=walls.map((row,l)=>row.concat(furniture[l].filter(([a,b,c,d],i,all)=>
+    !all.some(([x,y,u,v],j)=>j!==i&&x<=a&&y<=b&&u>=c&&v>=d&&(j<i||x<a||y<b||u>c||v>d)))));
+  function onSite(x,y){
+    if (x>street-.05 && x<street+3.35 && y>ring[1][1] && y<ring[2][1]) return true;
+    for (let i=0;i<4;i++){
+      const [a,b]=ring[i],[c,d]=ring[(i+1)%4];
+      const edge=i===1 ? -.25 : .35;
+      if((c-a)*(y-b)-(d-b)*(x-a)<edge*Math.hypot(c-a,d-b))return false;
+    }
+    return true;
+  }
+  function grade(x,y){
+    if (x>=0 && x<=11.8 && y>=0 && y<=11.5) return 0;
+    if (x>11.8 && y>=site.landing[1] && y<=site.landing[3]) {
+      for (const [end,z] of site.entrySteps) if (x<=end) return z;
+    }
+    if (y>11.5 && x>=4.48 && x<=11.65) {
+      if (y<13.03) return -.018;
+      if (y<13.38) return -.166;
+      if (y<13.73) return -.311;
+    }
+    return site.grade;
+  }
   function clear(x,y,l){
     if(l===2&&(x<.29||x>model.width-.29||y<.29||y>model.depth-.29))return false;
     if(l===1&&(x<.22||x>model.width-.22||y>model.depth-.28||y<(x<4.34?-1.07:.17)))return false;
     if(l===1&&x>left&&x<right&&y<st.y)return false;
-    if(l===0&&(x<-1.24||x>model.width+2.65||y<-3.23||y>model.depth+8))return false;
-    for(const [a,b,c,d] of [...walls[l],...furniture[l]]){
+    if(l===0&&!onSite(x,y))return false;
+    for(const [a,b,c,d] of obstacles[l]){
       const dx=clamp(x,a,c)-x,dy=clamp(y,b,d)-y;
       if(dx*dx+dy*dy<radius*radius)return false;
     }
@@ -73,8 +108,7 @@ export function navigation(model){
       floor=model.heights[l];
       storey=null;
     }else if(l===0){
-      const outside=Math.max(-x,x-model.width,-y-1.45,y-model.depth-1.2,0);
-      floor-=Math.min(.48,outside*.47);
+      floor=grade(x,y);
     }
     Object.assign(p,{x,y,level:l,flight:storey,floor});
   }
@@ -91,10 +125,33 @@ export function navigation(model){
   }
   function describe(p){
     if(inStair(p.x,p.y))return 'Staircase';
-    return roomAt(p)?.name||(p.level===0&&p.y<0?'Entry court':p.level===0&&p.y>model.depth?'Garden':p.level===2?'Terrace':'Passage');
+    if (p.level===0) {
+      const {x,y}=p;
+      if (x>=street) return 'East lane';
+      if (x>=11.8 && Math.abs(y-site.entryAxis)<1.25) return 'Entrance';
+      if (y>23) return x<6.5?'Chicken run':'Pond garden';
+      if (y>=15 && y<=21.45) return x<4?'Tank access':'Carport';
+      if (y<0 || y>model.depth || x<0 || x>model.width) return 'Garden';
+    }
+    return roomAt(p)?.name||(p.level===2?'Terrace':'Passage');
   }
   function map(p,canvas){
     const ctx=canvas.getContext('2d'),side=canvas.width;
+    if (p.level===0 && (p.x<0 || p.x>model.width || p.y<0 || p.y>model.depth)) {
+      const scale=side/44;
+      ctx.resetTransform();
+      ctx.clearRect(0,0,side,side);
+      ctx.setTransform(scale,0,0,scale,side*.34,scale*6.35);
+      ctx.beginPath();for(const [x,y] of ring) ctx.lineTo(x,y);
+      ctx.closePath();ctx.fillStyle='#d7e3cb';ctx.fill();ctx.strokeStyle='#224638';ctx.lineWidth=.26;ctx.stroke();
+      ctx.fillStyle='#d1cbbb';ctx.fillRect(street,-6,3.6,32);
+      for(const [[x,y,u,v],colour] of [[[0,0,11.8,11.5],'#284c42'],[[5.14,15.08,11.58,21.36],'#808e82'],[site.pond,'#4d97ac'],[site.run,'#bc9368'],[site.tank,'#9faaa0'],[[11.8,6.22,15.1,8.22],'#fcf8e8']]){
+        ctx.fillStyle=colour;ctx.fillRect(x,y,u-x,v-y);
+      }
+      ctx.translate(p.x,p.y);ctx.rotate(-p.yaw);ctx.fillStyle='#a93d20';ctx.strokeStyle='#fff';ctx.lineWidth=.37;
+      ctx.beginPath();ctx.moveTo(0,2.25);ctx.lineTo(-1.31,-1.29);ctx.lineTo(0,-.62);ctx.lineTo(1.31,-1.29);ctx.closePath();ctx.fill();ctx.stroke();
+      return;
+    }
     const scale=side/Math.max(model.width+2,model.depth+2.5);
     ctx.setTransform(scale,0,0,scale,scale,scale*1.88);
     ctx.clearRect(-1,-2,20,20);
@@ -121,9 +178,8 @@ export function navigation(model){
     let eye=[a+.36,b+.37,z+1.58],target=[c-.36,d-.37,z+.97];
     if(name.includes('balcony')){eye=[c-.36,(b+d)/2,z+1.58];target=[a-.4,(b+d)/2,z+1.25];}
     if(name==='Stair pavilion'){eye=[6.58,6.88,z+1.58];target=[6.51,4.4,z-.1];}
-    if(name==='Foyer'){eye=[5.76,.46,1.58];target=[3.86,1.88,1.3];}
     if(name==='Common bath'||name==='Utility'){eye=[c-.38,b+.52,z+1.58];target=[a+.24,d-.45,z+.9];}
-    if(name==='Roof garden'){eye=[8.18,6.64,z+1.58];target=[10.25,1.3,z+1.1];}
+    if(name==='Roof garden'){eye=[8.02,6.99,z+1.58];target=[10.25,1.3,z+1.1];}
     if(name==='Bath 4'){eye=[a+.4,d-.38,z+1.58];target=[c-.25,b+.37,z+.98];}
     places.push({level,name,eye,target,room});
   }
@@ -138,15 +194,12 @@ export function navigation(model){
       v.eye=[.65,3.48,z+1.58];v.target=[3.68,1.83,z+1.03];
     }
     if(v.name==='Kitchen'){v.eye=[5.32,7.57,z+1.58];v.target=[2.63,10.09,z+1.12];}
-    if(v.name==='Front door'){
-      v.eye=[5.98,-1.5,1.58];v.target=[4.06,1.78,1.3];
-    }
     if(v.name==='Terrace'){v.eye=[4.01,10.62,z+1.58];v.target=[2.03,4.03,z+1.14];}
     if(v.name==='Sky lounge'){v.eye=[3.55,6.16,8.18];v.target=[1.89,2.86,7.79];}
     if(v.name==='Bath 1'||v.name==='Bath 3'){v.eye=[11.06,4.61,z+1.58];v.target=[10.48,5.9,z+.96];}
     if(v.name==='Bath 2'){v.eye=[.79,4.56,z+1.58];v.target=[1.29,5.96,z+.99];}
     if(v.name==='Bath 4'){v.eye=[9.89,7.89,z+1.58];v.target=[10.55,6.3,z+.99];}
-    if(v.name==='Office / theatre'){v.eye=[11.16,8.51,z+1.58];v.target=[8.04,9.95,z+1.17];}
+    if(v.name==='Office / theatre'){v.eye=[9.62,8.52,z+1.58];v.target=[8.04,9.95,z+1.17];}
   }
-  return {places,move,clear,describe,map,walls};
+  return {places,move,clear,describe,map,walls,grade};
 }

@@ -29,9 +29,21 @@ for(let i=0;i<=1;i++){
   nav.move(p,0,-3.57);nav.move(p,-1.25,0);nav.move(p,0,3.57);
   assert.equal(p.level,i,JSON.stringify(p));
 }
-let p={level:0,x:5.78,y:-1.18};
-nav.move(p,0,6);
-assert.ok(p.y>1.6&&p.y<2.2,JSON.stringify(p));
+// Walk straight from the street to the hall, then turn north into the living room.
+let p={level:0,x:18.04,y:7.22};
+nav.move(p,-14.11,0);
+assert(Math.abs(p.x-3.93)<.001 && p.floor===0,'Blocked at gate, door or foyer');
+nav.move(p,0,-3.02);
+nav.move(p,-.33,-.89);
+nav.move(p,0,-1.21);
+assert(Math.abs(p.y-2.10)<.001 && nav.describe(p)==='Living','Blocked on way to living room');
+nav.move(p,-2,0);
+assert(p.x>2.6,'Walked through the coffee table');
+assert(!nav.clear(1.84,.95,0),'Walked through the sofa');
+assert(!nav.clear(8.2,26.5,0)&&!nav.clear(3,29,0),'Garden enclosures breached');
+assert(!nav.clear(14.81,2.2,0),'Perimeter wall breached');
+assert(!model.objects.some(o=>['Island','Stool'].includes(o.name)));
+console.log('Street, gate, foyer, living and site barriers passed');
 mkdirSync('checks',{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {

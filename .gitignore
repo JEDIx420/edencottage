@@ -18,3 +18,6 @@ pilot/INITIAL-WORKFLOW.md
 # Published reference sheets and download packages
 !docs/files/*.jpg
 !docs/files/*.zip
+
+# Local Netlify project state
+.netlify/

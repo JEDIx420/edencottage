@@ -1,7 +1,7 @@
 """Issue A3 concept drawings. Generate coordinated hidden-line elevations, section and site CAD."""
 from pathlib import Path
 from collections import defaultdict
-from math import hypot, atan2, degrees, cos, sin, radians
+from math import hypot, atan2, degrees, cos, sin, radians, pi
 import json
 from shapely.geometry import box, Polygon
 from shapely.ops import unary_union
@@ -23,7 +23,7 @@ w,d=s['width'],s['depth']
 def landscape():
     return Canvas(str(tmp/'Sheets.pdf'),pagesize=(420*mm,297*mm),pageCompression=1)
 pdf=landscape()
-pdf.setTitle('Eden Cottage   /   R01')
+pdf.setTitle('Eden Cottage   /   R02')
 def label(x,y,msg,pt=11,face='Sans',c=BODY,align='left',ang=0):
     text(pdf,x,y,msg,pt,face,c,align,ang)
 def rule(x,y,X,Y,c=HAIR,th=.23,dash=None):
@@ -42,7 +42,7 @@ def picture(file,x,y,wx):
 def sheet(code,title,scale):
     rect(0,0,420,297,PAPER)
     label(15,13,'EDEN COTTAGE',14,'Bold',INK)
-    label(405,13,code+'     /     R01',11,'Bold',CLAY,'right')
+    label(405,13,code+'     /     R02',11,'Bold',CLAY,'right')
     rule(15,21,405,21)
     label(15,34,title,24,'Title',INK)
     label(405,35,scale,10,'Bold',MUTED,'right')
@@ -52,12 +52,12 @@ def sheet(code,title,scale):
 def intro():
     rect(0,0,420,297,PAPER)
     label(15,14,'THIRUMALA      /      THIRUVANANTHAPURAM      /      KERALA',10.6,'Bold',INK)
-    label(405,14,'HOUSE STUDY     /     R01',10.5,'Bold',CLAY,'right')
+    label(405,14,'HOUSE STUDY     /     R02',10.5,'Bold',CLAY,'right')
     rule(15,22,405,22)
     picture('Exterior.png',15,34,258)
-    label(15,201,'01     /     Approach from the northeast',10.5,'Bold',MUTED)
-    label(15,225,'A garden entrance on the high side',24,'Title',INK)
-    prose(15,240,'A shaded path leads from the east lane to the north porch. From the double-height entrance, turn west into the living room or follow the stair hall to the south garden. The ground-floor suite is tucked away from the front door. Above it, timber screens give the east-facing rooms privacy from the lane.',251,13.6,6.8)
+    label(15,201,'01     /     East entrance from the lane',10.5,'Bold',MUTED)
+    label(15,225,'A direct approach from the east',24,'Title',INK)
+    prose(15,240,'The pedestrian gate, porch steps and east-facing door share one line. Walk west past the stair, then turn right into the living room. The north window seat looks out to the garden beneath a double-height opening. A separate sliding gate serves the two covered parking bays farther south.',251,13.6,6.8)
     label(288,48,'Eden Cottage',34,'Title',INK)
     label(289,66,'THREE BEDROOMS    /    OFFICE + CINEMA',10.3,'Bold',CLAY)
     label(289,78,'Two floors and a usable roof terrace',13.5,'Sans',BODY)
@@ -70,7 +70,7 @@ def intro():
         for x,msg,align in [(289,a,'left'),(378,b,'right'),(405,c,'right')]:
             label(x,y,msg,12.4,face,INK,align)
     rule(289,169,405,169)
-    prose(289,179,'Measured to the external wall faces. Stairs count on each level. The first floor excludes the foyer void and south balcony. These are design areas for comparison.',116,10.9,5)
+    prose(289,179,'Measured to the external wall faces. Stairs count on each level. The first floor excludes the void over the window nook and south balcony. These are design areas for comparison.',116,10.9,5)
     label(289,213,'OUTDOOR AREAS SHOWN SEPARATELY',10,'Bold',CLAY)
     for i,(a,b) in enumerate([('Open roof incl. pergola','120.21 m²'),('Two balconies','12.42 m²'),('Two-car canopy footprint','40.44 m²')]):
         label(289,225+i*9,a,11.3)
@@ -86,14 +86,65 @@ m=cad.modelspace()
 for pre in ('SITE','NORTH','EAST','SOUTH','WEST','CUT'):
     for k,color,lw in [('PROFILE',7,35),('GLAZING',141,18),('SCREEN',32,20),('NOTES',7,18),('LEVEL',154,18),('CUT',7,50),('GROUND',92,15)]:
         cad.layers.add(pre+'-'+k,color=color,lineweight=lw)
+for name,c in [('BOUNDARY',7),('GATE',32),('ACCESS',32),('TANK',141),('POULTRY',34),('POND',151)]:
+    cad.layers.add('SITE-'+name,color=c,lineweight=25)
 def elept(p):return (round((offset+p[0])*1000,3),round(p[1]*1000,3))
-def pol(points,pre,layer='PROFILE',closed=True):
+def pol(points,pre,layer='PROFILE',closed=True,dashed=False):
     if len(points)<2:return
     pts=[elept(pt) for pt in points]
-    if len(pts)==2:m.add_line(*pts,dxfattribs={'layer':pre+'-'+layer})
-    else:m.add_lwpolyline(pts,close=closed,dxfattribs={'layer':pre+'-'+layer})
+    att={'layer':pre+'-'+layer}
+    if dashed: att.update(linetype='EC-DASH',ltscale=3)
+    if len(pts)==2:m.add_line(*pts,dxfattribs=att)
+    else:m.add_lwpolyline(pts,close=closed,dxfattribs=att)
 def txt(pre,p,msg,h=185,rot=0):
     m.add_text(msg,height=h,rotation=rot,dxfattribs={'layer':pre+'-NOTES'}).set_placement(elept(p),align=TextEntityAlignment.MIDDLE_CENTER)
+def entry_detail(lane):
+    """A twice-scale crop of the approach, with the gate leaves partly open."""
+    label(187,51,'East entrance',15.5,'Title',INK)
+    label(294,51,'1:100',10,'Bold',MUTED,'right')
+    axis=s['site']['entryAxis']
+    def xy(x,y):return 187+(x-8)*10,84+(y-axis)*10
+    def shape(points,fill,c=MUTED,lw=.15):
+        path(pdf,[xy(x,y) for x,y in points],c,lw,fill,True)
+    def line(points,c=CLAY,lw=.23,dash=None):
+        path(pdf,[xy(x,y) for x,y in points],c,lw,dash=dash)
+    def lbl(x,y,msg,pt=9,c=INK):
+        label(*xy(x,y),msg,pt,'Bold',c,'mid')
+    rect(187,62.8,38,43.5,WHITE)
+    shape(rectangle(w,5.1,lane,9.45),'#E2EBD9',None)
+    shape(rectangle(lane,5.1,lane+3.6,9.45),'#E1E1D9',None)
+    shape(rectangle(13.61,5.1,14.60,9.45),'#EDE8DC',None)
+    for y,Y in ((5.1,6.52),(7.92,9.45)):
+        shape(rectangle(w-.2,y,w,Y),INK,INK)
+    shape(rectangle(9.275,6.075,w-.2,6.225),INK,INK)
+    for y,Y in ((5.1,5.84),(8.6,9.45)):
+        shape(rectangle(14.72,y,14.88,Y),INK,INK)
+    for o in s['objects']:
+        if o['name'] in ('Entry path','Porch tread'):
+            shape(footprint(o),'#F2EBDE')
+    for o in s['objects']:
+        if o['name'] in ('Portal pier','Gate pier') and o['center'][1]<10:
+            shape(footprint(o),INK,INK)
+        if o['name']=='Pedestrian gate' and o['size'][1]==1 and o['center'][2]<0:
+            shape(footprint(o),CLAY,CLAY)
+    line([(10.30,6.52),(11.7,6.52)],lw=.44)
+    line([(11.7-1.4*cos(radians(a)),6.52+1.4*sin(radians(a))) for a in range(0,91,3)],lw=.16)
+    line([(17.8,axis),(8.28,axis)],lw=.36,dash=[1.9,.78])
+    for x in (8.25,12.03,15.57):
+        shape([(x,axis),(x+.48,axis-.18),(x+.48,axis+.18)],CLAY,CLAY)
+    lbl(9.3,6.68,'Foyer',9.6)
+    lbl(9.25,7.86,'To living room',9,CLAY)
+    lbl(12.56,5.53,'Porch',9.2)
+    lbl(16.84,5.53,'Lane',9.2)
+    lbl(16.82,7.95,'2.00 m gate',9.4)
+    lbl(10.06,8.43,'1.40 m door',9.4)
+    lbl(13.26,8.97,'3 rises',9.4)
+    for x in (11.8,lane):
+        line([(x,9.55),(x,10.22)],MUTED,.16)
+        line([(x-.11,10.17),(x+.11,9.95)],INK,.23)
+    line([(11.8,10.06),(lane,10.06)],MUTED,.16)
+    lbl((11.8+lane)/2,9.76,'3.21 m',9.6)
+    label(187,121,'Gate and door centres sit 7.22 m south of the north wall.',10.1,'Sans',MUTED)
 def site():
     global offset
     offset=0
@@ -102,16 +153,29 @@ def site():
     def xy(x,y):return (64+x*k,76+y*k)
     def shape(points,color,c=INK,lw=.18,layer='PROFILE',closed=True,dash=None):
         path(pdf,[xy(x,y) for x,y in points],c,lw,color,closed,dash)
-        if layer:pol([(x,-y) for x,y in points],'SITE',layer,closed)
+        if layer:pol([(x,-y) for x,y in points],'SITE',layer,closed,bool(dash))
     def lbl(x,y,name,pt=9,face='Bold',co=INK,rot=0,cadlabel=True):
         label(*xy(x,y),name,pt,face,co,'mid',rot)
         if cadlabel:txt('SITE',(x,-y),name.replace('·','/').replace('×','x').replace('²','2'),pt*45,rot)
     road=s['road']
     lane=road[0][0]
     shape(rectangle(lane,-6.12,lane+3.6,road[2][1]),'#E1E1D9',MUTED)
-    shape(plot,'#E2EBD9',INK,.51)
+    shape(plot,'#E2EBD9',MUTED,.17)
+    # Footprint references use the local site grid. S-01 is a concept fit.
+    ring=s['site']['compoundAxis']
+    shape([ring[1],ring[0],ring[3],ring[2]],None,INK,.66,'BOUNDARY',False)
+    for y1,y2 in ((ring[1][1],5.84),(8.60,14.52),(21.93,ring[2][1])):
+        shape([(14.8,y1),(14.8,y2)],None,INK,.66,'BOUNDARY',False)
+    for p in s['plants']:
+        if p['z']>=0 or p['h']<4: continue
+        x,y=p['x'],p['y']
+        rad=min(p['h']*.185,1.27)
+        pts=[(x+rad*cos(radians(i)),y+rad*sin(radians(i))) for i in range(0,360,15)]
+        shape(pts,'#C3D4B7','#81A07A',.12,'GROUND')
+        for i in range(0,360,60):
+            shape([(x,y),(x+.83*rad*cos(radians(i)),y+.83*rad*sin(radians(i)))],None,'#81A07A',.12,'GROUND',False)
     for ob in s['objects']:
-        if ob['name'] in ('Entry path','Entry forecourt','Side path','Patio','Drive apron','South sitting step','Garden tread','Porch tread'):
+        if ob['name'] in ('Entry path','Side path','Garden path','Patio','Drive apron','South sitting step','Garden tread','Porch tread'):
             shape(footprint(ob),'#E7E0D1','#A8A293',.118,'GROUND')
     for a,b in zip(plot,plot[1:]+plot[:1]):
         dx,dy=b[0]-a[0],b[1]-a[1]
@@ -122,17 +186,39 @@ def site():
         u=(a[0]+b[0])/2+dy/L*.92;v=(a[1]+b[1])/2-dx/L*.92
         lbl(u,v,f'{L:.1f} m',10.2,'Bold',INK,angle)
         pdf.setFillColor(HexColor(INK));pdf.circle(*[val*mm for val in [xy(*a)[0],297-xy(*a)[1]]],.72*mm,stroke=0,fill=1)
-    lbl(lane+2.57,5.45,'3.6 m access lane',9.5,'Bold',MUTED,90)
+    lbl(lane+2.57,2.24,'3.6 m access lane',9.5,'Bold',MUTED,90)
     lbl(lane+1.8,-6.73,'To road',8,'Bold',MUTED)
     shape([(lane+1.8,-5.64),(lane+1.35,-4.49),(lane+2.25,-4.49)],MUTED,MUTED,.12)
     shape(rectangle(0,0,w,d),WHITE,INK,.58)
-    shape(rectangle(4.45,2.08,7.35,7.42),MIST,MUTED,.2)
-    shape(rectangle(.37,1.33,4.15,6.07),TIMBER,MUTED,.2)
-    for i in range(9):shape([(.37,1.55+.5*i),(4.15,1.55+.5*i)],None,MUTED,.095,'SCREEN',False)
+    shape(rectangle(4.65,2.28,7.15,6),MIST,MUTED,.2)
+    shape(rectangle(.2,.2,4.325,4.125),'#F9EEDC',MUTED,.12)
+    shape(rectangle(7.445,.2,11.6,4.125),MIST,MUTED,.12)
     shape(rectangle(-.22,-1.35,4.65,0),TIMBER,INK,.2)
-    shape(rectangle(4.26,-1.86,7.54,0),INK)
-    lbl(5.91,-.93,'Porch',8,'Bold',WHITE)
-    lbl(5.9,4.71,'Stair',7.5,'Bold',SEA,90)
+    for ob in s['objects']:
+        if ob['name'] in ('Gate pier','Portal pier'):
+            shape(footprint(ob),INK,INK,.1,'GATE')
+        if ob['category']=='gate' and ob['center'][2]<0 and ob['size'][1]>.95:
+            shape(footprint(ob),CLAY,CLAY,.27,'GATE')
+    for a,b in [(6.22,8.22),(14.90,21.55)]:
+        m.add_linear_dim(elept((lane+1.01,-a)),elept((14.8,-b)),elept((14.8,-a)),
+                         angle=90,dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
+    for x1,x2 in ((0,3.5),(2,6),(7.2,10.2)):
+        y1,y2={0:(15.5,20.5),2:(26,31),7.2:(25,27.4)}[x1]
+        m.add_linear_dim(elept((x1,-y2-.55)),elept((x1,-y2)),elept((x2,-y2)),
+                         dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
+        m.add_linear_dim(elept((x1-.55,-y2)),elept((x1,-y2)),elept((x1,-y1)),
+                         angle=90,dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
+    m.add_linear_dim(elept((11.8,-3.39)),elept((11.8,-4.2)),elept((lane,-5.38)),
+                     dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
+    shape([(3.93,3.15),(3.93,7.22),(16.32,7.22)],None,CLAY,.35,'ACCESS',False,[1.8,.8])
+    shape([(3.93,2.86),(3.64,3.6),(4.22,3.6)],CLAY,CLAY,.12,'ACCESS')
+    for x in (8.2,12.2):
+        shape([(x-.25,7.22),(x+.52,6.88),(x+.52,7.56)],CLAY,CLAY,.12,'ACCESS')
+    lbl(10.39,6.52,'Entry',8.4,'Bold',CLAY)
+    lbl(2.1,2.2,'Living',8.1,'Bold',CLAY)
+    lbl(10.06,2.2,'Bed 1',8.1,'Bold',MUTED)
+    lbl(lane+1.69,8.47,'2.0 m',8.5,'Bold',CLAY)
+    lbl(5.9,4.15,'Stair',8.1,'Bold',SEA,90)
     lbl(5.9,8.65,'HOUSE',11,'Bold')
     lbl(5.9,9.78,'11.80 × 11.50',8.8,'Sans')
     shape(rectangle(5.14,15.08,11.58,21.36),'#F5EADB',CLAY,.35,'PROFILE',True,[2,1])
@@ -143,21 +229,31 @@ def site():
             for v in [y-.96,y+.78]:
                 shape(rectangle(x,v,x+.48,v+.18),CLAY,CLAY,.1)
     lbl(8.31,22.49,'TWO COVERED BAYS',8.7)
-    for x,y,h,knd in [(p['x'],p['y'],p['h'],p['kind']) for p in s['plants'] if p['z']<0 and p['h']>4]:
-        rad=min(h*.215,1.52)
-        pts=[(x+rad*cos(radians(i)),y+rad*sin(radians(i))) for i in range(0,360,15)]
-        shape(pts,'#C3D4B7','#81A07A',.12,'GROUND')
-        for i in range(0,360,60):
-            shape([(x,y),(x+.83*rad*cos(radians(i)),y+.83*rad*sin(radians(i)))],None,'#81A07A',.12,'GROUND',False)
-    lbl(5.76,26.6,'SOUTH GARDEN',9.3,'Bold',SEA)
+    shape(rectangle(*s['site']['tank']),'#E6F0F0',SEA,.31,'TANK',True,[1.3,.63])
+    for x,y in s['site']['hatches']:
+        shape([(x+.37*cos(i*pi/18),y+.37*sin(i*pi/18)) for i in range(36)],WHITE,SEA,.18,'TANK')
+    lbl(1.75,17.42,'BURIED',7.2,'Bold',SEA)
+    lbl(1.75,18.1,'TANK',8.2,'Bold',SEA)
+    lbl(1.75,18.78,'3.5 × 5.0',7.7,'Sans',SEA)
+    shape(rectangle(*s['site']['run']),'#F2E3CE',CLAY,.31,'POULTRY',True,[1,.43])
+    shape([(4,26),(5.04,26)],None,CLAY,.59,'POULTRY',False)
+    shape(rectangle(*s['site']['coop']),'#B57D53',CLAY,.22,'POULTRY')
+    lbl(4,27.12,'CHICKEN',7.8,'Bold',CLAY)
+    lbl(4,27.85,'RUN',7.8,'Bold',CLAY)
+    lbl(4,28.63,'4.0 × 5.0',7.7,'Sans',CLAY)
+    lbl(4.95,30,'Coop',7.1,'Bold',CLAY)
+    shape(rectangle(*s['site']['pondGuard']),None,INK,.2,'POND',True,[.68,.33])
+    shape(rectangle(*s['site']['pond']),'#A8D4D6',SEA,.21,'POND')
+    lbl(8.7,25.83,'POND',7.8,'Bold',INK)
+    lbl(8.7,26.5,'3.0 × 2.4',7.5,'Sans',INK)
+    lbl(7.32,23.75,'SOUTH GARDEN',8.2,'Bold',SEA)
+    lbl(lane+1.64,18.21,'6.65 m gate',8.3,'Bold',CLAY,90)
+    txt('SITE',(5.9,-39.2),'EDEN COTTAGE   /   S-01   /   R02   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION',318)
     lbl(5.9,-3.36,'Reported fall',8.2,'Sans',CLAY)
     shape([(2.84,-2.91),(9.44,-2.91)],None,CLAY,.31,'LEVEL',False)
     shape([(9.52,-2.91),(8.93,-3.2),(8.93,-2.62)],CLAY,CLAY,.22,'LEVEL')
-    for u,v,n in [(3.6,-.11,'1'),(13.92,18.12,'2')]:
-        if n=='2':
-            shape([(12.1,v),(13.1,v-.41),(13.1,v+.41)],CLAY,CLAY,.13)
-            shape([(13.1,v),(16.1,v)],None,CLAY,.39,'LEVEL',False)
-    lbl(12.31,-1.61,'Entry',7.95,'Bold',CLAY)
+    shape([(12.1,18.23),(13.1,17.82),(13.1,18.64)],CLAY,CLAY,.13,'ACCESS')
+    shape([(13.1,18.23),(15.9,18.23)],None,CLAY,.39,'ACCESS',False)
     # Inward references are to the main external wall faces, not canopies.
     shape([(11.8,3.39),(lane,3.39)],None,CLAY,.24,'LEVEL',False)
     lbl(13.39,2.82,'3.21',8.3,'Bold',CLAY)
@@ -167,19 +263,19 @@ def site():
     for i in range(2):rect(16+i*12.5,261,12.5,1.2,INK if not i else HAIR)
     label(16,266,'0',8.5);label(41,266,'5 m',8.5,'Sans',INK,'right')
     rule(177,46,177,265)
-    picture('Garden.png',187,47,108)
-    label(187,120,'Southeast view from above the lane',9.4,'Bold',MUTED)
+    entry_detail(lane)
     label(305,53,'607 m²',22,'Title',INK)
-    prose(305,66,'The source shows 6.07 ares. This outline fits the four side lengths and the stated area. The east boundary is drawn parallel to the lane.',98,11.5,5.4)
-    prose(305,97,'The road junction and the separate 70.0 m annotation are outside this view. The lane is shown for access only.',98,11.5,5.4)
+    prose(305,66,'The assumed boundary fits the reported four lengths and 6.07 ares. The lane follows its east side. Confirm bearings, legal access and spot levels on site.',98,11.6,5.3)
+    prose(305,98,'The wall face is 3.21 m from the east boundary. The porch projects into this gap. Verify all clearances and projections locally.',98,11.6,5.3)
+    rule(187,130,405,130)
     for i,(title,body) in enumerate([
-        ('Northern placement','The northwest wall corner sits 2.60 m east and 4.00 m south of the assumed site corner. The closest west wall gap narrows to about 1.68 m. The main east wall is 3.21 m from the lane edge.'),
-        ('Two independent bays','A 6.44 × 6.28 m open canopy covers two side-by-side bays. A 3.43 m apron leads to the lane. Test actual vehicle turning paths, gate positions and the lane’s legal width before fixing the posts.'),
-        ('Drainage and garden','The west side reportedly falls toward the east. No gradient was supplied. Confirm spot levels, road crown and an approved drainage outlet. Keep runoff on site until drainage is designed.'),
-        ('Survey and approvals','Confirm all bearings, boundary pegs, access rights, services, permitted projections and setbacks with a local surveyor and architect. The plan is a test fit. It cannot establish legal clearances.')]):
-        x=187+118*(i%2);y=139+65*(i//2)
-        label(x,y,title,15.5,'Title',INK)
-        prose(x,y+10,body,101,11.65,5.5)
+        ('A straight approach','The 2.00 m pedestrian gate aligns with the 1.40 m east door. Cross the porch, continue west past the stairs and turn north into the living room. The second gate slides aside for two covered parking bays. Test turning paths before fixing the posts.'),
+        ('Water storage','Reserve 3.50 × 5.00 m west of the carport for a buried tank, outside both vehicle paths. Keep both hatches accessible. The engineer must confirm tank capacity, depth, soil conditions, support, overflow and drainage.'),
+        ('A separate garden enclosure','A 4.00 × 5.00 m mesh run surrounds the chicken coop. A separate guard encloses the 3.00 × 2.40 m pond. Review the barriers, access gates, cleaning routes and separation of runoff with the local design team.'),
+        ('Boundary and drainage','A perimeter wall links the two gates. Check the wall, foundations and lane visibility with the local team. The site reportedly falls east. The slope, retaining needs and outlet levels remain unverified.')]):
+        x=187+115*(i%2);y=140+66*(i//2)
+        label(x,y,title,15.2,'Title',INK)
+        prose(x,y+10,body,102,11.55,5.5)
     pdf.showPage()
 
 # Orthographic projections using an opaque hidden-line pass. All levels in metres.
@@ -197,7 +293,7 @@ def projection(name):
     section=(name=='CUT')
     pieces=[]
     for o in s['objects']:
-        if o['level']==-1 or o['category']=='canopy' or o['kind']=='poly':continue
+        if o['level']==-1 or o['category'] in ('canopy','site','gate') or o['kind']=='poly':continue
         if o['category']=='furniture' and (not section or o['center'][0]>7.3 or o['center'][1]<1.9):continue
         p=footprint(o)
         x,y,X,Y=min(t[0] for t in p),min(t[1] for t in p),max(t[0] for t in p),max(t[1] for t in p)
@@ -268,18 +364,51 @@ def draw(name,origin,scale,baseY,extent):
     for z,Z in [(0,3.3),(3.3,6.6),(6.6,9.51)]:
         m.add_linear_dim(elept((-2.32,z)),elept((0,z)),elept((0,Z)),angle=90,dimstyle='EC-MM',dxfattribs={'layer':name+'-LEVEL'}).render()
     m.add_linear_dim(elept((0,-1.4)),elept((0,0)),elept((extent,0)),dimstyle='EC-MM',dxfattribs={'layer':name+'-LEVEL'}).render()
-    txt(name,(extent/2,-2.09),('SECTION A-A' if name=='CUT' else name+' ELEVATION')+'  /  R01  /  NOT FOR CONSTRUCTION',236)
+    txt(name,(extent/2,-2.09),('SECTION A-A' if name=='CUT' else name+' ELEVATION')+'  /  R02  /  NOT FOR CONSTRUCTION',236)
     for x in [0,extent]:
         rule(*pt(x,-.68),*pt(x,-1.29),MUTED,.14)
         X,Y=pt(x,-1.16)
         rule(X-1.1,Y+1.1,X+1.1,Y-1.1,INK,.21)
     rule(*pt(0,-1.16),*pt(extent,-1.16),MUTED,.16)
     label(*pt(extent/2,-.90),f'{extent:.2f} m',10.7,'Bold',INK,'mid')
+def frontage():
+    """East orthographic view of the compound, clipped to the lane-side walls."""
+    global offset
+    offset=140
+    length=plot[2][1]-plot[1][1]
+    def u(y):return plot[2][1]-y
+    def pos(x,z):return 15+10*x,264-10*(z+.45)
+    parts=[]
+    for o in s['objects']:
+        if o['level']!=-1 or o['kind']=='poly':continue
+        x,y,z=o['center']
+        if x<14.4 or not o['name'].startswith(('Compound','Pier','Wall light','Pedestrian gate','Vehicle gate','Gate','Entry call')):continue
+        h=o['size'][2]
+        f=footprint(o)
+        pts=rectangle(u(max(v for _,v in f)),max(-.45,z-h/2),u(min(v for _,v in f)),z+h/2)
+        parts.append((max(p for p,_ in f),pts,o))
+    for _,pts,o in sorted(parts,key=lambda p:p[0]):
+        c=colors.get(o['mat'],'#B96A41')
+        path(pdf,[pos(x,z) for x,z in pts],'#475751',.10,c,True)
+        pol(pts,'SITE','GATE' if o['name'].startswith(('Gate','Entry','Pedestrian','Vehicle')) else 'BOUNDARY')
+    label(15,241,'EAST BOUNDARY    /    VIEW FROM THE LANE',9.6,'Bold',CLAY)
+    rule(*pos(0,-.45),*pos(length,-.45),INK,.32)
+    pol([(0,-.45),(length,-.45)],'SITE','GROUND',False)
+    for key,heading in [('pedestrianGate','Pedestrian gate'),('vehicleGate','Sliding vehicle gate')]:
+        _,a,_,b=s['site'][key]
+        x=u((a+b)/2)
+        label(*pos(x,-1.06),f'{heading}    /    {b-a:.2f} m',10.2,'Bold',INK,'mid')
+        m.add_linear_dim(elept((x,-1.08)),elept((u(b),-.45)),elept((u(a),-.45)),
+                         dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
+        txt('SITE',(x,-1.57),heading.upper(),175)
+    txt('SITE',(length/2,-2.3),'EAST BOUNDARY   /   R02   /   NOT FOR CONSTRUCTION',232)
+    prose(344,243,'Widths are between piers. The pedestrian gate is partly open. Check sliding tracks and vehicle turns on site.',61,10.8,5.4,'Sans',MUTED)
 def elevation(sheetid,names):
-    sheet(sheetid,('Entrance and lane' if names[0]=='NORTH' else 'Garden and west side'),'1:100 AT A3    /    LEVELS IN METRES    /    HOUSE ONLY')
+    east='EAST' in names
+    sheet(sheetid,('North and east elevations' if east else 'Garden and west side'),'1:100 AT A3    /    LEVELS IN METRES    /    '+('HOUSE AND GATES' if east else 'HOUSE ONLY'))
     narr={
-      'NORTH':('North    /    Entrance','An upper balcony shelters the living room. A two-storey screen marks the entrance. Recessed bedroom windows look north, with vertical fins toward the lane.'),
-      'EAST':('East    /    Approach lane','The timber screens sit outside high bathroom windows. Downstairs the dining room opens toward the southeast. Upstairs, blackout blinds turn the workroom into a screening room.'),
+      'NORTH':('North    /    Window nook','Tall timber fins filter light into the double-height window nook. The balcony shades the living room to the right. The central glazing has no exterior door or steps.'),
+      'EAST':('East    /    Main entrance','Three rises lead from the pedestrian gate to the covered porch. The 1.40 m door opens into the foyer between the bathroom screen and the dining window.'),
       'SOUTH':('South    /    Garden','The kitchen sink overlooks the garden. A separate service door links the kitchen to the carport. Dining sliders lead to the terrace, with the family balcony above.'),
       'WEST':('West    /    High side','The upper slab and roof project over the west-facing openings. Review late-afternoon heat and glare on site before choosing operable screens and glazing.')}
     for i,n in enumerate(names):
@@ -289,6 +418,10 @@ def elevation(sheetid,names):
         rule(x,197,x+190,197)
         prose(x,207,narr[n][1],185,12.6,6)
     rule(15,235,405,235)
+    if east:
+        frontage()
+        pdf.showPage()
+        return
     label(15,248,'MATERIAL STUDY',10.6,'Bold',CLAY)
     for i,(tag,c) in enumerate([('Light render','#EBE9DF'),('Stone','#626961'),('Timber fins','#C28B60'),('Metalwork','#364541'),('Glazing','#BED9DC')]):
         x=15+i*51
@@ -308,14 +441,14 @@ def section():
             if i<10:steps.append((xx+.28,l*3.3+1.65+.165*i))
         path(pdf,[(52+1000*x/60,223-1000*z/60) for x,z in steps],SEA,.28,dash=[1.2,.61])
         m.add_lwpolyline([elept(p) for p in steps],dxfattribs={'layer':'CUT-LEVEL','linetype':'EC-DASH'})
-    label(68,202,'Foyer',10.5,'Bold',SEA,'mid')
-    label(161,202,'Rear hall',10.5,'Bold',SEA,'mid')
+    label(71,202,'Window nook',10.5,'Bold',SEA,'mid')
+    label(172,178,'Entry hall',10.5,'Bold',SEA,'mid')
     label(169,149,'Lounge',10.5,'Bold',SEA,'mid')
     label(213,86,'Roof terrace',10.5,'Bold',SEA,'mid')
     label(52,256,'Looking east through the west stair flight. Dashes trace the return flights behind the central spine.',11.1,'Sans',MUTED)
     rule(290,51,290,262)
     for i,(head,body) in enumerate([
-        ('A continuous stair','The west flight climbs north from the rear hall. Turn at the half landing and return south to the next level. Repeat the same route to the roof.'),
+        ('A continuous stair','The west flight climbs north from the entry hall. Turn at the half landing and return south to the next level. Repeat the same route to the roof.'),
         ('Indicative dimensions','Each 3.30 m rise has 20 risers at 165 mm. Each flight has nine 280 mm treads. The flight width is about 1.19 m before rail detailing. The turning landing is 1.20 m deep.'),
         ('Before construction','The model assumes a 450 mm plinth above a flat reference plane. A measured site section must set the actual plinth, access steps and drainage. Check beam depths, stair headroom, handrails and guarding with the design team.')]):
         y=[61,120,188][i]
@@ -323,19 +456,19 @@ def section():
         prose(300,y+11,body,103,12,5.9)
     pdf.showPage()
 def notes():
-    sheet('R-01','Decisions for the next design review','CONCEPT R01     /     COORDINATION NOTES')
+    sheet('R-02','Decisions for the next design review','CONCEPT R02     /     COORDINATION NOTES')
     picture('Garden.png',15,51,202)
     label(15,184,'View over the carport and south garden',10.7,'Bold',MUTED)
-    label(15,203,'A room for work and film',19,'Title',INK)
-    prose(15,216,'A desk faces the south window. Turn toward the long west wall for films. The sofa faces a 2.24 m screen, and blackout blinds cover the south and east glazing. Allow for acoustic seals, quiet cooling, data and power before planning the fitted joinery.',196,12.8,6.12)
+    label(15,203,'A path through the south garden',19,'Title',INK)
+    prose(15,216,'The path passes between the buried water tank and covered parking. It leads to the chicken run and branches toward the guarded pond. Locate the hatches, plan cleaning access and confirm how each area drains before fixing the garden layout.',196,12.8,6.12)
     label(15,255,'Explore the house online',12,'Bold',SEA)
     label(15,264,'jedix420.github.io/edencottage/',11.5,'Sans',SEA)
     pdf.linkURL('https://jedix420.github.io/edencottage/',(15*mm,30*mm,90*mm,46*mm),relative=0,thickness=0)
     rule(228,48,228,266)
     for i,(head,body) in enumerate([
-        ('Test daily routes','Walk from the gate to the living room and from parking to the kitchen in heavy rain. Decide whether to add a covered link or step-free access. The current entrance and garden have steps.'),
+        ('Test daily routes','Walk the straight approach from the east gate through the foyer. Turn north into the living room. Test the separate route from parking to the kitchen in rain. Discuss step-free access and overhead cover.'),
         ('Plan for monsoon rain','Allow for roof falls, waterproofing upstands, overflow routes, accessible outlets and separate drainage for planted areas. Keep the terrace maintenance route clear. Size rainwater handling after checking local data.'),
-        ('Coordinate five bathrooms','The two northern wet areas align between floors. The office bathroom adjoins the east stack over the dining side. Route drainage to a service shaft, check ceiling clearances and keep plumbing accessible.'),
+        ('Coordinate five bathrooms','The two northern wet areas align between floors. The office bathroom sits over the east foyer. Check the service shaft, pipe routes and ceiling clearances above the entrance. Keep the plumbing accessible.'),
         ('Confirm buildability','Ask the local architect and engineers to check the applicable master plan and building rules, soil and structure, services, fire and egress, boundary offsets and terrace loading. The study includes no structural design or permit approval.')]):
         y=[53,104,157,208][i]
         label(239,y,'0'+str(i+1),11,'Bold',CLAY)
@@ -362,6 +495,6 @@ if __name__=='__main__':
     for i,n in enumerate(['Eden Cottage','Site and approach','Ground floor','First floor','Roof terrace','North and east','South and west','Section','Design review']):
         writer.add_outline_item(title=n,page_number=i)
     writer.compress_identical_objects()
-    writer.add_metadata({'/Title':'Eden Cottage | Thirumala – Concept R01','/Author':'Eden Cottage'})
+    writer.add_metadata({'/Title':'Eden Cottage | Thirumala – Concept R02','/Author':'Eden Cottage'})
     with (out/'Eden-Cottage.pdf').open('wb') as f:writer.write(f)
     print('Created',len(writer.pages),'sheets. Verified',len(m),'CAD entities.')

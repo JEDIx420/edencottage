@@ -14,3 +14,7 @@ Use metres relative to the northwest outside corner of the house at the ground-f
 - `rooms` provides schedule data, usable extents and label locations. L-shaped rooms have a separate area. Circulation, common walls and the stairs are accounted for in gross floor areas, so adding the room list will give a different figure.
 - `plants` contains plant placement, height and type. The two renderers create their own vegetation. `views` supplies eye and target positions for the guided tour.
 - The stair opening is X 4.65–7.15 and Y 2.28–6.00 m. Each west flight climbs north, turns on a 1.20 m landing and returns south on the east flight. Each flight has ten rises and nine 280 mm treads.
+
+## Site in R02
+
+The `site` object carries the perimeter wall axis, gate extents, porch step levels, landing and east entry centreline. The tank, pond, guard, coop and run use rectangles in the same east/south coordinate frame. Tank geometry reserves space only. The driveway is separate from the pedestrian opening. `house/check.py` verifies the entrance axis and the 1.20 m passage using modeled geometry with the door open. `web/check.mjs` traverses the route with the viewer collision system. Neither test establishes site levels, regulatory clearances or accessibility.
