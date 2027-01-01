@@ -13,3 +13,4 @@ web/checks/
 *.jpg
 output/pdf/
 output/pilot/
+pilot/INITIAL-WORKFLOW.md

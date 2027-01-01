@@ -1,0 +1,297 @@
+"""Build the R01 architectural coordination IFC from the shared metric scene.
+
+The plan origin is the northwest slab corner, +X east and +Y north. The IFC
+project uses millimetres. The scene uses metres and +Y south. This file models
+the named building elements and carport, not landscaping or loose furnishings.
+"""
+from collections import Counter, defaultdict
+import json
+from math import cos, radians, sin
+from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
+
+import ifcopenshell
+import ifcopenshell.geom
+import ifcopenshell.util.shape as shape
+import ifcopenshell.validate
+import numpy as np
+from ifcopenshell.api import aggregate, context, feature, geometry, project, root, spatial, style, unit
+
+OUT = Path(__file__).resolve().parents[1] / 'output/house'
+TARGET = OUT / 'Eden-Cottage.ifc'
+S = json.loads((OUT / 'scene.json').read_text())
+F = project.create_file(version='IFC4')
+F.header.file_name.name = TARGET.name
+F.header.file_name.author = ('Eden Cottage',)
+F.header.file_name.organization = ('Eden Cottage',)
+F.header.file_name.authorization = 'R01 concept only. Not for construction.'
+counts = Counter()
+bounds = {}
+volumes = {}
+
+
+def product(cls, name, typ=None, key=None):
+    obj = root.create_entity(F, cls, name=name, predefined_type=typ)
+    # Stable IDs for regenerated elements with the same design key.
+    counts[(cls, name)] += 1
+    key = key or f'{name}-{counts[(cls, name)]}'
+    uid = uuid5(NAMESPACE_URL, f'eden-cottage/{cls}/{key}')
+    obj.GlobalId = ifcopenshell.guid.compress(uid.hex)
+    return obj
+
+
+project_obj = product('IfcProject', 'Eden Cottage | R01 | Concept only')
+project_obj.Description = 'Coordination model. Local datum and assumed levels. Not for construction.'
+unit.assign_unit(F)
+model = context.add_context(F, context_type='Model')
+body = context.add_context(F, context_type='Model', context_identifier='Body',
+                           target_view='MODEL_VIEW', parent=model)
+axis = context.add_context(F, context_type='Model', context_identifier='Axis',
+                           target_view='GRAPH_VIEW', parent=model)
+site = product('IfcSite', 'Thirumala, Thiruvananthapuram')
+building = product('IfcBuilding', 'Eden Cottage')
+storeys = [product('IfcBuildingStorey', name) for name in ('Ground floor', 'First floor', 'Roof terrace')]
+for parent, obj, z in [(project_obj, site, 0), (site, building, 0), *[
+        (building, obj, S['heights'][i]) for i, obj in enumerate(storeys)]]:
+    aggregate.assign_object(F, products=[obj], relating_object=parent)
+    mat = np.eye(4)
+    mat[2, 3] = z
+    geometry.edit_object_placement(F, product=obj, matrix=mat)
+    if obj.is_a('IfcBuildingStorey'):
+        obj.Elevation = float(z*1000)
+
+styles = {}
+for name, hexval in S['materials'].items():
+    rgb = [int(hexval[i:i+2], 16) / 255 for i in (1,3,5)]
+    styles[name] = style.add_style(F, name=name)
+    style.add_surface_style(F, style=styles[name], attributes={
+        'SurfaceColour': dict(zip(('Red','Green','Blue'), rgb)),
+        'Transparency': {'glass':.72, 'frost':.37}.get(name,0.)})
+
+
+def rotation(deg):
+    a = radians(deg)
+    return np.array([[cos(a),-sin(a),0], [sin(a),cos(a),0], [0,0,1]], float)
+
+
+def xyz(part):
+    return np.array(part['center']) * (1,-1,1)
+
+
+def create(cls, name, level, parts, typ=None, origin=None, angle=0,
+           parent=None, hole_in=None, key=None):
+    """Use the same world boxes as the scene, expressed in product-local space."""
+    el = product(cls, name, typ, key)
+    if parent is not None:
+        aggregate.assign_object(F, products=[el], relating_object=parent)
+    elif hole_in is None:
+        spatial.assign_container(F, products=[el], relating_structure=storeys[level])
+    mat = np.eye(4)
+    mat[:3,:3] = R = rotation(angle)
+    if origin is None:
+        origin = xyz(parts[0]) - np.array((0,0,parts[0]['size'][2]/2))
+    mat[:3,3] = origin
+    geometry.edit_object_placement(F, product=el, matrix=mat)
+    if hole_in is not None:
+        feature.add_feature(F, feature=el, element=hole_in)
+    if not parts:
+        return el
+    solids, colors, ext = [], [], []
+    for o in parts:
+        assert o['kind']=='box', o
+        width, depth, height = (float(v*1000) for v in o['size'])
+        center = xyz(o)
+        basis = rotation(-o.get('angle',0))
+        half = np.abs(basis) @ np.array(o['size']) * .5
+        ext.extend([center-half, center+half])
+        pos = 1000 * (R.T @ (center-origin))
+        pos[2] -= height/2
+        ref = R.T @ basis[:,0]
+        location = F.createIfcAxis2Placement3D(
+            F.createIfcCartesianPoint(pos.tolist()), F.createIfcDirection((0.,0.,1.)),
+            F.createIfcDirection(ref.tolist()))
+        profile = F.createIfcRectangleProfileDef('AREA', None, None, width, depth)
+        solid = F.createIfcExtrudedAreaSolid(profile, location, F.createIfcDirection((0.,0.,1.)), height)
+        solids.append(solid)
+        colors.append(styles[o['mat']])
+    rep = F.createIfcShapeRepresentation(body, 'Body', 'SweptSolid', solids)
+    geometry.assign_representation(F, product=el, representation=rep)
+    style.assign_representation_styles(F, shape_representation=rep, styles=colors)
+    bounds[el.GlobalId] = (np.min(ext,axis=0),np.max(ext,axis=0))
+    return el
+
+
+def window_parts():
+    # Each assembly in the scene starts with two reveals and a transom.
+    batches=[]
+    previous=None
+    for p in S['objects']:
+        if p['category'] not in ('door','window'):
+            continue
+        if p['name']=='Reveal' and previous!='Reveal':
+            batches.append([])
+        batches[-1].append(p)
+        previous=p['name']
+    return batches
+
+
+def walls():
+    batches=iter(window_parts())
+    tags={}
+    doors=0
+    for i,w in enumerate(S['walls'],1):
+        x,y=w['a']
+        X,Y=w['b']
+        level=w['level']
+        z=S['heights'][level]
+        vertical=X==x
+        length,t,height=X-x+Y-y,w['t'],w['height']
+        angle=-90 if vertical else 0
+        start=np.array([x,-y,z])
+        tangent=rotation(angle)[:,0]
+        def part(a,b,s,h,thick):
+            return dict(kind='box', center=[x if vertical else x+(a+b)/2,
+                                            y+(a+b)/2 if vertical else y, z+s+h/2],
+                        size=[thick,b-a,h] if vertical else [b-a,thick,h], mat=w['mat'])
+        host=create('IfcWall',f'Wall {i:02d}',level,[part(0,length,0,height,t)],
+                    'STANDARD',start,angle)
+        host.Tag=f'WALL-{i:02d}'
+        curve=geometry.add_axis_representation(F,context=axis,axis=((0.,0.),(float(length),0.)))
+        geometry.assign_representation(F,product=host,representation=curve)
+        net=length*height
+        for j,op in enumerate(w['openings'],1):
+            a,width,s,h=(op[k] for k in ('start','w','sill','h'))
+            b=a+width
+            net-=width*h
+            void=part(a,b,s,h,t+.04)
+            lower=start+(0,0,s)
+            cut=create('IfcOpeningElement',f'Opening {i:02d}.{j}',level,[void],'OPENING',
+                       lower+tangent*a,angle,hole_in=host)
+            kind=op['kind']
+            if kind=='gap':
+                continue
+            pieces=next(batches)
+            # Doors open towards local +Y. A reverse swing flips both local axes.
+            reverse=kind=='door' and (op['swing']<0 if vertical else op['swing']>0)
+            if kind=='door':
+                doors+=1
+                tag=f'D{doors:02d}'
+            else:
+                dims=(kind, round(width*1000),round(h*1000),round(s*1000))
+                if dims not in tags:
+                    tags[dims]=('S' if kind=='slider' else 'W')+str(1+sum(k[0]==kind for k in tags))
+                tag=tags[dims]
+            is_door=kind!='window'
+            fill=create('IfcDoor' if is_door else 'IfcWindow',f'{tag} | {kind.capitalize()}',
+                        level,pieces,'DOOR' if is_door else 'WINDOW',lower+tangent*(b if reverse else a),
+                        angle+(180 if reverse else 0),key=f'fill-{i}-{j}')
+            fill.Tag=tag
+            fill.OverallWidth,fill.OverallHeight=float(1000*width),float(1000*h)
+            if kind=='door':
+                left=(op['hinge']=='start')!=reverse
+                fill.OperationType='SINGLE_SWING_LEFT' if left else 'SINGLE_SWING_RIGHT'
+            elif kind=='slider':
+                fill.OperationType='SLIDING_TO_RIGHT'
+            else:
+                count=1+sum(p['name']=='Mullion' for p in pieces)
+                fill.PartitioningType={1:'SINGLE_PANEL',2:'DOUBLE_PANEL_VERTICAL',
+                                       3:'TRIPLE_PANEL_VERTICAL'}.get(count,'NOTDEFINED')
+            feature.add_filling(F,opening=cut,element=fill)
+            lo,hi=bounds[fill.GlobalId]
+            along=int(vertical)
+            assert np.allclose(hi-lo,[t if vertical else width,width if vertical else t,h],atol=.1)
+            assert np.isclose(hi[along]-lo[along],width) and np.isclose(hi[2]-lo[2],h)
+            assert np.allclose((lo+hi)/2,xyz(void)), (tag,lo,hi,xyz(void))
+        volumes[host.GlobalId]=net*t
+    assert next(batches,None) is None
+
+
+def stairs():
+    st=S['stair']
+    x,y=st['x'],st['y']
+    for level in (0,1):
+        z=S['heights'][level]
+        parts=[o for o in S['objects'] if o['category']=='stair' and o['level']==level]
+        stair=create('IfcStair',f'Stair {level+1}',level,[],'HALF_TURN_STAIR',
+                     origin=(x,-y,z))
+        landing=[p for p in parts if p['name']=='Half landing']
+        create('IfcSlab',f'Half landing {level+1}',level,landing,'LANDING',parent=stair)
+        for right in (False,True):
+            items=[o for o in parts if o['name']!='Half landing'
+                   and (o['center'][0]>x+st['width']/2)==right]
+            n=sum(o['name']=='Stair tread' for o in items)
+            assert n==st['treads']
+            name=f'Stair {level+1} / '+('East return' if right else 'West flight')
+            flight=create('IfcStairFlight',name,level,items,'STRAIGHT',parent=stair)
+            flight.NumberOfRisers=n+1
+            flight.NumberOfTreads=n
+            flight.RiserHeight=1000*(S['heights'][level+1]-z)/(2*n+2)
+            flight.TreadLength=1000*st['run']/n
+
+
+def envelope():
+    special={
+        'Stair pavilion roof':('IfcSlab','ROOF'), 'Carport roof':('IfcSlab','ROOF'),
+        'Portal pier':('IfcColumn','PILASTER'), 'Portal head':('IfcBeam','LINTEL'),
+        'Carport post':('IfcColumn','COLUMN'), 'Carport beam':('IfcBeam','BEAM'),
+        'Pergola girder':('IfcBeam','BEAM'), 'Pergola post':('IfcMember','POST'),
+        'South sitting step':('IfcSlab','LANDING'), 'Deck':('IfcCovering','FLOORING'),
+        'Porch tread':('IfcSlab','LANDING'), 'Garden tread':('IfcSlab','LANDING'),
+        'Raised plinth':('IfcBuildingElementProxy','ELEMENT'), 'Floor slab':('IfcSlab','FLOOR'),
+        'Porte cochere roof':('IfcSlab','ROOF'), 'Planter':('IfcBuildingElementProxy','ELEMENT')}
+    for trim in ('Foyer infill', 'Stair infill', 'Spine infill'):
+        special[trim]=('IfcBuildingElementProxy','ELEMENT')
+    omitted={'Pot','Light strip','Entry lamp','Glow line','Deck joint','Garden bed','Parking light'}
+    groups=defaultdict(list)
+    for o in S['objects']:
+        cat,name=o['category'],o['name']
+        if cat not in ('slab','roof','rail','detail','canopy') or name in omitted:
+            continue
+        level=min(2,o['level'])
+        if name in special:
+            cls,typ=special[name]
+            create(cls,name,level,[o],typ)
+            continue
+        if cat=='rail':
+            cls='IfcRailing'
+            typ='HANDRAIL' if 'grip' in name or name=='Handrail' else 'GUARDRAIL'
+        elif 'soffit' in name.lower():
+            cls,typ='IfcCovering','CEILING'
+        else:
+            cls,typ='IfcShadingDevice','SHUTTER' if name=='West shutter' else 'NOTDEFINED'
+        groups[(level,cls,typ,name)].append(o)
+    for (level,cls,typ,name),parts in groups.items():
+        create(cls,name,level,parts,typ)
+
+
+def validate(path):
+    saved=ifcopenshell.open(str(path))
+    log=ifcopenshell.validate.json_logger()
+    ifcopenshell.validate.validate(saved,log)
+    assert not log.statements,log.statements[:2]
+    n=sum(len(w['openings']) for w in S['walls'])
+    assert len(saved.by_type('IfcRelVoidsElement'))==n
+    assert len(saved.by_type('IfcRelFillsElement'))==len(window_parts())
+    assert len(saved.by_type('IfcWall'))==len(S['walls'])
+    assert len(saved.by_type('IfcStairFlight'))==4
+    assert len(saved.by_type('IfcBuildingStorey'))==3
+    settings=ifcopenshell.geom.settings()
+    settings.set(settings.USE_WORLD_COORDS,True)
+    for uid,(lo,hi) in bounds.items():
+        obj=saved.by_guid(uid)
+        mesh=ifcopenshell.geom.create_shape(settings,obj)
+        pts=shape.get_vertices(mesh.geometry)
+        assert np.allclose([pts.min(axis=0),pts.max(axis=0)],[lo,hi],atol=.00002), obj
+        if uid in volumes:
+            assert np.isclose(shape.get_volume(mesh.geometry),volumes[uid],atol=1e-6),obj
+    print('Validated IFC4 schema and world bounds for',len(bounds),'represented objects.')
+    print('All',len(volumes),'wall volumes verified after subtracting',n,'openings.')
+    print(Counter(o.is_a() for o in saved.by_type('IfcBuildingElement')))
+
+
+if __name__=='__main__':
+    walls()
+    stairs()
+    envelope()
+    F.write(str(TARGET))
+    validate(TARGET)

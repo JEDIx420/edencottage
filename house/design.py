@@ -133,6 +133,11 @@ def grid():
                 B('Stairwell guard','glass',1,'rail',x,.2,3.3,x+.025,6,4.38)
                 B('Guard cap','metal',1,'rail',x-.01,.2,4.38,x+.034,6,4.42)
             B('Return guard','glass',1,'rail',5.9,5.99,3.3,5.92,6.01,4.34)
+    # The double height foyer and stair opening have no intervening floor slab.
+    # Continue the front spandrel and internal spine across that 200 mm zone.
+    B('Foyer infill','white',1,'detail',4.65,0,3.10,7.15,.2,3.3)
+    B('Stair infill','stone',1,'detail',4.65,2.13,3.10,7.15,2.28,3.3)
+    B('Spine infill','teak',1,'detail',5.84,3.48,3.10,5.96,6,3.3)
     # Enclosed laundry, open kitchen with island and rear garden access
     H(0,8.48,.2,2.35)
     J(0,2.35,6.225,8.55,D(.73,.91,-1,False))
@@ -148,7 +153,7 @@ def grid():
     B('Stair pavilion roof','white',3,'roof',4.18,1.81,9.3,7.62,7.97,9.51)
     B('Void guard','glass',2,'rail',4.65,5.99,6.6,5.91,6.03,7.7)
     B('Void guard cap','metal',2,'rail',4.65,5.98,7.7,5.91,6.04,7.74)
-    # remove cross guard above descending west stair? roof needs full west guard. 
+
     for l in (0,1):
         R(l,'Bedroom 1' if l==0 else 'Bedroom 3',7.445,.2,11.6,4.125)
         R(l,'Bath 1' if l==0 else 'Bath 3',9.425,4.275,11.6,6.075)

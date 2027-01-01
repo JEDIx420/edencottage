@@ -1,0 +1,8 @@
+{
+  "units": "mm",
+  "width": 4800, "depth": 3600, "wall": 180, "height": 2800, "slab": 150,
+  "roof": {"overhang": 360, "thickness": 180},
+  "front_door": {"x": 600, "width": 900, "height": 2300},
+  "front_window": {"x": 2100, "width": 2100, "sill": 500, "height": 1800},
+  "right_window": {"y": 900, "width": 1800, "sill": 500, "height": 1800}
+}

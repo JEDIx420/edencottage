@@ -77,7 +77,7 @@ def pendant(l,x,y,z=2.14):
     roundel('Pendant','bronze',l,x,y,.41,.41,.19,z-.085,'ball')
     roundel('Pendant','glow',l,x,y,.27,.27,.085,z-.1)
 for L in [0,1]:
-    bed(L,7.49,1.12)
+    bed(L,7.49,.94)
     unit('Wardrobe',L,8.83,3.55,1.48,.54)
     shower(L,9.436,4.298,1.76)
     toilet(L,10.657,6.06)
@@ -102,7 +102,7 @@ low(0,2.08,2.40,.025)
 F('Low console','teak',0,.39,3.74,1.87,.36,.44)
 F('Living display','night',0,.53,4.048,1.57,.055,.912,.90)
 F('Living display','screen',0,.575,4.04,1.484,.011,.817,.952)
-F('Entry bench','oak',0,3.14,1.85,1.27,.375,.45)
+F('Entry bench','oak',0,6.91,.48,.375,1.27,.45)
 # Kitchen faces south. Counter below full garden window. Utility with separate washer and worktop.
 for x,y,w,d in [(.21,8.58,.61,2.71),(.82,10.67,3.48,.62)]:
     F('Kitchen counter','teak',0,x,y,w,d,.87)
@@ -134,7 +134,7 @@ roundel('Centrepiece','clay',0,9.29,8.901,.34,.34,.28,.836,'ball')
 F('Buffet','teak',0,9.49,6.245,1.92,.45,.84)
 F('Buffet','marble',0,9.455,6.23,1.995,.485,.047,.84)
 # First
-bed(1,2.13,1.12,True)
+bed(1,2.13,.94,True)
 unit('Wardrobe',1,1.41,3.56,1.53,.53)
 F('Rug','sage',1,1.08,6.98,2.89,2.38,.018)
 sofa(1,.76,6.51,2.91,.86,'N','linen')

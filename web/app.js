@@ -27,10 +27,12 @@ function start(){
   const canvas=renderer.domElement;
   $('stage').append(canvas);
   const display=assemble(renderer,scene,model);
+  const haze=scene.fog.density;
   const floors=all('[data-level]'),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const cx=model.width/2,cy=model.depth/2;
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
-  let player,orbit,goal;
+  let player,orbit,goal,northUp=false,feedback;
+  const compass=$('north');
   const keys=new Set(),pointers=new Map(),joy={x:0,y:0};
   const point=new T.Vector3();
   const hotspots=nav.places.filter(v=>v.room).sort((a,b)=>b.room.area-a.room.area).map(v=>{
@@ -53,7 +55,8 @@ function start(){
     $('labels').hidden=hidden;
     $('tags').hidden=!labels||hidden||orbit.pitch<.81;
     if($('tags').hidden)return;
-    const occupied=[];
+    const compassBox=compass.getBoundingClientRect();
+    const occupied=[[(compassBox.left+compassBox.right)/2,(compassBox.top+compassBox.bottom)/2,compassBox.width/2+4]];
     for(const tag of hotspots){
       const {el,anchor}=tag;
       if(tag.level!==level){el.hidden=true;continue;}
@@ -103,6 +106,14 @@ function start(){
   }
   function fit(l){
     const portrait=innerHeight>innerWidth;
+    if(northUp){
+      // Plan +Y is south (world +Z). Looking from the south puts east on the
+      // right. Stay just short of the vertical to keep lookAt well defined.
+      const whole=l===-1,fov=portrait?44:30;
+      const size=Math.max(whole?14.7:9.5,(whole?11.8:7.25)/cam.aspect);
+      return {x:cx+(whole?1.9:0),y:whole?8.55:cy-.42,z:whole?5:model.heights[l]+1.12,
+        azimuth:0,pitch:Math.PI/2-.0001,distance:size/Math.tan(fov*Math.PI/360),fov};
+    }
     const aim=l===-1?3.2:model.heights[l]+1.04;
     const pitch=l===-1?.185:1.218;
     const fov=portrait?53:36;
@@ -110,7 +121,9 @@ function start(){
     const distance=Math.max(l===-1?28.5:27.2,halfWidth/(Math.tan(fov*Math.PI/360)*cam.aspect));
     return {x:cx,y:cy-.4,z:aim,azimuth:l===-1?Math.PI-.605:Math.PI-.185,pitch,distance,fov};
   }
-  function orbitAt(l,snap=false){
+  function orbitAt(l,snap=false,align=false){
+    northUp=align;
+    if(!align)compass.classList.remove('feedback');
     closeMenu();stop();dropKeys();
     const jump=walking;
     walking=false;level=l;goal=fit(l);
@@ -148,6 +161,12 @@ function start(){
   $('orbit').onclick=()=>orbitAt(level);
   $('walk').onclick=()=>{if(!walking)enter(Math.max(0,level));else stop();};
   $('reset').onclick=()=>orbitAt(-1);
+  compass.onclick=()=>{
+    orbitAt(level,false,true);
+    compass.classList.add('feedback');
+    clearTimeout(feedback);
+    feedback=setTimeout(()=>compass.classList.remove('feedback'),1450);
+  };
   $('rooms').onclick=()=>{
     stop();
     if(!$('places').hidden)return closeMenu();
@@ -165,7 +184,7 @@ function start(){
   floors.forEach(el=>el.onclick=()=>{
     const l=+el.dataset.level;
     if(walking&&l!==-1)enter(l);
-    else orbitAt(l);
+    else orbitAt(l,false,!walking&&northUp);
   });
   function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,68);dirty=true;}
   $('closer').onclick=()=>zoom(.81);
@@ -181,6 +200,8 @@ function start(){
       player.pitch=clamp(player.pitch+dy*.0045,-1.41,1.41);
     }else if(shift)pan(dx,dy);
     else{
+      northUp=false;
+      compass.classList.remove('feedback');
       goal.azimuth-=dx*.006;
       goal.pitch=clamp(goal.pitch+dy*.005,.028,1.556);
     }
@@ -255,6 +276,8 @@ function start(){
     dirty=true;
   }
   function render(){
+    // Reduce distance haze when looking vertically down from the plan camera.
+    scene.fog.density=walking?haze:haze*(1-.82*T.MathUtils.smoothstep(orbit.pitch,1.24,1.56));
     if(walking){
       cam.fov=cam.aspect<.95?86:70;
       const {x,y,height,yaw,pitch}=player;
@@ -267,6 +290,8 @@ function start(){
     }else{
       const {x,y,z,azimuth,pitch,distance,fov}=orbit;
       cam.fov=fov;
+      // Orthogonal compass projection of geographic north onto the plan.
+      compass.style.setProperty('--bearing',azimuth+'rad');
       cam.position.set(x+distance*Math.cos(pitch)*Math.sin(azimuth),z+distance*Math.sin(pitch),y+distance*Math.cos(pitch)*Math.cos(azimuth));
       cam.lookAt(x,z,y);
     }

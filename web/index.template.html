@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5ed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23123d36'/%3E%3Cpath d='M8 37V17L25 7v30H8ZM15 37V21L32 11v26H15ZM22 37V25L39 15v22z' stroke='%23f7f5ed' fill='none' stroke-width='1.8'/%3E%3C/svg%3E">
+<meta name="robots" content="noindex, nofollow">
 <title>Eden Cottage — Thirumala • Interactive house tour</title>
 <style>/* STYLE */</style>
 </head>
@@ -33,6 +35,13 @@
   <canvas id="plan" width="360" height="360" aria-label="Floor map with viewing direction"></canvas>
 </div>
 <div id="stick" aria-label="Walk joystick"><div></div></div>
+<button id="north" class="bar" aria-label="Show the selected level with north up" title="See this level with north up" aria-describedby="northTip">
+  <span id="dial" aria-hidden="true">
+    <svg viewBox="0 0 44 44"><path d="M22 13L16 24 22 22 28 24Z" fill="#b4512a"/><path d="M22 34L16 24 22 26 28 24Z" fill="currentColor"/></svg>
+    <b>N</b>
+  </span>
+  <span id="northTip" role="tooltip">North-up view</span>
+</button>
 <div id="zoom" class="bar">
   <button id="closer" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
   <button id="farther" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
@@ -54,7 +63,7 @@
 </aside>
 <dialog id="guide" class="bar">
   <div class="paneHeader"><h2>Explore Eden</h2><button data-close aria-label="Close help"><i data-icon="close"></i></button></div>
-  <p><b>Orbit</b> Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or the right mouse button to move the focus.</p>
+  <p><b>Orbit</b> Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or the right mouse button to move the focus. Tap the compass to see the selected level from above with north at the top. Drag to resume orbiting.</p>
   <p><b>Levels</b> Choose a floor to lift the roof and see the rooms below. Tap a room label to enter or use the tag button to hide labels. Select All to view the whole house.</p>
   <p><b>Walk</b> Drag to look around. Move with the joystick, arrow keys or W A S D. Doors open in this mode. Use the stairs or jump to a floor.</p>
   <p><b>Rooms</b> Visit a particular space at eye level. The arrow on the map shows where you’re looking.</p>
