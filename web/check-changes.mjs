@@ -19,7 +19,7 @@ const safari=process.argv.includes('--webkit');
 const browser=safari?await webkit.launch({executablePath:webkit.executablePath()}):
   await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
 try{
-  const page=await browser.newPage({viewport:{width:1160,height:755},reducedMotion:'reduce',offline:true});
+  const page=await browser.newPage({viewport:{width:1160,height:755},reducedMotion:'reduce',offline:true,hasTouch:true});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   page.on('request',req=>{if(!/^(file|data):/.test(req.url()))errors.push(req.url());});
@@ -33,6 +33,8 @@ try{
   const url=pathToFileURL(join(root,'docs/index.html')).href;
   await page.goto(url);
   await loc('cover').waitFor({state:'hidden',timeout:15000});
+  assert(await loc('compareTools').isHidden());
+  assert.match(await page.textContent('#brand p'),/Concept R03/);
   await reachable('#changes');
   await shot('changes-entry');
   await loc('changes').click();
@@ -80,6 +82,11 @@ try{
   await loc('reset').click();
   await shot('changes-entry-phone');
   for(const id of ['downloads','changes','feedback'])await reachable('#'+id);
+  await loc('changes').tap();
+  await page.locator('[data-version="vincy"]').tap();
+  assert.equal(await pressed('[data-version="vincy"]'),'true');
+  await loc('endCompare').tap();
+  assert(await loc('compareTools').isHidden());
   console.log('Desktop and phone controls, divider, deep links, layers and room continuity passed.');
 
   // Tint both sides of the facade in a temporary proposal. Verify actual
@@ -101,22 +108,39 @@ try{
   ]));
   execFileSync(process.execPath,['build.mjs'],{cwd:source});
   await page.setViewportSize({width:800,height:540});
-  await page.goto(pathToFileURL(join(temp,'docs/index.html')).href+'#changes');
+  const fixtureUrl=pathToFileURL(join(temp,'docs/index.html')).href;
+  await page.goto(fixtureUrl);
   await loc('cover').waitFor({state:'hidden',timeout:15000});
+  const capture=async()=>{
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    // Sample below the translucent header, which is taller in comparison mode.
+    return Promise.all([135,435].map(x=>page.screenshot({clip:{x,y:200,width:230,height:180}})));
+  };
+  assert(await loc('compareTools').isHidden());
+  assert.match(await page.textContent('#brand p'),/Concept R03/);
+  const samples={initial:await capture()};
+  await loc('changes').click();
   await page.click('#revisions summary');
   await page.click('#revisionList button');
-  const samples={};
   for(const mode of ['vincy','current','split']){
     await page.click('[data-version="'+mode+'"]');
-    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
-    samples[mode]=await Promise.all([135,435].map(x=>page.screenshot({clip:{x,y:160,width:230,height:220}})));
+    samples[mode]=await capture();
   }
+  await page.click('[data-version="vincy"]');
+  await loc('endCompare').click();
+  samples.closed=await capture();
+  await page.reload();
+  await loc('cover').waitFor({state:'hidden',timeout:15000});
+  samples.reloaded=await capture();
   for(const side of [0,1]){
+    for(const state of ['initial','closed','reloaded']){
+      assert(samples[state][side].equals(samples.current[side]),'Expected R03 for '+state);
+    }
     assert(!samples.current[side].equals(samples.vincy[side]),'Designs must differ on side '+side);
     assert(samples.split[side].equals(samples[side?'vincy':'current'][side]),'Wrong revision or changed camera on side '+side);
   }
   assert.deepEqual(errors,[]);
-  console.log('Edited model and pinned reference render at the same angle, with correct pixels on each side.');
+  console.log('Verified R03 on entry, closing and refresh, and correct pixels on both sides of an edited model.');
 }finally{
   await browser.close();
   rmSync(temp,{recursive:true,force:true});

@@ -4,7 +4,7 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 
 ## Compare designs
 
-On the Vincy Design branch, open **Changes** from the tour controls. Compare the same camera angle while moving, switching levels or inspecting X-ray layers. R03 appears on the left. Choose a version for the full view. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
+The live tour opens on the original R03 model. Tap **Changes** or open the [comparison link](https://jedix420.github.io/edencottage/#changes) directly. Compare the same camera angle while moving, switching levels or inspecting X-ray layers. R03 appears on the left. Choose a version for the full view. Close the comparison to return to R03. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
 
 ## Explore
 

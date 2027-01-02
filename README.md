@@ -2,9 +2,9 @@
 
 ## Vincy Design
 
-[Download the comparison tour](https://github.com/JEDIx420/edencottage/raw/refs/heads/vincy-design/output/house/index.html) · [Review brief and room links](vincy/README.md) · [Design changes](vincy/changes.json)
+[Compare R03 and Vincy Design online](https://jedix420.github.io/edencottage/#changes) · [Review brief and room links](vincy/README.md) · [Design changes](vincy/changes.json)
 
-Open the downloaded HTML in a browser and select **Changes** beside **Downloads**. Drag the divider between the current R03 house and Vincy Design, or select either version to see it full screen. The public walkthrough and issued drawings below remain on R03.
+The [live tour](https://jedix420.github.io/edencottage/) opens on the original R03 house. Tap **Changes** below **Downloads** on a phone or beside it on a computer. Drag the divider or select either design to see it full screen. Close the comparison to return to R03 at the same viewpoint.
 
 ## Published R03 tour
 

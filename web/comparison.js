@@ -62,10 +62,7 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
   $('endCompare').onclick=()=>close();
 
   $('sameDesign').hidden=!!changes.length;
-  if(distinct){
-    $('sameDesign').textContent='Comparing R03 with the working design';
-    document.querySelector('#brand p').textContent='Thirumala · Vincy Design';
-  }
+  if(distinct)$('sameDesign').textContent='Comparing R03 with the working design';
   list.hidden=!changes.length;
   $('revisionCount').textContent=changes.length+' design change'+(changes.length===1?'':'s');
   for(const {title,detail,view} of changes){
@@ -84,8 +81,8 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
     sync,
     get active(){return !tools.hidden;},
     get fraction(){
-      if(tools.hidden||mode==='vincy')return 0;
-      return mode==='current'?1:split.valueAsNumber/100;
+      if(tools.hidden||mode==='current')return 1;
+      return mode==='vincy'?0:split.valueAsNumber/100;
     },
     escape(){
       if(list.open){list.open=false;list.querySelector('summary').focus();}

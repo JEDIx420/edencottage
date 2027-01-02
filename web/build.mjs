@@ -16,10 +16,12 @@ function reference(file,digest){
 }
 const baseline=reference('scene.json','c3f18b3c67db234fb2025d9438c18d9a22f6f6aa44f54c51a5cfbdec29ecd6f9');
 const offsets=reference('offsets.json','e36467de25eb567f66ee0dcb89cba1daf5ced714006c3c0a7812c36db4ddc00a');
+const workingOffsets=JSON.parse(read('../docs/studies/offsets.json'));
 const distinct=JSON.stringify(scene)!==JSON.stringify(baseline) ||
-  JSON.stringify(JSON.parse(read('../docs/studies/offsets.json')))!==JSON.stringify(offsets);
+  JSON.stringify(workingOffsets)!==JSON.stringify(offsets);
 const changes=JSON.parse(read('../vincy/changes.json'));
 const targets=new Set(['exterior','site','ground','first','roof','xray','offsets',
+  ...navigation(structuredClone(baseline)).places.map(p=>walkSlug(p.name)),
   ...navigation(structuredClone(scene)).places.map(p=>walkSlug(p.name))]);
 if(!Array.isArray(changes)||changes.some(c=>!c||typeof c.title!=='string'||!c.title.trim()||
   typeof c.detail!=='string'||!c.detail.trim()||!targets.has(c.view)))
@@ -32,8 +34,8 @@ const licenses=['pdf-lib/LICENSE.md','@pdf-lib/standard-fonts/LICENSE.md','@pdf-
 await build({entryPoints:['review-pdf.js'],bundle:true,outfile:'../docs/review-pdf.js',
   format:'esm',minify:true,target:'es2020',legalComments:'inline',footer:{js:'/*\n'+licenses.replaceAll('*/','* /')+'\n*/'}});
 const bundled=await build({entryPoints:['app.js'],bundle:true,write:false,minify:true,format:'iife',target:'es2020',legalComments:'inline',define:{
-  __FILE_SIZES__:JSON.stringify(sizes),__EDEN_SCENE__:JSON.stringify(scene),
-  __R03__:JSON.stringify(distinct?{model:baseline,offsets}:null),__CHANGES__:JSON.stringify(changes)
+  __FILE_SIZES__:JSON.stringify(sizes),__EDEN_SCENE__:JSON.stringify(baseline),
+  __VINCY__:JSON.stringify(distinct?{model:scene,offsets:workingOffsets}:null),__CHANGES__:JSON.stringify(changes)
 }});
 const font=(dir,name)=>readFileSync('node_modules/'+dir+'/files/'+name+'.woff2').toString('base64');
 const notices=['three','@fontsource-variable/manrope','@fontsource/cormorant-garamond'].map(pkg=>read('node_modules/'+pkg+'/LICENSE')).join('\n').replace(/--/g,'- -');

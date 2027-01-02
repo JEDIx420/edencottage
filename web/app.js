@@ -39,9 +39,12 @@ function start(){
   const cam=new T.PerspectiveCamera(38,1,.035,145),nav=navigation(model);
   const canvas=renderer.domElement;
   $('stage').append(canvas);
-  const baseline=__R03__;
-  const design=makeView(model);
-  let current;
+  // The regular tour always uses the issued R03 scene, room map and routes.
+  const current=makeView(model),proposal=__VINCY__;
+  let design,proposalNav;
+  function workingNavigation(){
+    return proposalNav??=navigation(proposal.model);
+  }
   const floors=all('[data-level]'),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const floorViews=['ground','first','roof'];
   const cx=model.width/2,cy=model.depth/2;
@@ -302,8 +305,8 @@ function start(){
     stop();closeMenu();dropKeys();pointers.clear();stickId=null;
     return level;
   };
-  const compare=comparison({changes:__CHANGES__,distinct:!!baseline,suspend,goTo,destination,
-    redraw:()=>{if(baseline)dirty=true;}});
+  const compare=comparison({changes:__CHANGES__,distinct:!!proposal,suspend,goTo,destination,
+    redraw:()=>{if(proposal)dirty=true;}});
   const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   addEventListener('keydown',e=>{
     if(files.open)return;
@@ -378,17 +381,20 @@ function start(){
       cam.lookAt(x,z,y);
     }
     cam.updateProjectionMatrix();
-    const fraction=baseline?compare.fraction:0;
-    if(fraction<1)design.draw();
-    if(fraction>0){
-      if(!current){
-        // Prepare the reference's operable sliding panels independently.
-        navigation(baseline.model);
-        current=makeView(baseline.model,baseline.offsets);
+    const fraction=proposal?compare.fraction:1;
+    if(fraction===1)current.draw();
+    else{
+      if(!design){
+        // Prepare opening panels and allocate the alternate scene only on demand.
+        workingNavigation();
+        design=makeView(proposal.model,proposal.offsets);
       }
-      renderer.setScissor(0,0,innerWidth*fraction,innerHeight);
-      renderer.setScissorTest(true);
-      try{current.draw();}finally{renderer.setScissorTest(false);}
+      design.draw();
+      if(fraction>0){
+        renderer.setScissor(0,0,innerWidth*fraction,innerHeight);
+        renderer.setScissorTest(true);
+        try{current.draw();}finally{renderer.setScissorTest(false);}
+      }
     }
     labelRooms();
     dirty=false;
@@ -416,8 +422,8 @@ function start(){
         if(Math.abs(diff)>.0001){player.height+=blend*diff;dirty=true;}
       }
       if(!xray&&!reduced&&((walking&&player.y>16)||(!walking&&(northUp||orbit.y>14||cam.position.z>20)))){
-        if(design.flock(now))dirty=true;
-        if(current&&compare.active&&current.flock(now))dirty=true;
+        if(current.flock(now))dirty=true;
+        if(design&&compare.active&&design.flock(now))dirty=true;
       }
       if(dirty)render();
     }
@@ -432,7 +438,9 @@ function start(){
     if(slug==='offsets'){xray=true;hiddenLayers.delete('offset');layerState();orbitAt(1,true,true);}
     if(slug==='xray'){xray=true;orbitAt(-1,true);}
     if(!slug.startsWith('walk/'))return;
-    const view=nav.places.find(v=>walkSlug(v.name)===slug);
+    const matches=v=>walkSlug(v.name)===slug;
+    const view=nav.places.find(matches)||
+      (compare.active&&proposal&&workingNavigation().places.find(matches));
     if(view){stop();visit(view,false);}
   }
   const linkedView=()=>compare.route(location.hash.slice(1));
