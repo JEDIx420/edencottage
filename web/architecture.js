@@ -173,7 +173,7 @@ export function assemble(renderer,scene,model){
       ['metal',[.013,.142,.012],.80,-.159,0,'box'],['metal',[.014,.128,.012],.80,.158,.041*sign,'box']
     ])settings.push({level:0,name:'Place setting',category:'furniture',kind,center:[x+dx,y+dy,z],size,mat});
   }
-  for(const o of [...model.objects,...settings]){
+  for(const o of model.revision==='V01'?model.objects:[...model.objects,...settings]){
     if(o.name==='Chicken')continue;
     field.capture(o);
     const wire=['Run mesh','Overhead mesh'].includes(o.name);

@@ -1,8 +1,7 @@
-// One camera and one WebGL context. The divider only changes which pixels
-// belong to each design, never the view's framing or the active floor.
+// Orbit shares a camera. A named walk pairs the two room presets even if a room moved.
 const $=id=>document.getElementById(id);
 
-export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
+export function comparison({changes,distinct,suspend,goTo,destination,redraw,select}){
   const tools=$('compareTools'),split=$('split'),list=$('revisions');
   const views=[...tools.querySelectorAll('[data-version]')];
   let mode='split';
@@ -21,16 +20,17 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
   }
   function sync(){
     const view=destination();
-    hash('#changes'+(view?'/'+view:''));
+    hash('#changes'+(mode==='split'?'':'/'+mode)+(view?'/'+view:''));
   }
-  function open(view=''){
+  function open(view='',version='split'){
     suspend();
     tools.hidden=false;
     $('top').hidden=true;
     $('changes').setAttribute('aria-expanded',true);
     document.body.classList.add('comparing');
     list.open=false;
-    mode='split';
+    mode=version;
+    select(mode);
     split.value='50';
     if(view)goTo(view);
     sync();
@@ -41,6 +41,7 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
   function close(restore=true){
     list.open=false;
     tools.hidden=true;
+    select('current');
     if(!$('places').hidden)suspend();
     $('top').hidden=false;
     $('changes').setAttribute('aria-expanded',false);
@@ -54,6 +55,8 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
   }
   for(const button of views)button.onclick=()=>{
     mode=button.dataset.version;
+    select(mode);
+    sync();
     if(mode==='split')split.value='50';
     list.open=false;
     update();
@@ -72,7 +75,7 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
     name.textContent=title;
     note.textContent=detail;
     item.append(name,note);
-    item.onclick=()=>open(view);
+    item.onclick=()=>open(view,distinct?'vincy':'split');
     $('revisionList').append(item);
   }
   document.addEventListener('pointerdown',e=>{
@@ -92,7 +95,9 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
     },
     route(slug){
       if(slug==='changes'||slug.startsWith('changes/')){
-        open(slug.slice('changes/'.length));
+        const parts=slug.split('/').slice(1);
+        const version=['current','vincy'].includes(parts[0])?parts.shift():'split';
+        open(parts.join('/'),version);
       }else{
         if(!tools.hidden)close(false);
         goTo(slug);

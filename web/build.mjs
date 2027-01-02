@@ -6,8 +6,8 @@ import {createHash} from 'node:crypto';
 import {navigation,walkSlug} from './navigation.js';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
-const scene=JSON.parse(read('../output/house/scene.json'));
-// R03 is the issued reference. The normal design export is the working copy.
+const scene=JSON.parse(read('../vincy/scene.json'));
+// R03 is the issued reference. The independent courtyard proposal leaves the engineering export intact.
 function reference(file,digest){
   const raw=read('../vincy/r03/'+file).replaceAll('\r\n','\n');
   if(createHash('sha256').update(raw).digest('hex')!==digest)
@@ -16,11 +16,11 @@ function reference(file,digest){
 }
 const baseline=reference('scene.json','c3f18b3c67db234fb2025d9438c18d9a22f6f6aa44f54c51a5cfbdec29ecd6f9');
 const offsets=reference('offsets.json','e36467de25eb567f66ee0dcb89cba1daf5ced714006c3c0a7812c36db4ddc00a');
-const workingOffsets=JSON.parse(read('../docs/studies/offsets.json'));
+const workingOffsets=JSON.parse(read('../vincy/offsets.json'));
 const distinct=JSON.stringify(scene)!==JSON.stringify(baseline) ||
   JSON.stringify(workingOffsets)!==JSON.stringify(offsets);
 const changes=JSON.parse(read('../vincy/changes.json'));
-const targets=new Set(['exterior','site','ground','first','roof','xray','offsets','rooms',
+const targets=new Set(['exterior','solar','site','ground','first','roof','xray','offsets','rooms',
   ...navigation(structuredClone(baseline)).places.map(p=>walkSlug(p.name)),
   ...navigation(structuredClone(scene)).places.map(p=>walkSlug(p.name))]);
 if(!Array.isArray(changes)||changes.some(c=>!c||typeof c.title!=='string'||!c.title.trim()||

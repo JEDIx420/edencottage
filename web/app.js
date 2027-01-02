@@ -36,7 +36,8 @@ let suspend=()=>0;
 const files=$('library');
 function start(){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
-  const cam=new T.PerspectiveCamera(38,1,.035,145),nav=navigation(model);
+  const cam=new T.PerspectiveCamera(38,1,.035,145),issued=navigation(model);
+  let nav=issued;
   const canvas=renderer.domElement;
   $('stage').append(canvas);
   // The regular tour always uses the issued R03 scene, room map and routes.
@@ -55,26 +56,30 @@ function start(){
     $('offsetNote').hidden=hiddenLayers.has('offset');
   };
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
-  let player,orbit,goal,northUp=false,feedback;
+  let player,orbit,goal,northUp=false,featured=null,feedback;
   function destination(){
     if(!$('places').hidden)return 'rooms';
     if(walking&&player.preset)return walkSlug(player.preset.name);
     if(xray)return hiddenLayers.has('offset')?'xray':'offsets';
     if(level>=0)return floorViews[level];
-    return northUp?'site':'';
+    return northUp?'site':featured||'';
   }
   const compass=$('north');
   const keys=new Set(),pointers=new Map(),joy={x:0,y:0};
   const point=new T.Vector3();
-  const hotspots=nav.places.filter(v=>v.room).sort((a,b)=>b.room.area-a.room.area).map(v=>{
-    const el=document.createElement('button');
-    el.textContent=v.name;
-    el.title='Enter '+v.name;
-    el.onclick=()=>visit(v);
-    $('tags').append(el);
-    const [x,y]=v.room.label;
-    return {el,level:v.level,anchor:new T.Vector3(x,model.heights[v.level]+1.1,y),width:0};
-  });
+  let hotspots;
+  function buildTags(){
+    $('tags').replaceChildren();
+    hotspots=nav.places.filter(v=>v.room).sort((a,b)=>b.room.area-a.room.area).map(v=>{
+      const el=document.createElement('button');
+      el.textContent=v.name;
+      el.title='Enter '+v.name;
+      el.onclick=()=>visit(v);
+      $('tags').append(el);
+      const [x,y]=v.room.label;
+      return {el,level:v.level,anchor:new T.Vector3(x,model.heights[v.level]+1.1,y),width:0};
+    });
+  }
   let labels=true;
   $('labels').onclick=()=>{
     labels=!labels;
@@ -82,7 +87,7 @@ function start(){
     dirty=true;
   };
   function labelRooms(){
-    const hidden=xray||walking||level===-1;
+    const hidden=xray||walking||level===-1||document.body.classList.contains('splitting');
     $('labels').hidden=hidden;
     $('tags').hidden=!labels||hidden||orbit.pitch<.81;
     if($('tags').hidden)return;
@@ -94,7 +99,7 @@ function start(){
       point.copy(anchor).project(cam);
       const x=(1+point.x)*innerWidth/2,y=(1-point.y)*innerHeight/2;
       const w=(innerWidth<760?5.2:6.3)*el.textContent.length/2+14;
-      const visible=x>w+6&&x<innerWidth-w-6&&y>84&&y<innerHeight-119&&point.z<1&&
+      const visible=x>w+6&&x<innerWidth-w-6&&y>(compare.active&&innerWidth<760?124:84)&&y<innerHeight-119&&point.z<1&&
         !occupied.some(([a,b,c])=>Math.abs(b-y)<31&&Math.abs(a-x)<w+c+5);
       el.hidden=!visible;
       if(visible){
@@ -144,12 +149,22 @@ function start(){
   }
   function fit(l){
     const portrait=innerHeight>innerWidth;
+    if(featured==='solar'&&l===-1&&!xray){
+      const fov=portrait?56:38;
+      return {x:5.92,y:6.6,z:7.09,azimuth:2.68,pitch:1.085,
+        distance:Math.max(9.1,10.2/cam.aspect)/Math.tan(fov*Math.PI/360),fov};
+    }
+    if(featured==='exterior'&&l===-1&&!xray){
+      const fov=portrait?60:36,half=Math.max(6.1,(portrait?9.6:10.6)/cam.aspect);
+      return {x:11.5,y:6.1,z:3.64,azimuth:1.79,pitch:-.041,distance:half/Math.tan(fov*Math.PI/360),fov};
+    }
     if(northUp){
       // Plan +Y is south (world +Z). Looking from the south puts east on the
       // right. Stay just short of the vertical to keep lookAt well defined.
       const whole=l===-1,fov=portrait?44:30;
-      const size=Math.max(whole?(portrait?31:28.5):9.5,(whole?12.4:7.25)/cam.aspect);
-      return {x:cx+(whole?1.9:0),y:whole?15.4:cy-.42,z:whole?5:model.heights[l]+1.12,
+      const margin=compare.active?7.9:7.25;
+      const size=Math.max(whole?(portrait?31:28.5):compare.active?11.6:9.5,(whole?12.4:margin)/cam.aspect);
+      return {x:cx+(whole?1.9:0),y:whole?15.4:compare.active?6.2:cy-.42,z:whole?5:model.heights[l]+1.12,
         azimuth:0,pitch:Math.PI/2-.0001,distance:size/Math.tan(fov*Math.PI/360),fov};
     }
     if(xray&&l===-1){
@@ -163,7 +178,8 @@ function start(){
     const distance=Math.max(l===-1?28.5:27.2,halfWidth/(Math.tan(fov*Math.PI/360)*cam.aspect));
     return {x:cx,y:cy+(l===-1&&portrait?.6:-.4),z:aim,azimuth:l===-1?Math.PI-.985:Math.PI-.185,pitch,distance,fov};
   }
-  function orbitAt(l,snap=false,align=false){
+  function orbitAt(l,snap=false,align=false,feature=null){
+    featured=feature;
     northUp=align;
     if(!align)compass.classList.remove('feedback');
     closeMenu();stop();dropKeys();
@@ -173,11 +189,16 @@ function start(){
     else goal.azimuth=orbit.azimuth+Math.atan2(Math.sin(goal.azimuth-orbit.azimuth),Math.cos(goal.azimuth-orbit.azimuth));
     showStates();
   }
+  function pose(view,route=nav){
+    const [x,y,z]=view.eye,[a,b,c]=view.target,level=view.level;
+    return {x,y,preset:view,floor:level===0?route.grade(x,y):model.heights[level],height:z,level,flight:null,
+      yaw:Math.atan2(a-x,b-y),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))};
+  }
   function visit(view,animate=true){
-    const [x,y,z]=view.eye,[a,b,c]=view.target;
+    player=pose(view);
     closeMenu();dropKeys();
     xray=false;walking=true;level=view.level;
-    player={x,y,preset:view,floor:level===0?nav.grade(x,y):model.heights[level],height:z,level,flight:null,yaw:Math.atan2(a-x,b-y),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))};
+
     if(animate)curtain();
     showStates();
   }
@@ -191,15 +212,59 @@ function start(){
   }
   // Keep the model in metres and convert the full area before rounding for display.
   const roomArea=m2=>(m2 / 0.3048**2).toFixed(1)+' sq ft';
-  for(let l=0;l<=2;l++){
-    const title=document.createElement('h3');title.textContent=levelNames[l];$('placeList').append(title);
-    for(const v of nav.places.filter(p=>p.level===l)){
-      const b=document.createElement('button');
-      b.textContent=v.name;
-      if(v.room){const a=document.createElement('span');a.textContent=roomArea(v.room.area);b.append(a);}
-      b.onclick=()=>{stop();visit(v);};
-      $('placeList').append(b);
+  function buildRooms(){
+    $('placeList').replaceChildren();
+    $('places').querySelector('h2').textContent=nav===issued?'Visit a room':'Vincy Design';
+    for(let l=0;l<=2;l++){
+      const title=document.createElement('h3');
+      title.textContent=levelNames[l];
+      if(nav!==issued&&proposal.model.areas&&l<2){
+        const area=proposal.model.areas[floorViews[l]];
+        title.textContent+='  ·  '+Math.round(area/.3048**2).toLocaleString('en-US')+' sq ft';
+      }
+      $('placeList').append(title);
+      for(const v of nav.places.filter(p=>p.level===l)){
+        const b=document.createElement('button');
+        b.textContent=v.name;
+        if(v.room){const a=document.createElement('span');a.textContent=roomArea(v.room.area);b.append(a);}
+        b.onclick=()=>{stop();visit(v);};
+        $('placeList').append(b);
+      }
     }
+  }
+  buildTags();buildRooms();
+
+  // Match moved rooms by use. For a new space, compare to the nearest equivalent.
+  function counterpart(view,route){
+    const aliases=proposal?.model.correspondence||{};
+    const other=route===issued?aliases[view.name]:Object.keys(aliases).find(k=>aliases[k]===view.name);
+    const name=route===issued?other||view.name:
+      (view.name==='Bath 3'?other:view.name);
+    const lookup=n=>route.places.find(p=>p.name===n&&p.level===view.level);
+    return lookup(name)||lookup(other)||lookup(view.name);
+  }
+  function select(mode){
+    document.body.classList.toggle('splitting',mode==='split');
+    $('brand').querySelector('p').textContent='Thirumala  ·  '+({vincy:'Vincy Design',current:'Concept R03',split:'Design comparison'})[mode];
+    $('layers').querySelector('a').textContent=mode==='current'?'Materials & quantities ↗':'R03 materials & quantities ↗';
+    const next=mode==='current'||!proposal?issued:workingNavigation();
+    if(next!==nav){
+      const scroll=$('placeList').scrollTop;
+      nav=next;
+      if(walking){
+        const peer=player.preset&&counterpart(player.preset,nav);
+        if(peer)player=pose(peer);
+        else if(player.flight!==null||!nav.clear(player.x,player.y,level))
+          player=pose(nav.places.find(v=>v.level===level));
+        else{
+          player.preset=null;
+          player.floor=level===0?nav.grade(player.x,player.y):model.heights[level];
+        }
+      }
+      buildTags();buildRooms();
+      $('placeList').scrollTop=scroll;
+    }
+    dirty=true;
   }
   $('tour').onclick=()=>tour===-1?tourVisit(0):stop();
   $('orbit').onclick=()=>orbitAt(level);
@@ -247,7 +312,7 @@ function start(){
   floors.forEach(el=>el.onclick=()=>{
     const l=+el.dataset.level;
     if(walking&&l!==-1)enter(l);
-    else orbitAt(l,false,!walking&&northUp);
+    else orbitAt(l,false,!walking&&(northUp||nav!==issued&&l>=0));
   });
   function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,130);dirty=true;}
   $('closer').onclick=()=>zoom(.81);
@@ -263,10 +328,10 @@ function start(){
       player.pitch=clamp(player.pitch+dy*.0045,-1.41,1.41);
     }else if(shift)pan(dx,dy);
     else{
-      northUp=false;
+      northUp=false;featured=null;
       compass.classList.remove('feedback');
       goal.azimuth-=dx*.006;
-      goal.pitch=clamp(goal.pitch+dy*.005,.028,1.556);
+      goal.pitch=clamp(goal.pitch+dy*.005,Math.min(.028,goal.pitch),1.556);
     }
     dirty=true;
   };
@@ -311,7 +376,7 @@ function start(){
     stop();closeMenu();dropKeys();pointers.clear();stickId=null;
     return level;
   };
-  const compare=comparison({changes:__CHANGES__,distinct:!!proposal,suspend,goTo,destination,
+  const compare=comparison({changes:__CHANGES__,distinct:!!proposal,suspend,goTo,destination,select,
     redraw:()=>{if(proposal)dirty=true;}});
   const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   addEventListener('keydown',e=>{
@@ -368,13 +433,15 @@ function start(){
       }
     };
   }
+  function walkCamera({x,y,height,yaw,pitch}){
+    cam.position.set(x,height,y);
+    point.set(Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch),Math.cos(pitch)*Math.cos(yaw)).add(cam.position);
+    cam.lookAt(point);
+  }
   function render(){
     if(walking){
       cam.fov=cam.aspect<.95?86:70;
-      const {x,y,height,yaw,pitch}=player;
-      cam.position.set(x,height,y);
-      point.set(Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch),Math.cos(pitch)*Math.cos(yaw)).add(cam.position);
-      cam.lookAt(point);
+      walkCamera(player);
       $('where').textContent=player.preset?.name||nav.describe(player);
       $('location').textContent=levelNames[level];
       nav.map(player,$('plan'));
@@ -388,7 +455,7 @@ function start(){
     }
     cam.updateProjectionMatrix();
     const fraction=proposal?compare.fraction:1;
-    if(fraction===1)current.draw();
+    if(nav===issued)current.draw();
     else{
       if(!design){
         // Prepare opening panels and allocate the alternate scene only on demand.
@@ -399,7 +466,18 @@ function start(){
       if(fraction>0){
         renderer.setScissor(0,0,innerWidth*fraction,innerHeight);
         renderer.setScissorTest(true);
-        try{current.draw();}finally{renderer.setScissorTest(false);}
+        const peer=walking&&player.preset&&counterpart(player.preset,issued);
+        if(peer){
+          const base=pose(player.preset),other=pose(peer,issued);
+          other.yaw+=player.yaw-base.yaw;
+          other.pitch+=player.pitch-base.pitch;
+          other.height+=player.height-base.height;
+          walkCamera(other);
+        }
+        try{current.draw();}finally{
+          renderer.setScissorTest(false);
+          if(peer)walkCamera(player);
+        }
       }
     }
     labelRooms();
@@ -440,14 +518,17 @@ function start(){
     if(slug==='rooms')return openRooms();
     const floor=floorViews.indexOf(slug);
     if(floor>=0){xray=false;orbitAt(floor,true,true);}
-    if(slug==='exterior'){xray=false;orbitAt(-1,true);}
+    if(slug==='exterior'||slug==='solar'){
+      xray=false;
+      orbitAt(-1,true,false,proposal?.model.site.courts?slug:null);
+    }
     if(slug==='site'){xray=false;orbitAt(-1,true,true);}
     if(slug==='offsets'){xray=true;hiddenLayers.delete('offset');layerState();orbitAt(1,true,true);}
     if(slug==='xray'){xray=true;orbitAt(-1,true);}
     if(!slug.startsWith('walk/'))return;
     const matches=v=>walkSlug(v.name)===slug;
-    const view=nav.places.find(matches)||
-      (compare.active&&proposal&&workingNavigation().places.find(matches));
+    const old=issued.places.find(matches);
+    const view=nav.places.find(matches)||(compare.active&&nav!==issued&&old&&counterpart(old,nav));
     if(view){stop();visit(view,false);}
   }
   const linkedView=()=>compare.route(location.hash.slice(1));

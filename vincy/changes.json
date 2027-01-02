@@ -1,7 +1,16 @@
 [
-  {
-    "title": "Room areas in square feet",
-    "detail": "Open Rooms to see areas in sq ft on all three levels. The layout is unchanged.",
-    "view": "rooms"
-  }
+  {"title":"A lighter east facade","detail":"A timber-lined roof edge ties the framed lounge balcony and screened office together. The front door sits 4 ft farther back.","view":"exterior"},
+  {"title":"Ground floor · 1,553 sq ft","detail":"Living opens north from the northeast corner. Bedroom 1 sits northwest. A seat, coat hooks and ventilated shoe cupboards line the foyer.","view":"ground"},
+  {"title":"First floor · 1,588 sq ft","detail":"The master is northwest, family lounge northeast, Bedroom 3 southwest and office southeast. Both main floors total 3,141 sq ft including the utility.","view":"first"},
+  {"title":"Master bedroom · 249.6 sq ft","detail":"The dressing room and private shower room are separate. Both other bedrooms measure 219.7 sq ft each.","view":"walk/master-bedroom"},
+  {"title":"North courtyard","detail":"Slide out from the living room to a curved stone path, low seat and bamboo fence.","view":"walk/north-courtyard"},
+  {"title":"South coffee courtyard","detail":"Dining opens to a shaded seat facing the garden beside the carport. Both outdoor courts are outside the main area total.","view":"walk/south-courtyard"},
+  {"title":"Porch and foyer","detail":"A bench under the recessed entrance leads to a second seat, storage and an umbrella stand inside.","view":"walk/foyer"},
+  {"title":"U-shaped kitchen","detail":"Sliding glass separates dining from the kitchen. The fridge, dishwasher, sink, prep counter, hob, oven and OTG follow the work area around the room.","view":"walk/kitchen"},
+  {"title":"Enclosed pantry","detail":"A separate pantry with two walls of shelves sits beside the fridge.","view":"walk/pantry"},
+  {"title":"Laundry and drying","detail":"The utility has a washer, sink and cleaning cupboard. A west door leads to a screened, open-air drying yard.","view":"walk/utility"},
+  {"title":"Under the stairs","detail":"A cushioned reading bench faces the dining space beneath the returning flight.","view":"walk/reading-nook"},
+  {"title":"Stacked toilets","detail":"The southeast office WC is over the common WC. A separate handwash basin faces dining. Only bedroom bathrooms have showers.","view":"walk/handwash"},
+  {"title":"Roof and garden","detail":"Ten solar modules shade the roof lounge. The roof garden, tank access, two parking bays and planted garden stay in the scheme.","view":"solar"},
+  {"title":"Room areas in square feet","detail":"Choose a design to see its room areas. Split uses the Vincy Design list. Drawings in Downloads remain R03.","view":"rooms"}
 ]

@@ -4,14 +4,14 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 
 ## Compare designs
 
-The live tour opens on the original R03 model. Tap **Changes** or open the [comparison link](https://jedix420.github.io/edencottage/#changes) directly. Compare the same camera angle while moving, switching levels or inspecting X-ray layers. R03 appears on the left. Choose a version for the full view. Close the comparison to return to R03. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
+The live tour opens on the original R03 model. Tap **Changes** or open the [comparison link](https://jedix420.github.io/edencottage/#changes) directly. Floor and X-ray overlays use the same camera. Room views match the two presets even when the room moved. Use [Vincy Design](https://jedix420.github.io/edencottage/#changes/vincy/first) for the new room labels and walking routes. R03 appears on the left. Choose a version for the full view. Close the comparison to return to R03. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
 
 ## Explore
 
 - Drag to orbit, scroll or pinch to zoom, and use a right drag or two fingers to pan.
 - Select Ground, First or Roof to lift the higher levels. Tap a label to enter. The tag icon hides the labels. Tap the compass to align the plan with north at the top.
 - Walk with the joystick or W A S D and drag to look. Doors and sliding panels open in Walk mode. Use Rooms to jump directly to a space. Selecting a level while walking jumps straight to that floor.
-- Approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
+- In Vincy Design approach the stairs from the east, climb west on the north flight, then turn back on the south flight. In R03 approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
 - Walk from **East gate** through the pedestrian gate and foyer, continue west past the stair and turn north toward Living. Exterior destinations include the carport, tank access, chicken run and pond. Use the compass in the All view to see the entire property.
 - Start Guided tour for a sequence of room views. Drag or press Stop to explore on your own. The circular arrow resets the exterior.
 
@@ -35,6 +35,8 @@ Use Node.js and npm from the project root. The checked-in drawings are sufficien
 
 ```sh
 npm --prefix web ci
+python3 house/vincy.py
+node web/check-vincy.mjs
 npm --prefix web run build
 npm --prefix web test
 node web/check-changes.mjs
@@ -44,7 +46,7 @@ node web/check-r03.mjs
 
 The comparison check uses the standalone viewer and builds a temporary design with a different finish to verify each side pixel by pixel. Use `node web/check-changes.mjs --webkit` for a second browser engine when Playwright WebKit is installed.
 
-The build reads the pinned model and change list under `vincy/`, `scene.json`, `docs/studies/offsets.json` and `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
+The build reads the pinned R03 exports, proposal, offsets and change list under `vincy/` and download sizes under `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
 
 To test downloads, serve the site locally in one terminal.
 

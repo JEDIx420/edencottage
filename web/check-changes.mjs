@@ -15,9 +15,10 @@ mkdirSync(shots,{recursive:true});
 const read=file=>readFileSync(join(root,file));
 assert(read('docs/index.html').equals(read('output/house/index.html')));
 const changes=JSON.parse(read('vincy/changes.json'));
-const expectedAreas=navigation(JSON.parse(read('vincy/r03/scene.json'))).places
+const roomAreas=file=>navigation(JSON.parse(read(file))).places
   .filter(p=>p.room).sort((a,b)=>a.level-b.level)
   .map(p=>[p.name,(p.room.area*10.76391041671).toFixed(1)+' sq ft']);
+const issued=roomAreas('vincy/r03/scene.json'),proposed=roomAreas('vincy/scene.json');
 const temp=mkdtempSync(join(tmpdir(),'eden-comparison-'));
 const safari=process.argv.includes('--webkit');
 const browser=safari?await webkit.launch({executablePath:webkit.executablePath()}):
@@ -30,7 +31,7 @@ try{
   const loc=id=>page.locator('#'+id);
   const shot=name=>page.screenshot({path:join(shots,name+(safari?'-webkit':'')+'.png')});
   const pressed=selector=>page.getAttribute(selector,'aria-pressed');
-  const verifyAreas=async()=>{
+  const verifyAreas=async(expectedAreas=proposed)=>{
     const areas=await page.locator('#placeList button span').evaluateAll(labels=>
       labels.map(el=>[el.parentElement.firstChild.textContent,el.textContent]));
     assert.deepEqual(areas,expectedAreas);
@@ -47,7 +48,7 @@ try{
   await reachable('#changes');
   await shot('changes-entry');
   await loc('rooms').click();
-  await verifyAreas();
+  await verifyAreas(issued);
   await page.keyboard.press('Escape');
   await loc('changes').click();
   assert.equal(await pressed('[data-version="split"]'),'true');
@@ -106,14 +107,33 @@ try{
   await page.locator('#revisions summary').tap();
   await loc('revisionList').getByRole('button',{name:/Room areas in square feet/}).tap();
   await loc('places').waitFor();
-  assert.equal(new URL(page.url()).hash,'#changes/rooms');
+  assert.equal(new URL(page.url()).hash,'#changes/vincy/rooms');
   await page.locator('[data-version="vincy"]').tap();
   assert.equal(await pressed('[data-version="vincy"]'),'true');
   await verifyAreas();
   await loc('endCompare').tap();
   assert(await loc('compareTools').isHidden());
   assert(await loc('places').isHidden());
-  console.log('Checked '+expectedAreas.length+' room areas in square feet on all levels.');
+  await page.goto(url+'#changes/vincy/first');
+  await page.locator('#tags button').filter({hasText:'Master bedroom'}).waitFor({state:'visible'});
+  await shot('vincy-first-phone');
+  await loc('rooms').tap();
+  await page.locator('#placeList button').filter({hasText:'Master bedroom'}).tap();
+  assert.equal(new URL(page.url()).hash,'#changes/vincy/walk/master-bedroom');
+  await page.waitForFunction(()=>document.getElementById('where').textContent==='Master bedroom');
+  await shot('vincy-master-phone');
+  await page.locator('[data-version="current"]').tap();
+  assert.equal(new URL(page.url()).hash,'#changes/current/walk/bedroom-2');
+  await page.locator('[data-version="split"]').tap();
+  assert.equal(new URL(page.url()).hash,'#changes/walk/master-bedroom');
+  await loc('rooms').tap();
+  await page.locator('[data-version="current"]').tap();
+  await verifyAreas(issued);
+  await page.locator('[data-version="vincy"]').tap();
+  await verifyAreas();
+  await loc('endCompare').tap();
+  assert.equal(new URL(page.url()).hash,'#walk/bedroom-2');
+  console.log('Checked '+issued.length+' R03 and '+proposed.length+' Vincy room areas and matched room switching.');
   console.log('Desktop and phone controls, divider, deep links, layers and room continuity passed.');
 
   // Tint both sides of the facade in a temporary proposal. Verify actual
@@ -122,14 +142,14 @@ try{
   cpSync(join(root,'web'),source,{recursive:true,filter:p=>!['node_modules','checks'].includes(basename(p))});
   symlinkSync(join(root,'web/node_modules'),join(source,'node_modules'),'dir');
   cpSync(join(root,'vincy/r03'),join(temp,'vincy/r03'),{recursive:true});
-  mkdirSync(join(temp,'docs/studies'),{recursive:true});
+  mkdirSync(join(temp,'docs'),{recursive:true});
   mkdirSync(join(temp,'docs/files'));
   mkdirSync(join(temp,'output/house'),{recursive:true});
   const fixture=JSON.parse(read('vincy/r03/scene.json'));
   fixture.materials.white='#ab1842';
   fixture.materials.wall='#ab1842';
-  writeFileSync(join(temp,'output/house/scene.json'),JSON.stringify(fixture));
-  writeFileSync(join(temp,'docs/studies/offsets.json'),read('vincy/r03/offsets.json'));
+  writeFileSync(join(temp,'vincy/scene.json'),JSON.stringify(fixture));
+  writeFileSync(join(temp,'vincy/offsets.json'),read('vincy/r03/offsets.json'));
   writeFileSync(join(temp,'vincy/changes.json'),JSON.stringify([
     {title:'Test finish',detail:'Temporary colour for regression testing',view:'exterior'}
   ]));

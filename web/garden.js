@@ -38,8 +38,9 @@ class Patch{
     return g.computeVertexNormals(),g;
   }
 }
-function palm(small){
+function palm(small,upright=false){
   const p=new Patch(),path=[],radii=[],lean=radial(tau*random(),rand(.06,.18));
+  if(upright)lean.multiplyScalar(.14);
   for(let i=0;i<=30;i++){
     const t=i/30,x=add(vec(0,.8*t,0),lean,Math.sin(1.5*t));
     const r=.013+.006*(1-t)**2+.009*Math.exp(-20*t);
@@ -134,7 +135,7 @@ export function plantGarden(scene,model,grade){
     `);
   };
   for(const {kind,instances,back,floor} of parcels.values()){
-    const g=kind==='palm'?palm(back):kind==='tree'?tree():rosette(kind);
+    const g=kind==='palm'?palm(back,!back&&!!model.site.courts):kind==='tree'?tree():rosette(kind);
     const mesh=new T.InstancedMesh(g,back?grove:mat,instances.length);
     instances.forEach((m,i)=>mesh.setMatrixAt(i,m));
     mesh.castShadow=mesh.receiveShadow=!back;

@@ -5,7 +5,12 @@ export const walkSlug=name=>'walk/'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'
 export const clamp=(x,min,max)=>Math.min(Math.max(x,min),max);
 export function navigation(model){
   const walls=[[],[],[]],furniture=[[],[],[]],sliders=[],st=model.stair;
-  const radius=.192,start=st.y+st.landing,end=start+st.run,left=st.x,right=left+st.width,mid=(left+right)/2;
+  // Local stair coordinates are (across the flights, along the run).
+  const across=st.alongX?(x,y)=>y:(x,y)=>x, along=st.alongX?(x,y)=>x:(x,y)=>y;
+  const left=across(st.x,st.y),right=left+st.width,mid=(left+right)/2;
+  const radius=.192,back=along(st.x,st.y),start=back+st.landing,end=start+st.run;
+  const courts=model.site.courts;
+  const inside=(x,y,[a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d;
   const rect=(l,x,y,u,v)=>walls[l].push([x,y,u,v]);
   for(const {level,a:[x,y],b:[u,v],t,openings} of model.walls){
     const horizontal=y===v,half=t/2;
@@ -35,9 +40,15 @@ export function navigation(model){
   const blocks=new Set(['Wardrobe','Fridge','Library','Tea table','Piano','Piano bench','Lookout bench','Shower screen','Pergola post','Carport post',
     'Sofa','Coffee table','Bed','Kitchen counter','Dining table','Chair','Low console','Window seat','Work desk',
     'Washbasin','Washer','Utility counter','AV unit','Reading bench','Cafe table','WC','Nightstand','Planter']);
+  if(courts){
+    for(const n of ['Entry storage','Oven tower','Cleaning press','Wash screen','Media wall','Vanity back','Pantry shelf','Drying screen','Drying louvre','Courtyard post','Laundry sink','Bed art'])blocks.add(n);
+    rect(0,6.43,-3.19,12.32,-3.10);
+    rect(0,4.65,7.29,6.72,8.37);
+    rect(1,13.02,.27,13.06,5.56);
+  }
   for(const o of model.objects){
     // Collide with actual occupied space, including low seating, but skip rugs and lights.
-    if(o.level>=0 && o.level<=2 && blocks.has(o.name) && o.center[2]+o.size[2]/2>model.heights[o.level]+.055){
+    if(o.level>=0 && o.level<=2 && blocks.has(o.name) && (!courts||o.center[2]-o.size[2]/2<model.heights[o.level]+1.95) && o.center[2]+o.size[2]/2>model.heights[o.level]+.055){
       const [x,y]=o.center,[w,d]=o.size;
       furniture[o.level].push([x-w/2,y-d/2,x+w/2,y+d/2]);
     }
@@ -49,11 +60,18 @@ export function navigation(model){
     }))o.category='door';
   }
   for(let l=0;l<3;l++){
+    if(st.alongX){
+      rect(l,back,left-.02,end,left+.02);
+      rect(l,back,right-.02,end,right+.02);
+      if(l===2)rect(l,end-.02,left,end+.02,mid);
+      if(l===0)rect(l,end-.02,mid,end+.02,right);
+      continue;
+    }
     // Both sides of the opening are guarded, including the double-height window nook.
     for(const x of [left,right])rect(l,x-.02,l===1?.15:st.y,x+.02,end);
     if(l===2)rect(l,left,end-.02,mid,end+.03);
   }
-  const inStair=(x,y)=>x>left&&x<right&&y>st.y&&y<end;
+  const inStair=(x,y)=>across(x,y)>left&&across(x,y)<right&&along(x,y)>back&&along(x,y)<end;
   // Reduce duplicate collision tests for overlapping cushions and joinery.
   const obstacles=walls.map((row,l)=>row.concat(furniture[l].filter(([a,b,c,d],i,all)=>
     !all.some(([x,y,u,v],j)=>j!==i&&x<=a&&y<=b&&u>=c&&v>=d&&(j<i||x<a||y<b||u>c||v>d)))));
@@ -67,6 +85,15 @@ export function navigation(model){
     return true;
   }
   function grade(x,y){
+    if(courts){
+      if(inside(x,y,[0,0,model.width,model.depth]))return 0;
+      if(x>model.width&&y>=site.landing[1]&&y<=site.landing[3]){
+        for(const [edge,h] of site.entrySteps)if(x<=edge)return h;
+      }
+      if(courts.some(box=>inside(x,y,box)))return -.035;
+      if(y>12.54&&y<14.02&&x>=3.95&&x<4.55)return x>=4.25?-.16:-.31;
+      return site.grade;
+    }
     if (x>=0 && x<=11.8 && y>=0 && y<=11.5) return 0;
     if (x>11.8 && y>=site.landing[1] && y<=site.landing[3]) {
       for (const [end,z] of site.entrySteps) if (x<=end) return z;
@@ -80,8 +107,9 @@ export function navigation(model){
   }
   function clear(x,y,l){
     if(l===2&&(x<.29||x>model.width-.29||y<.29||y>model.depth-.29))return false;
-    if(l===1&&(x<.22||x>model.width-.22||y>model.depth-.28||y<(x<4.34?-1.07:.17)))return false;
-    if(l===1&&x>left&&x<right&&y<st.y)return false;
+    if(courts&&l===1&&!inside(x,y,[.22,.22,model.width-.22,model.depth-.22])&&!inside(x,y,[11.5,.50,12.83,5.3]))return false;
+    if(!courts&&l===1&&(x<.22||x>model.width-.22||y>model.depth-.28||y<(x<4.34?-1.07:.17)))return false;
+    if(!courts&&l===1&&x>left&&x<right&&y<st.y)return false;
     if(l===0&&!onSite(x,y))return false;
     for(const [a,b,c,d] of obstacles[l]){
       const dx=clamp(x,a,c)-x,dy=clamp(y,b,d)-y;
@@ -94,19 +122,19 @@ export function navigation(model){
     let l=p.level,storey=p.flight,floor=model.heights[l];
     if(!clear(x,y,l))return;
     if(now&&!was){
-      if(p.y<end)return;
-      storey=x<mid?l:l-1;
+      if(along(p.x,p.y)<end)return;
+      storey=across(x,y)<mid?l:l-1;
       if(storey<0||storey>=2)return;
     }
     if(now){
-      const t=clamp((end-y)/st.run,0,1);
-      const fraction=x<mid?.5*t:1-.5*t;
+      const t=clamp((end-along(x,y))/st.run,0,1);
+      const fraction=across(x,y)<mid?.5*t:1-.5*t;
       floor=model.heights[storey]+fraction*(model.heights[storey+1]-model.heights[storey]);
       l=storey+Number(fraction>.5);
-      if(y>start-radius&&Math.abs(x-mid)<radius+.06)return;
+      if(along(x,y)>start-radius&&Math.abs(across(x,y)-mid)<radius+.06)return;
     }else if(was){
-      if(y<end)return;
-      l=storey+Number(x>mid);
+      if(along(x,y)<end)return;
+      l=storey+Number(across(x,y)>mid);
       floor=model.heights[l];
       storey=null;
     }else if(l===0){
@@ -129,6 +157,7 @@ export function navigation(model){
     if(inStair(p.x,p.y))return 'Staircase';
     if (p.level===0) {
       const {x,y}=p;
+      if(courts&&roomAt(p))return roomAt(p).name;
       if (x>=street) return 'East lane';
       if (x>=11.8 && Math.abs(y-site.entryAxis)<1.25) return 'Entrance';
       if (y>23) return x<6.5?'Chicken run':'Pond garden';
@@ -147,7 +176,7 @@ export function navigation(model){
       ctx.beginPath();for(const [x,y] of ring) ctx.lineTo(x,y);
       ctx.closePath();ctx.fillStyle='#d7e3cb';ctx.fill();ctx.strokeStyle='#224638';ctx.lineWidth=.26;ctx.stroke();
       ctx.fillStyle='#d1cbbb';ctx.fillRect(street,-6,3.6,32);
-      for(const [[x,y,u,v],colour] of [[[0,0,11.8,11.5],'#284c42'],[[5.14,15.08,11.58,21.36],'#808e82'],[site.pond,'#4d97ac'],[site.run,'#bc9368'],[site.tank,'#9faaa0'],[[11.8,6.22,15.1,8.22],'#fcf8e8']]){
+      for(const [[x,y,u,v],colour] of [[[0,0,model.width,model.depth],'#284c42'],[[5.14,15.08,11.58,21.36],'#808e82'],[site.pond,'#4d97ac'],[site.run,'#bc9368'],[site.tank,'#9faaa0'],[[site.landing[0],6.22,15.1,8.22],'#fcf8e8']]){
         ctx.fillStyle=colour;ctx.fillRect(x,y,u-x,v-y);
       }
       ctx.translate(p.x,p.y);ctx.rotate(-p.yaw);ctx.fillStyle='#a93d20';ctx.strokeStyle='#fff';ctx.lineWidth=.37;
@@ -164,7 +193,11 @@ export function navigation(model){
     if(room)slab(room.rect,'#c5d0ba');
     ctx.strokeStyle='#848d7f';ctx.lineWidth=.09;
     ctx.strokeRect(0,0,model.width,model.depth);
-    for(let j=0;j<=st.treads;j++)ctx.strokeRect(left,start+j*st.run/st.treads,st.width,.012);
+    for(let j=0;j<=st.treads;j++){
+      const pos=start+j*st.run/st.treads;
+      if(st.alongX)ctx.strokeRect(pos,left,.012,st.width);
+      else ctx.strokeRect(left,pos,st.width,.012);
+    }
     for(const rect of walls[p.level])slab(rect,'#2b4239');
     const px=clamp(p.x,-.44,model.width+.65),py=clamp(p.y,-1.25,model.depth+.44);
     ctx.save();ctx.translate(px,py);ctx.rotate(-p.yaw);
@@ -185,6 +218,7 @@ export function navigation(model){
     if(name==='Bath 4'){eye=[a+.4,d-.38,z+1.58];target=[c-.25,b+.37,z+.98];}
     places.push({level,name,eye,target,room});
   }
+  if(courts)return {places,move,clear,describe,map,walls,grade};
   // Aim across the beds from the window side so the headboards and artwork
   // read together on narrow phone screens.
   for(const v of places){

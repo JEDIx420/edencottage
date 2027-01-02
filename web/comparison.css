@@ -21,7 +21,13 @@
 #revisionList small{display:block;font-weight:550;line-height:1.5;color:#485f56;font-size:12px;margin-top:3px}
 .comparing header{z-index:3}
 .comparing #places{max-height:calc(100% - var(--top) - var(--bottom) - 178px)}
-.comparing #hint,.comparing #tags,.comparing #map{display:none}
+.comparing #hint,.splitting #tags,.comparing #map{display:none}
+.comparing.walking:not(.splitting) #map{display:block;top:calc(var(--top) + 106px);transform:none;pointer-events:none}
+.comparing.walking:not(.splitting) #mapText small{display:none}
+@media(max-width:760px),(max-height:540px){
+  .comparing.walking:not(.splitting) #map{padding:7px 12px;left:50%;transform:translateX(-50%);text-align:center}
+  .comparing.walking #plan{display:none}
+}
 /* The track is transparent to orbit and walk gestures. Only the handle
    receives input. The extra 22px on each end puts its centre on the cut. */
 #divider{position:fixed;inset:0;overflow:hidden;pointer-events:none;--cut:50%}

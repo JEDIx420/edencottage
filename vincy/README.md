@@ -1,6 +1,21 @@
 # Vincy Design
 
-Vincy Design collects revisions to Eden Cottage in Thirumala. The comparison starts with the house exactly as issued in [Concept R03](https://github.com/JEDIx420/edencottage/commit/f5cf37bd8d8ed35103bcf7614776f8dbf99d4624). The first requested change was the review interface itself. No changes to the house were specified at setup.
+Vincy Design collects revisions to Eden Cottage in Thirumala. The comparison starts with the house exactly as issued in [Concept R03](https://github.com/JEDIx420/edencottage/commit/f5cf37bd8d8ed35103bcf7614776f8dbf99d4624). The [courtyard proposal](https://jedix420.github.io/edencottage/#changes/vincy/exterior) is an unissued design for review. The default model, printed sheets, reference studies and download package stay on R03.
+
+## Courtyard proposal · V01
+
+| View | Design and area |
+| --- | --- |
+| [East elevation](https://jedix420.github.io/edencottage/#changes/vincy/exterior) | A deep timber soffit, screened office and framed lounge balcony over a recessed entry. The gate stays fixed. Recessing the door adds about 4.1 ft to the approach. |
+| [Ground floor](https://jedix420.github.io/edencottage/#changes/vincy/ground) | About 1,553 sq ft. Northwest bedroom, northeast living room and north bamboo court. Dining opens south to a covered coffee seat just before the two-car canopy. |
+| [Kitchen](https://jedix420.github.io/edencottage/#changes/vincy/walk/kitchen) | U-shaped counters, a sliding partition, a separate pantry, a laundry room and a west drying strip. Check [appliances](https://jedix420.github.io/edencottage/#changes/vincy/walk/kitchen-appliances) and [the pantry](https://jedix420.github.io/edencottage/#changes/vincy/walk/pantry). |
+| [First floor](https://jedix420.github.io/edencottage/#changes/vincy/first) | About 1,588 sq ft. Northwest master, northeast family lounge, southwest bedroom and southeast office with a private WC above the common WC. The common handwash space sits outside the WC. |
+| [Bedroom sizes](https://jedix420.github.io/edencottage/#changes/vincy/rooms) | Master 249.6 sq ft excluding the dressing room and bath. Bedroom 1 and Bedroom 3 each have 219.7 sq ft. Each bedroom has a private shower room. |
+| [Roof](https://jedix420.github.io/edencottage/#changes/vincy/solar) | The ten-panel shade rack, terrace seating, planting and stair pavilion sit above the main floors. The underground tank and both access hatches stay west of the carport. |
+
+The two enclosed floors total **3,141 sq ft**. Count both 11.8 × 12.5 m floor plates to the outside face, less the 1.25 × 2.55 m porch recess at ground level. This includes walls, circulation, stairs and the enclosed utility. The north and south courts, external drying yard, porch, balcony, carport and roof stair enclosure are separate. The roof stair enclosure adds about 167 sq ft. Room labels show usable areas, so they do not sum to the gross area. All dimensions are conceptual.
+
+The footprint extends 1 m farther south than R03. The outdoor gap from the south wall to the canopy edge is 2.58 m. Confirm the actual boundaries, side clearances, roof and court projections, runoff, ventilation, stair headroom, solar shade and the structural scheme with the local design team. Review the [wall offsets](https://jedix420.github.io/edencottage/#changes/vincy/offsets) especially around the rotated stair, upper walls and recessed entrance. The overlay compares wall centrelines against wall footprints below, without assessing loads. These areas are for concept comparison only.
 
 ## Review a proposal
 
@@ -9,8 +24,8 @@ Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or co
 - **Current · R03** fills the screen with the original model. **Vincy Design** shows the working model.
 - [Rooms](https://jedix420.github.io/edencottage/#changes/rooms) shows floor areas in square feet to one decimal place in both views. The source model and issued drawings retain their metric units.
 - **Split** places R03 on the left and Vincy Design on the right. Drag the handle or focus it and use the arrow keys. Press Split again to centre it.
-- Orbit, walk, choose a level or jump through Rooms. Both sides use the same camera. X-ray uses the same layer switches on both sides. Close with × or Escape to return to R03 at the same viewpoint.
-- After revisions are added, open the change count and pick an entry to see it in context. A comparison link such as [Kitchen](https://jedix420.github.io/edencottage/#changes/walk/kitchen) opens the matching preset. The link records the destination. Custom camera drags stay in the current tab.
+- Orbit, walk, choose a level or jump through Rooms. Orbit and cutaway views share a camera. Named walks pair corresponding rooms when they move. Each design has its own navigation and area list. Split uses Vincy routes. X-ray uses the same layer switches on both sides. Close with × or Escape to return to the corresponding R03 view.
+- Open the change count and pick an entry to see it in context. A comparison link such as [Kitchen](https://jedix420.github.io/edencottage/#changes/walk/kitchen) opens the matching preset. The link records the destination. Custom camera drags stay in the current tab.
 
 ## R03 starting points
 
@@ -32,7 +47,7 @@ The issued house measures 11.80 × 11.50 m. Floor datums are 0, 3.30 and 6.60 m.
 1. Build on the latest Vincy Design proposal on `vincy-design`. Identify the room, level, viewing direction and requested change. Preserve earlier revisions unless the new feedback supersedes them. Use photos as visual references and distinguish explicit dimensions from estimates. If a photo could imply several different changes, clarify the intent before changing that part of the design. For a UI request, identify the screen and phone or desktop behaviour.
 2. This repository is public. Keep original property photos, private messages, personal details, returned drawings and inbox records out of Git. Use the reference privately and describe the resulting design decision in your own words. A note saved on the tour stays in that browser until explicitly submitted. The Changes list does not read the Netlify inbox or import chat messages.
 3. For layout and finishes, edit the authoritative Python model and regenerate the working export. For interface changes, edit the viewer sources. Never write a proposal into the [pinned R03 files](r03/). Keep unissued work distinct from the R03 drawings in Downloads.
-4. Add a short public description to [changes.json](changes.json) when the corresponding change is visible. Each item has a `title` for the area, a `detail` explaining what changed from R03 and a `view` to open. Use `rooms`, `ground`, `first`, `roof`, `site`, `exterior`, `xray`, `offsets` or a destination such as `walk/office-theatre`. Enter the part after `#changes/`. The build validates destinations. Keep this list accurate for the latest proposal.
+4. Add a short public description to [changes.json](changes.json) when the corresponding change is visible. Each item has a `title` for the area, a `detail` explaining what changed from R03 and a `view` to open. Use `solar`, `rooms`, `ground`, `first`, `roof`, `site`, `exterior`, `xray`, `offsets` or a destination such as `walk/office-theatre`. Enter the part after `#changes/`. The build validates destinations. Keep this list accurate for the latest proposal.
 5. Review both sides at the affected destination, from adjacent rooms and in plan. Check paths, door swings, sightlines, labels, quantities and drawings as applicable. Rebuild and test the hosted and offline HTML together. Commit the proposal on `vincy-design`.
 6. Publish the tested comparison for each requested revision through GitHub Pages on `main`. Keep the normal tour, issued downloads and pinned reference on R03. Preserve unrelated work on both branches.
 7. After deployment, open the live comparison at phone width. Check the affected view, the divider and both versions. Verify that the regular tour and closing Changes show R03. Share a direct link to the affected view and a short summary of the revision.
@@ -41,15 +56,16 @@ The issued house measures 11.80 × 11.50 m. Floor datums are 0, 3.30 and 6.60 m.
 
 | Concern | Source |
 | --- | --- |
-| Walls, openings, rooms, levels and preset cameras | [design.py](../house/design.py) |
-| Site, entries, furniture and detailing | [exterior.py](../house/exterior.py), [interior.py](../house/interior.py), [refine.py](../house/refine.py) |
+| Vincy geometry, interiors, garden, area assumptions and cameras | [vincy.py](../house/vincy.py) and [shared furniture](../house/furnishings.py) |
+| R03 walls, openings, rooms, levels and preset cameras | [design.py](../house/design.py) |
+| R03 site, entries, furniture and detailing | [exterior.py](../house/exterior.py), [interior.py](../house/interior.py), [refine.py](../house/refine.py) |
 | Walk constraints, camera overrides and room map | [navigation.js](../web/navigation.js) |
 | Finishes, scene assembly and X-ray | [architecture.js](../web/architecture.js), [assembly.js](../web/assembly.js) |
 | Comparison and tour controls | [comparison.js](../web/comparison.js), [comparison.css](../web/comparison.css), [app.js](../web/app.js), [viewer template](../web/index.template.html) |
 | Drawings, review and private feedback | [viewer notes](../web/README.md), [submission flow](../feedback/README.md) |
 
-The reference scene and offsets are copies of the R03 exports. The builder verifies their checksums. The proposal comes from `output/house/scene.json` and `docs/studies/offsets.json`. Matching exports share one render. The default tour always loads the pinned reference. A changed export adds the proposal to the HTML and creates its 3D scene on demand when comparing.
+The reference scene and offsets are copies of the R03 exports. The builder verifies their checksums. Run `python3 house/vincy.py` to rebuild `vincy/scene.json` and `vincy/offsets.json`, followed by `node web/check-vincy.mjs` and the viewer build and tests. Keep the engineering export in `output/house/scene.json` on R03. Matching exports share one render. The default tour always loads the pinned reference. A changed export adds the proposal to the HTML and creates its 3D scene on demand when comparing.
 
-Both sides share the viewer, camera, rendering code and R03 walking routes. The slider compares design data. To review an interface change against the original interface, open the [original R03 tour](https://github.com/JEDIx420/edencottage/raw/f5cf37bd8d8ed35103bcf7614776f8dbf99d4624/output/house/index.html) separately. For moved walls, choose viewpoints clear in both designs and test walking routes on the working model separately.
+The viewer and rendering code are shared. Each side reads its own geometry and walking routes. The slider compares design data. To review an interface change against the original interface, open the [original R03 tour](https://github.com/JEDIx420/edencottage/raw/f5cf37bd8d8ed35103bcf7614776f8dbf99d4624/output/house/index.html) separately. For moved walls, choose viewpoints clear in both designs and test walking routes on the working model separately.
 
 Follow the [rebuild instructions](../README.md#rebuild) for affected exports. The [viewer tests](../web/README.md#rebuild-and-test) include a disposable two-design fixture that checks the left and right images independently.
