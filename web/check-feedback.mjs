@@ -32,7 +32,7 @@ async function exercise(browser,phone){
   let next=null;
   // Fail closed. An unexpected submission, query string, path or host is a test failure.
   await context.route('**/*',async route=>{
-    const req=route.request(),url=req.url().replace(/\?v=R02$/,''),method=req.method();
+    const req=route.request(),url=req.url().replace(/\?v=R03$/,''),method=req.method();
     const local=(path,contentType,headers={})=>route.fulfill({path,contentType,headers});
     if(method==='GET'){
       if(url===viewer||url===preview)return local(join(root,'docs/index.html'),'text/html; charset=utf-8');
@@ -82,7 +82,7 @@ async function exercise(browser,phone){
       assert.match(request.reference,refPattern);
       assert.equal(request['form-name'],'design-review');
       assert.equal(request.website,'');
-      assert.equal(request.revision,'R02');
+      assert.equal(request.revision,'R03');
       assert(await submit.isDisabled()&&await text.isDisabled(),'Pending form must be locked');
       await field('suggestionForm').evaluate(form=>form.requestSubmit());
       assert.equal(await page.locator('iframe').count(),1,'Second pending submission opened another frame');

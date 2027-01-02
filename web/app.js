@@ -1,3 +1,4 @@
+import {assembly} from './assembly.js';
 import {library} from './library.js';
 import * as T from 'three';
 import {assemble} from './architecture.js';
@@ -7,6 +8,7 @@ const model=__EDEN_SCENE__;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 const icons={
+  xray:'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10m0-20v10M2 17l10-5 10 5',
   message:'M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4ZM7 9h10M7 13h6',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
   pen:'M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z',
@@ -38,6 +40,12 @@ function start(){
   const haze=scene.fog.density;
   const floors=all('[data-level]'),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const cx=model.width/2,cy=model.depth/2;
+  let xray=false,inspect;
+  const hiddenLayers=new Set(['offset']);
+  const layerState=()=>{
+    for(const el of all('[data-layer]'))el.setAttribute('aria-pressed',!hiddenLayers.has(el.dataset.layer));
+    $('offsetNote').hidden=hiddenLayers.has('offset');
+  };
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
   let player,orbit,goal,northUp=false,feedback;
   const compass=$('north');
@@ -59,7 +67,7 @@ function start(){
     dirty=true;
   };
   function labelRooms(){
-    const hidden=walking||level===-1;
+    const hidden=xray||walking||level===-1;
     $('labels').hidden=hidden;
     $('tags').hidden=!labels||hidden||orbit.pitch<.81;
     if($('tags').hidden)return;
@@ -92,6 +100,11 @@ function start(){
       walking?'W A S D to move   ·   Drag to look   ·   Doors open':
         (level===-1?'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan':'Cutaway   ·   Select a room to enter');
     floors.forEach(el=>el.setAttribute('aria-pressed',+el.dataset.level===level));
+    document.body.classList.toggle('inspecting',xray);
+    $('layers').hidden=!xray;
+    $('zoom').hidden=xray;
+    $('xray').setAttribute('aria-pressed',xray);
+    if(xray)$('hint').textContent='Tap a layer to hide it   ·   Drag to orbit';
     display(level,walking);
     dirty=true;
   };
@@ -122,6 +135,10 @@ function start(){
       return {x:cx+(whole?1.9:0),y:whole?15.4:cy-.42,z:whole?5:model.heights[l]+1.12,
         azimuth:0,pitch:Math.PI/2-.0001,distance:size/Math.tan(fov*Math.PI/360),fov};
     }
+    if(xray&&l===-1){
+      const fov=portrait?52:37;
+      return {x:cx,y:cy+1.1,z:3.75,azimuth:2.33,pitch:.48,distance:Math.max(35,12.8/(Math.tan(fov*Math.PI/360)*cam.aspect)),fov};
+    }
     const aim=l===-1?3.2:model.heights[l]+1.04;
     const pitch=l===-1?.244:1.218;
     const fov=portrait?53:36;
@@ -142,7 +159,7 @@ function start(){
   function visit(view,animate=true){
     const [x,y,z]=view.eye,[a,b,c]=view.target;
     closeMenu();dropKeys();
-    walking=true;level=view.level;
+    xray=false;walking=true;level=view.level;
     player={x,y,preset:view,floor:level===0?nav.grade(x,y):model.heights[level],height:z,level,flight:null,yaw:Math.atan2(a-x,b-y),pitch:Math.atan2(c-z,Math.hypot(b-y,a-x))};
     if(animate)curtain();
     showStates();
@@ -168,7 +185,24 @@ function start(){
   $('tour').onclick=()=>tour===-1?tourVisit(0):stop();
   $('orbit').onclick=()=>orbitAt(level);
   $('walk').onclick=()=>{if(!walking)enter(Math.max(0,level));else stop();};
-  $('reset').onclick=()=>orbitAt(-1);
+  $('reset').onclick=()=>{
+    hiddenLayers.clear();hiddenLayers.add('offset');layerState();
+    xray=false;orbitAt(-1);
+  };
+  layerState();
+  for(const button of all('[data-layer]')){
+    const key=button.dataset.layer;
+    button.onclick=()=>{
+      if(hiddenLayers.has(key))hiddenLayers.delete(key);else hiddenLayers.add(key);
+      layerState();dirty=true;
+      if(key==='offset'&&!hiddenLayers.has(key)&&level===0)orbitAt(1);
+    };
+  }
+  $('layersToggle').onclick=()=>{
+    const folded=$('layers').classList.toggle('folded');
+    $('layersToggle').setAttribute('aria-expanded',!folded);
+  };
+  $('xray').onclick=()=>{xray=!xray;orbitAt(level);};
   compass.onclick=()=>{
     orbitAt(level,false,true);
     compass.classList.add('feedback');
@@ -309,7 +343,8 @@ function start(){
       cam.lookAt(x,z,y);
     }
     cam.updateProjectionMatrix();
-    renderer.render(scene,cam);
+    if(xray)inspect??=assembly(model);
+    renderer.render(xray?inspect(level,hiddenLayers):scene,cam);
     labelRooms();
     dirty=false;
   }
@@ -335,6 +370,9 @@ function start(){
         const diff=player.floor+1.58-player.height;
         if(Math.abs(diff)>.0001){player.height+=blend*diff;dirty=true;}
       }
+      if(!xray&&!reduced&&((walking&&player.y>16)||(!walking&&(northUp||orbit.y>14||cam.position.z>20)))){
+        if(display.flock(now))dirty=true;
+      }
       if(dirty)render();
     }
     requestAnimationFrame(tick);
@@ -342,7 +380,9 @@ function start(){
   addEventListener('resize',resize);
   function linkedView(){
     const slug=location.hash.slice(1);
-    if(slug==='site')orbitAt(-1,true,true);
+    if(slug==='site'){xray=false;orbitAt(-1,true,true);}
+    if(slug==='offsets'){xray=true;hiddenLayers.delete('offset');layerState();orbitAt(1,true,true);}
+    if(slug==='xray'){xray=true;orbitAt(-1,true);}
     if(!slug.startsWith('walk/'))return;
     const view=nav.places.find(v=>'walk/'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===slug);
     if(view){stop();visit(view,false);}

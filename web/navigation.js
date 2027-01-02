@@ -27,10 +27,11 @@ export function navigation(model){
   // gate as drawn. The vehicle leaves retract in Walk.
   rect(0,...site.pondGuard);
   rect(0,...site.run);
+  rect(0,5.43,22.32,7.63,22.81);
   rect(0,5.46,15.48,5.60,20.93);
   for (const [lo,hi] of [[ring[1][1],6.60],[7.84,site.vehicleGate[1]],[site.vehicleGate[3],ring[2][1]]])
     rect(0,14.53,lo,14.98,hi);
-  const blocks=new Set(['Wardrobe','Fridge','Library','Portal pier','Shower screen','Pergola post','Carport post',
+  const blocks=new Set(['Wardrobe','Fridge','Library','Tea table','Piano','Piano bench','Lookout bench','Shower screen','Pergola post','Carport post',
     'Sofa','Coffee table','Bed','Kitchen counter','Dining table','Chair','Low console','Window seat','Work desk',
     'Washbasin','Washer','Utility counter','AV unit','Reading bench','Cafe table','WC','Nightstand','Planter']);
   for(const o of model.objects){
@@ -187,7 +188,7 @@ export function navigation(model){
   // read together on narrow phone screens.
   for(const v of places){
     const z=model.heights[v.level];
-    if(['Bedroom 1','Bedroom 3'].includes(v.name)){
+    if(v.name==='Bedroom 1'){
       v.eye=[11.16,3.63,z+1.58];v.target=[8.08,1.91,z+1.03];
     }
     if(v.name==='Bedroom 2'){
@@ -199,7 +200,12 @@ export function navigation(model){
     if(v.name==='Bath 1'||v.name==='Bath 3'){v.eye=[11.06,4.61,z+1.58];v.target=[10.48,5.9,z+.96];}
     if(v.name==='Bath 2'){v.eye=[.79,4.56,z+1.58];v.target=[1.29,5.96,z+.99];}
     if(v.name==='Bath 4'){v.eye=[9.89,7.89,z+1.58];v.target=[10.55,6.3,z+.99];}
-    if(v.name==='Office / theatre'){v.eye=[9.62,8.52,z+1.58];v.target=[8.04,9.95,z+1.17];}
+    if(v.name==='Orchard view'){v.eye=[9.98,10.9,4.85];v.target=[1.05,21.85,2.1];}
+    if(v.name==='Music nook'){v.eye=[5.84,.55,1.58];v.target=[5.83,1.89,.94];}
+    if(v.name==='Pond court'){v.eye=[6.22,22.0,1.13];v.target=[5.93,27.8,-.28];}
+    if(v.name==='Chicken run'){v.eye=[3.26,24.57,1.13];v.target=[3.38,27.56,-.15];}
+    if(v.name==='Garden seat'){v.eye=[8.93,8.22,1.58];v.target=[10.58,9.59,1.01];}
+    if(v.name==='Window nook'){v.eye=[4.2,1.10,1.58];v.target=[6.32,1.33,.97];}
   }
   return {places,move,clear,describe,map,walls,grade};
 }

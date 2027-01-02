@@ -1,0 +1,37 @@
+﻿ID,Scope,Measured item,Unit,Quantity,Measurement basis and exclusions
+Q01,Ground,Wall face,m2,163.6268,"One face only, opening deductions. No returns or junction deductions. See Walls CSV."
+Q02,Ground,Wall envelope,m3,28.325675,Union of wall boxes after openings and wall junctions. Excludes columns and finishes.
+Q03,Ground,Window openings,each,11,Rough openings total 42.555 m2. See Openings CSV for sizes.
+Q04,Ground,Sliding door openings,each,1,Rough openings total 10.255 m2. See Openings CSV for sizes.
+Q05,Ground,Hinged doors,each,6,Rough openings total 14.264 m2. See Openings CSV for sizes.
+Q06,First,Wall face,m2,202.4032,"One face only, opening deductions. No returns or junction deductions. See Walls CSV."
+Q07,First,Wall envelope,m3,34.124167,Union of wall boxes after openings and wall junctions. Excludes columns and finishes.
+Q08,First,Window openings,each,11,Rough openings total 39.943 m2. See Openings CSV for sizes.
+Q09,First,Sliding door openings,each,2,Rough openings total 16.907 m2. See Openings CSV for sizes.
+Q10,First,Hinged doors,each,6,Rough openings total 13.113 m2. See Openings CSV for sizes.
+Q11,Roof,Wall face,m2,34.579,"One face only, opening deductions. No returns or junction deductions. See Walls CSV."
+Q12,Roof,Wall envelope,m3,6.9158,Union of wall boxes after openings and wall junctions. Excludes columns and finishes.
+Q13,Roof,Window openings,each,3,Rough openings total 5.219 m2. See Openings CSV for sizes.
+Q14,Roof,Hinged doors,each,1,Rough openings total 2.538 m2. See Openings CSV for sizes.
+Q15,Ground,Floor slab plan,m2,135.7,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
+Q16,Ground,Floor slab envelope,m3,27.14,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
+Q17,First,Floor slab plan,m2,127.2745,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
+Q18,First,Floor slab envelope,m3,25.4549,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
+Q19,Roof,Floor slab plan,m2,126.4,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
+Q20,Roof,Floor slab envelope,m3,25.28,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
+Q21,Other,Half landings,m2,6.0,"Horizontal face of Half landing model geometry. No build-ups, waste or capacity implied."
+Q22,Other,Pavilion top,m2,21.1904,"Horizontal face of Stair pavilion roof model geometry. No build-ups, waste or capacity implied."
+Q23,Other,Carport cover,m2,40.4432,"Horizontal face of Carport roof model geometry. No build-ups, waste or capacity implied."
+Q24,Other,Sky lounge deck,m2,17.9172,"Horizontal face of Deck model geometry. No build-ups, waste or capacity implied."
+Q25,Other,Roof planting surface,m2,2.4472,"Horizontal face of Garden bed model geometry. No build-ups, waste or capacity implied."
+Q26,Other,Pond surface,m2,7.2,"Horizontal face of Pond model geometry. No build-ups, waste or capacity implied."
+Q27,Other,Wire run footprint,m2,20,"Horizontal face of Chicken run model geometry. No build-ups, waste or capacity implied."
+Q28,Other,Tank reservation,m2,17.5,"Horizontal face of Buried tank model geometry. No build-ups, waste or capacity implied."
+Q29,Stair,Treads,each,36,Four flights. The landing or upper slab completes each tenth rise.
+Q30,Site,Compound panels,m,97.60514,Sum of axis lengths excluding gate gaps. Piers and returns require detailing.
+Q31,Solar,PV modules,each,10,"500 W each at STC, reference size only. Excludes mounting, wiring and inverter."
+Q32,Solar,PV face area,m2,22.23774,Module planes without gaps. Projected area differs.
+Q33,Solar,PV bare modules,kg,280,"Reference module mass only. Excludes mounting, loads and ballast."
+Q34,Bathrooms,WC,each,5,"One per bathroom. No plumbing lengths, fittings or service routes."
+Q35,Bathrooms,Shower tray,each,5,"One per bathroom. No plumbing lengths, fittings or service routes."
+Q36,Bathrooms,Washbasin,each,5,"One per bathroom. No plumbing lengths, fittings or service routes."

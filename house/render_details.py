@@ -1,4 +1,7 @@
-"""Two close views of the pedestrian entrance and south garden, from the R02 Blender model."""
+"""Family views of the entry, garden, terrace and occupied rooms in the shared R03 model.
+
+Append -- --draft for small previews, and optionally --only Living,Dining to frame a subset.
+"""
 from pathlib import Path
 import sys
 
@@ -7,11 +10,20 @@ from mathutils import Vector
 
 root = Path(__file__).resolve().parents[1]
 out = root/'output/house'
+draft = '--draft' in sys.argv
+selected = sys.argv[sys.argv.index('--only')+1].split(',') if '--only' in sys.argv else []
 bpy.ops.wm.open_mainfile(filepath=str(out/'Eden-Cottage.blend'),load_ui=False,use_scripts=False)
 sc = bpy.context.scene
-scene_camera = sc.camera
-draft = '--draft' in sys.argv
 sc.cycles.device = 'CPU'
+try:
+    devices=bpy.context.preferences.addons['cycles'].preferences
+    devices.compute_device_type='METAL'
+    devices.refresh_devices()
+    if '--cpu' not in sys.argv and any(d.type=='METAL' for d in devices.devices):
+        for d in devices.devices: d.use=d.type=='METAL'
+        sc.cycles.device='GPU'
+except (ValueError,AttributeError):
+    pass
 sc.cycles.samples = 4 if draft else 14
 sc.cycles.adaptive_threshold = .042
 sc.render.resolution_x = 800 if draft else 1568
@@ -19,23 +31,37 @@ sc.render.resolution_y = 500 if draft else 980
 sc.render.use_persistent_data = True
 sc.render.use_stamp_filename = False
 
-def shot(name, eye, target, focal, sun, verticals=False):
-    scene_camera.location=eye
-    direction=Vector(target)-scene_camera.location
-    scene_camera.data.lens=focal
-    scene_camera.data.shift_y=0
-    if verticals:
-        rise=direction.z
-        direction.z=0
-        scene_camera.data.shift_y=rise/direction.length*focal/36
-    scene_camera.rotation_euler=direction.to_track_quat('-Z','Y').to_euler()
+def shot(name):
+    if selected and name not in selected: return
+    sc.camera=bpy.data.objects['View / '+name]
+    sun=sc.camera['sun_direction']
     bpy.data.objects['Sun'].rotation_euler=Vector(sun).to_track_quat('-Z','Y').to_euler()
     folder = root/'tmp/house' if draft else out
     sc.render.filepath=str(folder/(name+'.png'))
     bpy.ops.render.render(write_still=True)
 
-shot('Entrance',(21.6,-7.22,1.43),(12.25,-7.22,1.63),33,(-.84,-.57,-1.16),True)
+shot('Entrance')
 for obj in bpy.data.collections['06 / Distant context'].objects:
     x, y, z = obj.location
     if y < -29 and x < 13: obj.hide_render = True
-shot('Pond-and-coop',(11.9,-18.88,8.62),(6.08,-27.4,.06),30.1,(-.60,-.94,-1.65))
+shot('Pond-and-coop')
+shot('Roof')
+for obj in bpy.data.collections['06 / Distant context'].objects:
+    if obj.location.y>8: obj.hide_render=False
+sc.view_settings.exposure=1.12
+shot('Lounge')
+
+# Preserve daylight from the opening side. Raise diffuse depth inside the rooms.
+for obj in bpy.data.collections['06 / Distant context'].objects:
+    if obj.location.y>-29 or obj.location.y<-36.7: obj.hide_render=False
+for light in bpy.data.lights:
+    if light.type=='AREA': light.color=(1.,.82,.66)
+sc.cycles.samples=6 if draft else 28
+sc.cycles.max_bounces=7
+sc.cycles.diffuse_bounces=4
+sc.view_settings.exposure=.68
+shot('Living')
+shot('Music')
+shot('Dining')
+shot('Bedroom')
+shot('Office')

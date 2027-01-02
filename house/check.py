@@ -25,7 +25,7 @@ assert plot.contains(box(5.14,15.08,11.58,21.36))
 assert sum('Bath ' in r['name'] for r in data['rooms'])==4
 assert sum('Common bath' in r['name'] for r in data['rooms'])==1
 assert sum('Bedroom ' in r['name'] for r in data['rooms'])==3
-# Check the R02 entry against the actual modeled geometry, including open gate leaves,
+# Check the R03 entry against the actual modeled geometry, including open gate leaves,
 # passage furniture, the fixed door jambs and stair rails. The door leaf opens inward.
 site=data['site']
 entry=next(w for w in data['walls'] if w['level']==0 and w['a']==[11.7,.2])
@@ -36,7 +36,12 @@ assert not any(o['name'] in ('Island','Stool','Buffet') for o in data['objects']
 for key in ['tank','pondGuard','run']:
     assert plot.contains(box(*site[key]))
 assert not box(*site['tank']).intersects(box(5.14,15,15.01,21.45))
-assert box(*site['run']).disjoint(box(*site['pondGuard']))
+run=box(*site['run'])
+assert run.distance(box(*site['pondGuard']))>=1.5 and plot.boundary.distance(run)>=1.5
+assert data['revision']=='R03'
+rooms={r['name']:r for r in data['rooms']}
+assert rooms['Bedroom 3']['rect'][1]>7 and rooms['Office / theatre']['rect'][3]<4.25
+assert len([o for o in data['objects'] if o['name']=='PV module' and o['tilt']==6])==10
 route=LineString([(16.4,axis),(3.93,axis),(3.93,4.20),(3.60,3.31),(3.60,2.05)])
 clearance=10
 for o in data['objects']:
@@ -100,22 +105,30 @@ assert (root/'docs/index.html').read_bytes()==(out/'index.html').read_bytes()
 assert (out/'Eden-Cottage.glb').read_bytes()[:4]==b'glTF'
 with ZipFile(out/'Eden-Cottage.usdz') as q:assert q.testzip() is None
 subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out/'Flyby.mp4'),'-f','null','-'],check=True)
+assert len(model.by_type('IfcSolarDevice'))==10
+study=root/'docs/studies'
+assert (study/'Review.mp4').read_bytes()==(out/'Review.mp4').read_bytes()
+subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out/'Review.mp4'),'-f','null','-'],check=True)
+assert len(PdfReader(study/'Design-review-R03.pdf').pages)==6
 for f in out.rglob('*'):
     if f.is_file():assert b'/Users/' not in f.read_bytes(), f
 print('Model, drawing, film and HTML checks passed.')
 def pack(name,items):
-    dest=out.parent/('Eden-Cottage-'+name+'-R02.zip')
+    dest=out.parent/('Eden-Cottage-'+name+'-R03.zip')
     with ZipFile(dest,'w',ZIP_DEFLATED) as z:
         for item in items:z.write(out/item,item)
+        z.write(study/'Design-review-R03.pdf','Design-review-R03.pdf')
     with ZipFile(dest) as z:assert z.testzip() is None
-    print(dest.name,len(items),'files')
+    print(dest.name,len(items)+1,'files')
 # The local and website handoffs should contain identical drawings and scale notes.
-engineering=root/'docs/files/Engineering-R02.zip'
+engineering=root/'docs/files/Engineering-R03.zip'
 with ZipFile(engineering) as z:
     assert z.testzip() is None and 'README.txt' in z.namelist()
+    for name in ('Design-review-R03.pdf','Takeoff-R03.csv','Walls-R03.csv','Openings-R03.csv'):
+        assert z.read(name)==(study/name).read_bytes()
     for name in ['Eden-Cottage.pdf','Plans.pdf','Plans.dxf','Site-and-elevations.dxf','Eden-Cottage.ifc']:
         assert z.read(name)==(out/name).read_bytes(), f'Rebuild website drawings via house/downloads.py for {name}'
-copyfile(engineering,out.parent/'Eden-Cottage-Engineering-R02.zip')
+copyfile(engineering,out.parent/'Eden-Cottage-Engineering-R03.zip')
 print('Engineering pack matched the local issue.')
-pack('Family',['Eden-Cottage.pdf','index.html','Exterior.png','Garden.png','Entrance.png','Pond-and-coop.png','Flyby.mp4','Eden-Cottage.usdz','Eden-Cottage.glb']+
+pack('Family',['Eden-Cottage.pdf','index.html','Exterior.png','Garden.png','Entrance.png','Pond-and-coop.png','Living.png','Lounge.png','Bedroom.png','Office.png','Music.png','Roof.png','Dining.png','Review.mp4','Flyby.mp4','Eden-Cottage.usdz','Eden-Cottage.glb']+
      ['Elevations/'+n+'.png' for n in ['North','East','South','West']])

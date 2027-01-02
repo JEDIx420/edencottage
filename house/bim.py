@@ -1,4 +1,4 @@
-"""Build the R02 architectural coordination IFC from the shared metric scene.
+"""Build the R03 architectural coordination IFC from the shared metric scene.
 
 The plan origin is the northwest slab corner, +X east and +Y north. The IFC
 project uses millimetres. The scene uses metres and +Y south. This file models
@@ -24,7 +24,7 @@ F = project.create_file(version='IFC4')
 F.header.file_name.name = TARGET.name
 F.header.file_name.author = ('Eden Cottage',)
 F.header.file_name.organization = ('Eden Cottage',)
-F.header.file_name.authorization = 'R02 concept only. Not for construction.'
+F.header.file_name.authorization = 'R03 concept only. Not for construction.'
 counts = Counter()
 bounds = {}
 volumes = {}
@@ -41,8 +41,9 @@ def product(cls, name, typ=None, key=None):
     return obj
 
 
-project_obj = product('IfcProject', 'Eden Cottage | R02 | Concept only')
-project_obj.Description = 'Coordination model. Local datum and assumed levels. Not for construction.'
+project_obj = product('IfcProject', 'Eden Cottage | R03 | Concept only')
+project_obj.Description = ('Coordination model. Local datum and assumed levels. Appearance colours only. '
+                           'No specified assemblies, structural sizing or reinforcement. Not for construction.')
 project_obj.GlobalId = '2K0zM2up9NuvXjtLgoACp2'  # Permanent project identity across issues.
 unit.assign_unit(F)
 model = context.add_context(F, context_type='Model')
@@ -80,6 +81,26 @@ def xyz(part):
     return np.array(part['center']) * (1,-1,1)
 
 
+def measured(obj, **quantities):
+    """Embed net geometric quantities, using project units (mm, m² and m³)."""
+    name='Qto_'+obj.is_a()[3:]+'BaseQuantities'
+    key=obj.GlobalId+'-'+name
+    rows=[]
+    for label, value in quantities.items():
+        kind='Area' if label.endswith('Area') else 'Volume' if label.endswith('Volume') else 'Length'
+        rows.append(F.create_entity('IfcQuantity'+kind,label,None,None,
+                                    round(float(value)*(1000 if kind=='Length' else 1),8),None))
+    qto=product('IfcElementQuantity',name,key=key)
+    qto.MethodOfMeasurement='BaseQuantities'
+    qto.Description=('Individual concept geometry. Openings deducted from net values. '
+                     'Junctions between elements are not deducted. No wastage or material allowances.')
+    qto.Quantities=rows
+    rel=product('IfcRelDefinesByProperties',name,key=key)
+    rel.RelatedObjects=[obj]
+    rel.RelatingPropertyDefinition=qto
+    volumes[obj.GlobalId]=quantities['NetVolume']
+
+
 def create(cls, name, level, parts, typ=None, origin=None, angle=0,
            parent=None, hole_in=None, key=None):
     """Use the same world boxes as the scene, expressed in product-local space."""
@@ -103,14 +124,18 @@ def create(cls, name, level, parts, typ=None, origin=None, angle=0,
         assert o['kind'] in ('box','cyl'), o
         width, depth, height = (float(v*1000) for v in o['size'])
         center = xyz(o)
-        basis = rotation(-o.get('angle',0))
+        # Positive local X tilt lowers the southern edge of a south-facing panel.
+        t=radians(o.get('tilt',0))
+        basis = rotation(-o.get('angle',0)) @ np.array(
+            [[1,0,0], [0,cos(t),-sin(t)], [0,sin(t),cos(t)]])
         half = np.abs(basis) @ np.array(o['size']) * .5
         ext.extend([center-half, center+half])
         pos = 1000 * (R.T @ (center-origin))
-        pos[2] -= height/2
+        normal = R.T @ basis[:,2]
+        pos -= normal*height/2
         ref = R.T @ basis[:,0]
         location = F.createIfcAxis2Placement3D(
-            F.createIfcCartesianPoint(pos.tolist()), F.createIfcDirection((0.,0.,1.)),
+            F.createIfcCartesianPoint(pos.tolist()), F.createIfcDirection(normal.tolist()),
             F.createIfcDirection(ref.tolist()))
         if o['kind']=='cyl':
             curved.add(el.GlobalId)
@@ -125,6 +150,9 @@ def create(cls, name, level, parts, typ=None, origin=None, angle=0,
     geometry.assign_representation(F, product=el, representation=rep)
     style.assign_representation_styles(F, shape_representation=rep, styles=colors)
     bounds[el.GlobalId] = (np.min(ext,axis=0),np.max(ext,axis=0))
+    if cls=='IfcSlab' and len(parts)==1 and parts[0]['kind']=='box':
+        x,y,z=parts[0]['size']
+        measured(el,Width=z,GrossArea=x*y,NetArea=x*y,GrossVolume=x*y*z,NetVolume=x*y*z)
     return el
 
 
@@ -133,7 +161,7 @@ def window_parts():
     batches=[]
     previous=None
     for p in S['objects']:
-        if p['category'] not in ('door','window'):
+        if p['category'] not in ('door','window') or p['name']=='Vent rail':
             continue
         if p['name']=='Reveal' and previous!='Reveal':
             batches.append([])
@@ -208,10 +236,11 @@ def walls():
             feature.add_filling(F,opening=cut,element=fill)
             lo,hi=bounds[fill.GlobalId]
             along=int(vertical)
-            assert np.allclose(hi-lo,[t if vertical else width,width if vertical else t,h],atol=.1)
+            assert np.allclose(hi-lo,[t if vertical else width,width if vertical else t,h],atol=.1), (tag, hi-lo, t, width, h)
             assert np.isclose(hi[along]-lo[along],width) and np.isclose(hi[2]-lo[2],h)
             assert np.allclose((lo+hi)/2,xyz(void)), (tag,lo,hi,xyz(void))
-        volumes[host.GlobalId]=net*t
+        measured(host,Length=length,Width=t,Height=height,GrossSideArea=length*height,
+                 NetSideArea=net,GrossVolume=length*height*t,NetVolume=net*t)
     assert next(batches,None) is None
 
 
@@ -260,6 +289,20 @@ def envelope():
     groups=defaultdict(list)
     for o in S['objects']:
         cat,name=o['category'],o['name']
+        if name=='Vent rail':
+            groups[(o['level'],'IfcMember','MULLION',name)].append(o)
+            continue
+        if name=='PV module':
+            module=create('IfcSolarDevice',name,2,[o],'SOLARPANEL')
+            module.Tag=f"PV-{counts[('IfcSolarDevice', name)]:02d}"
+            module.Description=(f"Concept footprint at {o.get('tilt',0):g} degree tilt. "
+                                f"Reference {S['solar']['reference']}, {S['solar']['ratedW']} Wp. "
+                                'Verify module selection, mounting, shadows and electrical design.')
+            continue
+        if name in ('PV cell line','PV edge'): continue  # visual pattern only
+        if cat=='solar':
+            groups[(2,'IfcMember','NOTDEFINED',name)].append(o)
+            continue
         if cat not in ('slab','roof','rail','detail','canopy') or name in omitted:
             continue
         level=min(2,o['level'])
@@ -317,6 +360,15 @@ def site_elements():
         'Coop roof': ('IfcSlab', 'ROOF'),
         'Coop eaves': ('IfcCovering', 'CLADDING'),
         'Run door': ('IfcBuildingElementProxy', 'ELEMENT'),
+        'Run shade': ('IfcShadingDevice','AWNING'),
+        'Shade support': ('IfcMember','MEMBER'),
+        'Coop grille': ('IfcBuildingElementProxy','ELEMENT'),
+        'Coop roof seam': ('IfcCovering','ROOFING'),
+        'Coop trim': ('IfcCovering','CLADDING'),
+        'Coop lintel': ('IfcBeam','LINTEL'),
+        'Coop opening': ('IfcBuildingElementProxy','ELEMENT'),
+        'Coop window': ('IfcBuildingElementProxy','ELEMENT'),
+        'Garden bench': ('IfcFurniture','NOTDEFINED'),
         'Pond base': ('IfcBuildingElementProxy', 'ELEMENT'),
         'Pond edge': ('IfcCovering', 'CLADDING'),
         'Pond post': ('IfcMember', 'POST'),
@@ -375,6 +427,9 @@ def validate(path):
     assert any(w.Tag.startswith('BOUNDARY-') for w in all_walls)
     assert len([d for d in saved.by_type('IfcDoor') if d.PredefinedType=='GATE'])==2
     assert len(saved.by_type('IfcTank'))==1
+    panels=saved.by_type('IfcSolarDevice')
+    assert len(panels)==sum(o['name']=='PV module' for o in S['objects'])
+    assert all(o.PredefinedType=='SOLARPANEL' for o in panels)
     assert len(saved.by_type('IfcStairFlight'))==4
     assert len(saved.by_type('IfcBuildingStorey'))==3
     settings=ifcopenshell.geom.settings()
@@ -389,8 +444,14 @@ def validate(path):
         assert np.allclose([pts.min(axis=0),pts.max(axis=0)],[lo,hi],atol=tolerance), obj
         if uid in volumes:
             assert np.isclose(shape.get_volume(mesh.geometry),volumes[uid],atol=1e-6),obj
+            qto=[v.RelatingPropertyDefinition for v in obj.IsDefinedBy
+                 if v.RelatingPropertyDefinition.is_a('IfcElementQuantity')]
+            assert len(qto)==1
+            net,=[v.VolumeValue for v in qto[0].Quantities if v.Name=='NetVolume']
+            assert np.isclose(net,volumes[uid],atol=1e-8),obj
     print('Validated IFC4 schema and world bounds for',len(bounds),'represented objects.')
-    print('All',len(volumes),'wall volumes verified after subtracting',n,'openings.')
+    print('Verified',len(volumes),'wall and slab volumes after subtracting',n,'openings.')
+    print('PV modules:',len(panels))
     print(Counter(o.is_a() for o in saved.by_type('IfcBuildingElement')))
 
 

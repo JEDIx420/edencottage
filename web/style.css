@@ -90,3 +90,29 @@ h2{font-size:30px}
 #north:focus-visible #northTip,#north.feedback #northTip{opacity:1}
 @media(hover:hover){#north:hover #northTip{opacity:1}}
 @media(max-width:760px),(max-height:540px){#north{top:calc(var(--top) + 54px);width:44px;height:44px}}
+#layers{position:fixed;top:calc(var(--top) + 134px);left:var(--edge);width:215px;padding:16px;align-items:flex-start;flex-direction:column;gap:9px;}
+#layers small{font-size:11px;color:#50605b}
+#layers a,.resources a{color:#235949;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#switches{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+#switches button{min-height:32px;font-size:12px;gap:7px;border-radius:8px;justify-content:flex-start;padding:3px 7px}
+#switches button:before{content:"";width:10px;height:10px;background:var(--dot);border-radius:50%}
+#switches button[aria-pressed=true]{color:var(--ink);background:#e9eee9}
+#switches button[aria-pressed=false]{text-decoration:line-through;opacity:.6}
+@media(max-width:760px),(max-height:540px){
+  #floors button{padding:0 7px}
+  #layers{top:calc(var(--top) + 53px);left:auto;right:var(--edge);width:min(300px,calc(100vw - 88px));gap:5px;padding:10px 12px;font-size:11px}
+  #layers small{font-size:10px}
+  #switches{grid-template-columns:repeat(3,1fr)}
+  #switches button{font-size:10px;padding:0 4px;gap:4px;min-height:29px}
+}
+@media(max-width:400px){#floors button{padding:0 6px}#floors #xray i{display:none}}
+@media(max-width:355px){#floors button i{display:none}}
+@media(max-height:540px){
+  #layers{left:var(--edge);right:auto;top:calc(var(--top) + 110px);width:180px;max-height:calc(100vh - 144px);overflow:auto}
+  #switches{grid-template-columns:1fr 1fr}
+}
+
+#switches button[data-layer=offset]{grid-column:1/-1;text-decoration:none;box-shadow:inset 0 0 0 1px #a4626b6b;opacity:1}
+#switches button[data-layer=offset][aria-pressed=false]:after{content:"+";margin-left:auto}
+#switches button[data-layer=offset][aria-pressed=true]{background:#fae4e7}
+#offsetNote{color:#88213b}

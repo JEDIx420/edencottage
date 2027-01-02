@@ -17,7 +17,7 @@ def site_disk(n,m,x,y,z,r,h):
 S['site']=dict(
     tank=[0,15.5,3.5,20.5],hatches=[[.87,16.42],[2.63,19.58]],
     pond=[7.2,25,10.2,27.4],pondGuard=[7.01,24.81,10.39,27.59],
-    run=[2,26,6,31],coop=[2.27,29.3,3.95,30.73],
+    run=[1.35,25.48,5.35,30.48],coop=[1.62,28.78,3.30,30.21],rainReserveLitres=5000,
     pedestrianGate=[14.63,6.22,rx,8.22],vehicleGate=[14.63,14.90,rx,21.55],
     landing=[11.8,6.01,13.02,8.43],sidePath=[13.61,-.9,14.60,15.1],
     entryAxis=7.22,entrySteps=[[13.02,0],[13.36,-.15],[13.70,-.30]],
@@ -105,16 +105,14 @@ for i in range(3):
     z=-i*.15
     B('Porch tread','paving',0,'detail',x,6.01,-.45,X,8.43,z)
     B('Light strip','glow',0,'detail',X-.002,6.174,z-.064,X+.004,8.266,z-.042)
-for y in [5.99,8.2]:
-    B('Portal pier','stone',0,'detail',11.8,y,-.445,12.22,y+.25,2.82)
-    B('Entry lamp','glow',0,'detail',12.22,y+.101,.52,12.241,y+.149,2.17)
-    B('Portal trim','teak',0,'detail',12.21,y+.04,.04,12.235,y+.083,2.772)
-B('Entrance hood','metal',1,'detail',11.79,5.78,2.82,13.96,8.66,2.99)
-B('Canopy soffit','teak',1,'detail',11.81,5.84,2.77,13.9,8.60,2.82)
+# Wall-mounted lights and open steps with a short shade over the threshold.
+for y in [6.28,8.13]:
+    B('Wall light','metal',0,'detail',11.8,y-.05,.82,11.88,y+.05,2.17)
+    B('Entry lamp','glow',0,'detail',11.88,y-.022,.87,11.89,y+.022,2.12)
+B('Entrance hood','metal',1,'detail',11.79,5.78,2.82,12.55,8.66,2.97)
+B('Canopy soffit','teak',1,'detail',11.81,5.84,2.77,12.51,8.60,2.82)
 for y in [6.23,7.22,8.21]:
-    B('Canopy downlight','glow',1,'detail',13.21,y-.054,2.754,13.318,y+.054,2.773,kind='cyl')
-for y in (5.93,8.486):
-    B('Canopy light','glow',1,'detail',12.30,y,2.762,13.80,y+.025,2.77)
+    B('Canopy downlight','glow',1,'detail',12.11,y-.054,2.754,12.218,y+.054,2.773,kind='cyl')
 site_box('Side path','gravel',13.61,-.90,-.46,14.60,15.1,-.438)
 for a,b,n in [(-.89,6.005,10),(8.435,15.06,10)]:
     for j in range(n):
@@ -156,7 +154,7 @@ def utility_yard():
         site_disk('Tank vent','metal',x,15.74,-.52,.046,.48)
         site_disk('Vent cover','stone',x,15.74,-.04,.082,.04)
     # Keep the main path to the enclosure outside the tank and parking footprint.
-    site_box('Garden path','gravel',3.84,13.65,-.467,4.97,26,-.433)
+    site_box('Garden path','gravel',3.84,13.65,-.467,4.97,25.48,-.433)
     site_box('Garden path','gravel',4.97,23.13,-.467,9.54,24.3,-.433)
     for i in range(18):
         y=13.7+i*.68
@@ -200,12 +198,13 @@ def pond():
 pond()
 
 def poultry():
+    first=len(objects)
     # Wire courses are diagrammatic. Fine mesh wraps all four faces and the top.
     site_box('Chicken run','sand',2,26,-.48,6,31,-.423)
     for x in [2,6]:
         for y in [26,28.5,31]:
             site_box('Run post','walnut',x-.044,y-.044,-.45,x+.044,y+.044,1.90)
-    for x in [4,5.04]:
+    for x in [4.49,5.53]:
         site_box('Run post','walnut',x-.044,25.956,-.45,x+.044,26.044,1.9)
     site_box('Run post','walnut',3.956,30.956,-.45,4.044,31.044,1.9)
     for y in [26,31]:
@@ -288,6 +287,12 @@ def poultry():
     hen(5.38,26.76,149,1.04,'pearl','ivory')
     hen(5.18,28.95,-93,1.12,'rust','green')
     hen(2.64,28.27,24,.81,'clay','copper')
+    # Bring the shelter closer to the common garden court, preserving a service strip.
+    for o in objects[first:]:
+        o['center'][0]+=-.65+(.49 if o['name'] in ('Run door','Run latch') else 0)
+        o['center'][1]-=.52
+        if 'mesh' in o['name'].lower():
+            o['size']=[min(a,.003) if a<.01 else a for a in o['size']]
 poultry()
 
 for x,y,h in [(-1.07,1.59,7.95),(-1.17,9.52,6.8),(1.25,22.34,7.1),(1,32.5,6.9),
@@ -296,7 +301,7 @@ for x,y,h in [(-1.07,1.59,7.95),(-1.17,9.52,6.8),(1.25,22.34,7.1),(1,32.5,6.9),
 random.seed(34)
 for x,y,dx,dy,count in [(-1.78,-3.20,.46,-.047,35),(-.44,-.62,.48,0,10),(7.35,-.35,.43,0,11),
                          (-.68,1,.01,.5,22),(12.77,.43,0,.45,12),(12.76,9,.01,.43,8),
-                         (1.4,12,.51,0,5),(.46,21.36,.42,.05,7),(1.04,26,0,.44,12),
+                         (1.4,12,.51,0,5),(.46,21.36,.42,.05,7),(1.00,26,0,.44,10),
                          (6.13,24.52,.39,0,10),(10.84,25.2,0,.44,6),(7.32,28.13,.43,0,6),
                          (1.12,24.74,.39,.03,7),(4.65,-.91,.47,0,6)]:
     for i in range(count):
@@ -314,12 +319,12 @@ for i in range(13):
 # Railings with base upstands and handrail
 def guard(l,x,y,X,Y,z):
     line('Edge curb','white',l,'rail',(x,y),(X,Y),z,.14,.245)
-    line('Safety glazing','glass',l,'rail',(x,y),(X,Y),z+.24,.028,.84)
-    line('Handrail','metal',l,'rail',(x,y),(X,Y),z+1.078,.06,.052)
+    line('Safety glazing','glass',l,'rail',(x,y),(X,Y),z+.24,.028,.91)
+    line('Handrail','metal',l,'rail',(x,y),(X,Y),z+1.148,.06,.052)
     n=max(1,round(hypot(X-x,Y-y)/1.28))
     for i in range(n+1):
         a=x+(X-x)*i/n;b=y+(Y-y)*i/n
-        B('Railing upright','metal',l,'rail',a-.022,b-.022,z+.235,a+.022,b+.022,z+1.085)
+        B('Railing upright','metal',l,'rail',a-.022,b-.022,z+.235,a+.022,b+.022,z+1.155)
 guard(1,-.16,-1.27,4.46,-1.27,3.3)
 guard(1,-.16,-1.27,-.16,.02,3.3)
 guard(1,4.46,-1.27,4.46,-.49,3.3)
@@ -356,14 +361,7 @@ def pot(x,y,z,L,h=.53,wd=.52):
 for x in (1.09,1.69,3.97):pot(x,-.91,3.3,1,.37,.4)
 for x in [1.0,2.02,3.05,4.05,7.85,8.72,9.61,10.49,11.25]:
     pot(x,.57,6.6,2,.45,.5)
-# Rooftop pergola and planting strip above office
-for x in [.54,3.98]:
-    for y in [1.5,5.92]:
-        B('Pergola post','metal',2,'detail',x-.057,y-.057,6.6,x+.057,y+.057,9)
-    B('Pergola girder','metal',3,'roof',x-.067,1.27,8.95,x+.067,6.16,9.12)
-for i in range(18):
-    y=1.35+i*.277
-    B('Pergola louvre','teak',3,'roof',.3,y,9.1,4.23,y+.107,9.235)
+# PV shade and terrace garden over the orchard bedroom
 B('Deck','teak',2,'detail',.37,1.33,6.601,4.15,6.07,6.652)
 for i in range(18):
     x=.45+i*.21

@@ -112,7 +112,7 @@ export function feedback({getNotes,reviewText,openSheet}) {
     update();
     try {
       await send({reviewer:reviewer.value.trim()||'Anonymous',suggestion:message.value.trim(),notes:text,
-        sheets:[...new Set(notes.map(n=>n.sheet))].join(', '),revision:'R02',reference,website:''});
+        sheets:[...new Set(notes.map(n=>n.sheet))].join(', '),revision:'R03',reference,website:''});
       sent = true;
       notify('Feedback submitted. Thank you! Your reference is '+reference+'.',true);
     } catch {

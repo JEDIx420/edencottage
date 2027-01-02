@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Eden Cottage · R03 design review</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:74px}body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#223e39;background:#f5f4ec}
+a{color:#196353;text-underline-offset:.18em}main,nav,footer{max-width:1050px;margin:auto;padding:0 clamp(17px,4vw,42px)}
+nav{display:flex;gap:20px;align-items:center;overflow:auto;white-space:nowrap;font-size:14px;height:60px}nav a{text-decoration:none;font-weight:650}
+nav a:first-child{margin-right:auto}header{position:sticky;top:0;background:#f5f4ecf7;box-shadow:0 1px #d7dfd8;z-index:2}
+section{padding:46px 0 36px;border-bottom:1px solid #b0c2b7}h1,h2,h3,p,figure{margin:0 0 16px}h1,h2{font:normal clamp(34px,5.6vw,62px)/1.04 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:clamp(30px,4.4vw,43px)}h3{font:normal 26px/1.2 Georgia,serif;margin-top:25px}h4,.over{font:bold 12px/1.3 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#954523;margin:0 0 13px}
+.hero,.split{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;margin:12px 0 25px}.hero img,.split img,video{width:100%;display:block;border-radius:14px}
+.links{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}.links a{display:block;text-decoration:none;color:white;background:#214a40;padding:11px 16px;border-radius:9px;font-size:14px;font-weight:600}
+.links a:hover{background:#326858}p,li{max-width:90ch}li{margin-bottom:.67em}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0}
+td,th{padding:9px;border-bottom:1px solid #c3ccc4;text-align:left;vertical-align:top}th{background:#e0e9df;font-weight:650}
+#materials td:not(:first-child),#materials th:not(:first-child){text-align:right}
+.info{padding:17px 20px;margin:20px 0;background:#e2eae0;border-left:4px solid #618370;border-radius:0 8px 8px 0}
+.figure{display:block;font:38px/1.3 Georgia,serif}.note,small{font-size:.86em;color:#496059}
+.calculator{background:#163f37;padding:24px;border-radius:16px;color:white;margin:24px 0}
+.calculator h3{margin:0 0 20px}.inputs,.gallery,.outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.inputs{grid-template-columns:repeat(4,1fr)}label{display:flex;flex-direction:column;font-size:14px;justify-content:space-between;gap:7px}
+input{border:0;border-radius:6px;margin:0;width:100%;padding:10px;font-size:18px;color:#142e28;background:#faf8ef}
+.outputs{margin:20px 0 0;border-top:1px solid #ffffff40;padding-top:15px;font-size:14px}
+#balance{color:#f3cd96;margin:14px 0 0}button{background:none;color:white;border:none;cursor:pointer;text-decoration:underline;font-size:14px}
+.gallery{margin:25px 0}.photo{display:block;text-decoration:none;font-size:14px;font-weight:600}.photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:5px}
+#rules h2:not(:first-of-type){font-size:29px;margin:30px 0 17px}#rules{overflow-wrap:anywhere}footer{padding-top:30px;padding-bottom:40px}
+@media(max-width:710px){body{font-size:15px}section{padding:30px 0 15px}.hero,.split,.outputs{grid-template-columns:1fr;gap:12px}
+.gallery,.inputs{grid-template-columns:1fr 1fr;gap:14px}.calculator{padding:16px}.figure{font-size:30px}.outputs div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+td,th{padding:6px 3px;font-size:12px;overflow-wrap:anywhere}nav{gap:14px}.links a{font-size:13px;padding:9px 12px}}
+@page{size:A4;margin:16mm 17mm 20mm}
+@media print{
+body{font-size:10pt;line-height:1.38;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header,.links,footer,#gallery,button,.web{display:none}main{padding:0}section{padding:0;border:0;break-before:page}section:first-child{break-before:auto}
+h1{font-size:32pt}h2{font-size:25pt}h3,#rules h2:not(:first-of-type){font-size:17pt;margin:14px 0 9px}h2,h3,h4{break-after:avoid}
+p,li,table,.calculator,.split,.hero{break-inside:avoid}p,figure,li{margin-bottom:9px}ul{padding-left:18px}
+table{font-size:9pt;margin:12px 0}td,th{padding:6px}.info{padding:11px;margin:11px 0}
+.split,.hero{margin:9px 0 11px;gap:20px}.split img,.hero img{max-height:158px;object-fit:cover}
+.calculator{padding:14px;margin:12px 0}.calculator h3{margin:0 0 12px}
+.inputs,.outputs{gap:12px}.outputs,label,input{font-size:9pt}input{padding:4px}.figure{font-size:18pt}.outputs{margin-top:12px;padding-top:9px}
+#balance{margin-top:6px}#rules a{color:#125b55}#rules{font-size:9.6pt}#rules p,#rules li{orphans:3;widows:3}
+}
+</style></head><body>
+<header><nav><a href="../">← 3D tour</a><a href="#solar">Solar</a><a href="#materials">Quantities</a><a href="#gallery">Film &amp; views</a><a href="#rules">Rules</a></nav></header>
+<main>
+<section id="design"><div class="hero"><div><div class="over">Thirumala &nbsp; / &nbsp; Design review R03</div>
+<h1>Eden Cottage</h1><p>Two living floors, a sheltered roof garden and an orchard to the south. The working area is about 2,964 sq ft including the stair enclosure. The detached carport and open terraces are separate.</p>
+<div class="links"><a href="Design-review-R03.pdf" download>Review PDF ↓</a><a href="../#downloads">Drawings &amp; CAD</a></div>
+</div><img src="Exterior.webp" alt="East approach and boundary screen"></div>
+<h3>From the gate to the garden</h3>
+<p>The east pedestrian gate, front door and hall stay aligned. There is a 1.20 m clear path to the northwest living room with doors open. The foyer sofa is south of the walking line. Six dining chairs sit near the kitchen and stair, leaving both table ends clear. The piano and guitar share the north window seat, with TV seating beside it.</p>
+<p>The upstairs study and cinema now face northeast. Bedroom 3 looks south through a 3 m opening, with a second window to the east. The carport will remain visible below. Confirm sightlines on site before setting sill heights. The northwest bedroom and four attached bathrooms retain their positions.</p>
+<h3>Light and air by room</h3>
+<p>Use operable sections on two sides, high vents for rain periods, insect screens, fans and external shade. These figures measure the two listed window or balcony openings before frames and fixed panes.</p>
+<table><thead><tr><th>Room</th><th>Faces</th><th>m²</th><th>Design intent</th></tr></thead><tbody><tr><td>Living</td><td>N + W</td><td>11.58</td><td>Shade the low west sun. Keep the TV on the inner wall.</td></tr><tr><td>Bedroom 1</td><td>N + E</td><td>10.34</td><td>Retain the screened high vent above eye level.</td></tr><tr><td>Kitchen</td><td>S + W</td><td>6.16</td><td>Direct the hood outdoors. Keep the sill above the worktop.</td></tr><tr><td>Bedroom 2</td><td>N + W</td><td>12.17</td><td>Open to the shaded balcony and the west side.</td></tr><tr><td>Office / theatre</td><td>N + E</td><td>10.34</td><td>Daylight at the desk. Retract blinds after screenings.</td></tr><tr><td>Bedroom 3</td><td>S + E</td><td>8.65</td><td>A wide garden view plus a second air path on the east.</td></tr></tbody></table>
+<p class="note">No lux or airflow simulation was performed. Specify window opening limits, safe low glazing, fan clearance, bathroom exhaust routes and fresh air for occupied blackout mode. The rule review includes an opening-area sensitivity check.</p>
+<div class="info"><strong>Keep the project economical.</strong> Retain the existing wet walls and compact stair. Price standard window modules before custom glass, local floor tile and a simple kitchen first. Keep wardrobes, the cinema fit-out, feature cladding and movable roof planting as separate quotes. Keep drainage, venting, waterproofing and guarding in the base contract.</div>
+</section>
+<section id="solar">
+<div class="over">01 &nbsp; / &nbsp; Roof &amp; energy</div><h2>Shade for the lounge, room for the garden</h2>
+<div class="split"><img src="Roof.webp" alt="Rooftop plan with photovoltaic modules above the west lounge and herb beds east">
+<p>10 × 500 W landscape modules in two columns and five rows tilt 6° south over the west lounge. The open east terrace gets morning light for herbs and café seating. The bench on the south faces the orchard. Keep circulation around the stair and drains open.</p></div>
+<p>Each <a href="https://www.waaree.com/upload/media/elite_r_series_bin_33_490_520_wel_epd_490_520_108_bin_hc_00_06022025_1782474468.pdf">Waaree BiN-33-500 reference module</a> is 1.961 × 1.134 × 0.035 m. The array has 22.24 m² of panel surface and 280 kg of modules alone. The rack provides shade with open joints. It is unsuitable as a watertight roof.</p>
+<form class="calculator" onsubmit="return false">
+<h3>Would 5.0 kWp cover a typical day?</h3>
+<div class="inputs">
+<label>ACs in use<input id="units" type="number" min="0" max="3" step="1" value="3"></label>
+<label>Avg kW per AC<input id="draw" type="number" min="0" max="5" step="any" value="0.95"></label>
+<label>Hours per AC/day<input id="hours" type="number" min="0" max="24" step="any" value="4.5"></label>
+<label>Other kWh/day<input id="other" type="number" min="0" max="300" step="any" value="6"></label>
+<label>Yield per kWp/day<input id="yield" type="number" min="0" max="8" step="any" value="4"></label>
+<button type="reset">Reset assumptions</button>
+</div>
+<div class="outputs" aria-live="polite"><div>Daily use <output id="use" class="figure"></output></div><div>PV per day <output id="produce" class="figure"></output></div><div>Energy match <output id="size" class="figure"></output></div></div>
+<p id="balance"></p></form>
+<p><strong>Working assumptions.</strong> Three ACs × 0.95 kW average electrical input × 4.5 h = 12.83 kWh daily. Other loads allow 6 kWh including fridge 1.3, fans 1.4, lighting 0.5, TV 0.4, cooler 0.6, pump and washing 0.8, miscellaneous 1.0. These are examples. Replace with bills or meter readings. At 8 hours per AC the same home uses 28.8 kWh/day.</p>
+<p><a href="https://ekiran.kseb.in/public/faqs">KSEB’s rooftop FAQ</a> gives 4–6 units/day per kWp on a south-facing roof. The example uses 4. At 3, the same array supplies 15 kWh/day. Monthly weather, tree and stair shading, losses, low tilt and dirt can change production. A daily energy match cannot establish peak capacity, bill savings or night backup.</p>
+<p class="note">Before purchase, obtain a shade and wind study, structural and electrical review, current KSEB connection terms and a 12-month load profile. Check rack clearance, module suitability overhead, cleaning access, fall protection, drainage, inverter sizing and earthing. No battery is assumed. Grid supply is needed after sunset.</p>
+</section>
+<section id="materials"><div class="over">02 &nbsp; / &nbsp; Architectural takeoff</div>
+<h2>What the model measures</h2>
+<p>36 unpriced items, 39 wall records and 41 rough openings. The CSV files use metres, square metres and cubic metres. Wall and opening references link back to IFC4. Use the downloadable schedule to compare quotations on the same scope.</p>
+<div class="links"><a download href="Takeoff-R03.csv">Quantities ↓</a><a download href="Walls-R03.csv">Walls ↓</a><a download href="Openings-R03.csv">Openings ↓</a><a href="../#offsets">Wall offsets ↗</a><a href="../#xray">X-ray ↗</a></div>
+<table><thead><tr><th>Level</th><th>Net face m²</th><th>IFC walls m³</th><th>Joined walls m³</th><th>Slab plan m²</th></tr></thead><tbody><tr><td>Ground</td><td>163.63</td><td>28.484</td><td>28.326</td><td>135.70</td></tr><tr><td>First</td><td>202.40</td><td>34.603</td><td>34.124</td><td>127.27</td></tr><tr><td>Roof</td><td>34.58</td><td>6.916</td><td>6.916</td><td>126.40</td></tr><tr><th>Total</th><th>400.61</th><th>70.002</th><th>69.366</th><th>389.37</th></tr></tbody></table>
+<p class="note">Wall faces deduct openings once. IFC volumes count each element separately. The joined value also deducts intersections using the union at each height. All nine floor slab pieces include modeled balcony surfaces and floor void deductions. The pavilion cap and half-landings are separate. Rounding may affect totals.</p>
+<h3>What to price and what to defer</h3>
+<ul><li><b>Walls.</b> Compare locally available masonry with plaster and a light exterior finish for the proposed 200 mm perimeter and 150 mm partition zones. The 120 mm stair spine needs a separate detail. Wall volumes are envelopes with no deduction for a future frame.</li>
+<li><b>Floors and terrace.</b> Price tiles by room after finishes are selected. Allow for a slip-resistant outdoor finish, positive falls, waterproofing, accessible drains, overflows and a flood test. The modeled 200 mm slab depth is a placeholder. Slab plan area differs from usable or billable floor area.</li>
+<li><b>Openings and shade.</b> Compare powder-coated aluminium windows with replaceable mesh and simple external fins. Use safety glazing where required. Timber colours indicate appearance. A steel canopy is an option pending corrosion, connection, wind and foundation design.</li></ul>
+<h3>Where the structure needs coordination</h3>
+<p><strong>WALL-18, WALL-19, WALL-24, WALL-27, WALL-32, WALL-33, WALL-34, WALL-35, WALL-37, WALL-38, WALL-39.</strong> More than 1 m of each listed upper wall axis falls outside the combined wall outlines below. The pink overlay marks those portions. This geometric filter ignores openings, beams, columns and load capacity. Shorter offsets still require review.</p>
+<p>Obtain survey levels, soil investigation and a structural design covering the entire load path, stair voids, projecting balcony, tank, carport, occupied roof, PV supports and wet planting. Concrete, reinforcement, foundations, MEP lengths, rates and a construction total remain unpriced until those designs and supplier quotes exist.</p>
+<div class="info"><b>Rain and ground cover.</b> Of 430.9 m² outside the main house and carport footprints, about 255.8 m² remains after excluding the tank, paths, apron, patio, steps, bench, pond, run and a 0.40 m boundary strip. The provisional half-open-space target is 215.4 m². Maintain this margin with planting and permeable soil. Verify infiltration, compaction, extra paving and legal area definitions on site.</div>
+</section>
+<section id="gallery"><div class="over">03 &nbsp; / &nbsp; Visual review</div><h2>Walk through the design</h2>
+<video controls playsinline preload="none" src="Review.mp4" poster="Garden.webp"></video>
+<div class="links"><a download href="Review.mp4">Family film ↓</a><a href="../#walk/bedroom-3">Enter Bedroom 3</a><a href="../#walk/chicken-run">Visit the chickens</a></div>
+<div class="gallery"><a class="photo" href="Exterior.webp" target="_blank" rel="noopener"><img src="Exterior.webp" loading="lazy" alt="East approach"><span>East approach ↗</span></a><a class="photo" href="Entrance.webp" target="_blank" rel="noopener"><img src="Entrance.webp" loading="lazy" alt="The front door"><span>The front door ↗</span></a><a class="photo" href="Living.webp" target="_blank" rel="noopener"><img src="Living.webp" loading="lazy" alt="TV lounge"><span>TV lounge ↗</span></a><a class="photo" href="Music.webp" target="_blank" rel="noopener"><img src="Music.webp" loading="lazy" alt="Music nook"><span>Music nook ↗</span></a><a class="photo" href="Dining.webp" target="_blank" rel="noopener"><img src="Dining.webp" loading="lazy" alt="Kitchen and dining"><span>Kitchen and dining ↗</span></a><a class="photo" href="Office.webp" target="_blank" rel="noopener"><img src="Office.webp" loading="lazy" alt="Study and cinema"><span>Study and cinema ↗</span></a><a class="photo" href="Bedroom.webp" target="_blank" rel="noopener"><img src="Bedroom.webp" loading="lazy" alt="Orchard bedroom"><span>Orchard bedroom ↗</span></a><a class="photo" href="Roof.webp" target="_blank" rel="noopener"><img src="Roof.webp" loading="lazy" alt="Solar canopy"><span>Solar canopy ↗</span></a><a class="photo" href="Lounge.webp" target="_blank" rel="noopener"><img src="Lounge.webp" loading="lazy" alt="Rooftop seating"><span>Rooftop seating ↗</span></a><a class="photo" href="Garden.webp" target="_blank" rel="noopener"><img src="Garden.webp" loading="lazy" alt="Orchard and parking"><span>Orchard and parking ↗</span></a><a class="photo" href="Pond-and-coop.webp" target="_blank" rel="noopener"><img src="Pond-and-coop.webp" loading="lazy" alt="Garden court"><span>Garden court ↗</span></a></div></section>
+<section id="rules"><h2>Eden Cottage · R03 planning review</h2>
+<p><strong>Thirumala, Thiruvananthapuram · 2 January 2027 · For discussion with the local architect and engineer</strong></p>
+<p>The main walls fit the preliminary yard envelope on the reconstructed parcel. <strong>Resolve the legal street line, eastern entrance landing, site levels, tank excavation and classification of the occupied solar canopy before fixing the footprint.</strong> This is a concept review. No site inspection, cadastral verification, statutory certificate, permit or structural design is included.</p>
+<h2>Applicable rules and open questions</h2>
+<p>Assume Thiruvananthapuram Municipal Corporation jurisdiction, one Group A1 dwelling with a private study and home cinema, a separate open carport and a household flock. Public screenings, rental units, commercial activity or a poultry business would require reassessment.</p>
+<ul>
+<li>The <a href="https://noc.fire.kerala.gov.in/assets/uploads/KMBR-2019.pdf">2019 municipal rules, SRO 828</a> are read with amendments including <a href="https://noc.fire.kerala.gov.in/assets/uploads/Kmbr%20Amnd%202020.pdf">SRO 639/2020</a>, <a href="https://noc.fire.kerala.gov.in/assets/uploads/Kmbr%20Amnd%202021.pdf">SRO 483/2021</a>, <a href="https://noc.fire.kerala.gov.in/assets/uploads/KMBR-AMNDMNT-2023.pdf">SRO 100/2023</a> and <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf">SRO 1240/2025</a>. The <strong>29 October 2025</strong> order superseded the March 2025 amendment. Rule references below refer to the Kerala Municipality Building Rules (KMBR).</li>
+<li><strong>2026 verification gap.</strong> The <a href="https://go.lsgkerala.gov.in/pages/orderGlance.php?select=gazette">LSGD Gazette index</a> did not surface the text of G.O.(P) 37/2026/LSGD dated 2 August 2026. A <a href="https://teamleaseregtech.com/updates/article/58604/kerala-municipality-building-amendment-rules-2026/">legal update</a> reports a 2 m minimum front yard on qualifying narrow unnotified roads, a possible 0.50 m blank-side reduction and 2.40 m minimum height for air-conditioned rooms under Rules 26 and 33. Retain the larger yards here. Verify the signed order, its applicability and any later changes in <a href="https://compose.kerala.gov.in/">Kerala eGazette</a> before filing. No claim of exhaustive consolidation.</li>
+<li><a href="https://lsgd.kerala.gov.in/wp-content/uploads/2026/07/Government-Order-Thiruvananthapuram.pdf">G.O.(Ms) 85/2024, 4 July</a> sanctioned <strong>Thiruvananthapuram Master Plan 2040</strong>. See <a href="https://lsgd.kerala.gov.in/wp-content/uploads/2026/07/Gazette-Thiruvananthapuram-1.pdf">Gazette 2332, 19 July 2024</a>, <a href="https://lsgd.kerala.gov.in/wp-content/uploads/2026/07/Master-Plan-Report-Thiruvananthapuram-Volume-2.pdf#page=547">volume II, ch. 36</a> and the <a href="https://lsgd.kerala.gov.in/town-plans/tp-thiruvananthapuram-corporation/">official map set</a>. Sections 36.2(1–5, 10, 12, 21–25, 31) and 36.3 require checking the precise zone, exceptions, protected edges and reservations. The plan revoked earlier sanctioned detailed schemes. Check subsequent variations, schemes and orders.</li>
+<li>Have the surveyor locate the subdivision on the <a href="https://lsgd.kerala.gov.in/wp-content/uploads/2026/07/PLU-Thiruvananthapuram-MP_04.pdf">proposed land-use map</a> and <a href="https://lsgd.kerala.gov.in/wp-content/uploads/2026/07/Proposed-Transportation-Map-Thiruvananathapuram.pdf">transport map</a>, overlay the approved road alignment or widening from the centreline where applicable, and obtain the Corporation's land-use and road-line confirmation. Verify title, access rights, revenue and paddy/wetland records, flood exposure, drains, nearby wells, power lines and any heritage, coastal or other restrictions. <strong>The photograph alone cannot establish zoning.</strong></li>
+</ul>
+<h2>Site and entrance</h2>
+<p>The 607 m² figure and four lengths give a possible outline. The lane is assumed east, with no other frontage. Use the smaller recorded or actual area under Rule 2(cg). The distances below are shortest distances from the model's 11.80 × 11.50 m wall rectangle to each finite boundary segment, rounded to centimetres. Recalculate each average by yard area on survey geometry, including the projections that count. <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=26">Rules 23–26, Tables 3–5</a></p>
+<table>
+<thead>
+<tr>
+<th>Yard for A1 up to 10 m</th>
+<th style="text-align: right;">Average / minimum screen</th>
+<th style="text-align: right;">Wall clearance</th>
+<th>Detail to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>East, entrance</td>
+<td style="text-align: right;">3.00 / 1.80 m</td>
+<td style="text-align: right;">3.21 m</td>
+<td>Separate street line applies. Only 0.21 m spare against 3 m.</td>
+</tr>
+<tr>
+<td>West, rear</td>
+<td style="text-align: right;">1.50 / 1.00 m</td>
+<td style="text-align: right;">1.68 m</td>
+<td>Keep western openings and 0.50 m shade.</td>
+</tr>
+<tr>
+<td>North, side</td>
+<td style="text-align: right;">1.00 / 1.00 m</td>
+<td style="text-align: right;">4.24 m</td>
+<td>Outer balcony fascia still clears about 2.63 m.</td>
+</tr>
+<tr>
+<td>South, side</td>
+<td style="text-align: right;">1.00 / 1.00 m</td>
+<td style="text-align: right;">15.04 m</td>
+<td>Closest point is the southeast plot corner, beyond the carport.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Street.</strong> Ask the Corporation for its list of notified roads. <a href="https://go.lsgkerala.gov.in/files/cr20261106_42079.pdf">LSGD circular DB2/561/2026 of 6 November 2026</a> directed local bodies to publish their lists within two months. Check the lane's minimum width, asset register, notification, classification and full connection to the public way. Table 3 generally requires 2 m for an unnotified road narrower than 6 m and 3 m for the listed major, notified or wider roads. Do not assume a short-lane relaxation. The 0.75 m cantilever replaces the deep porch. Check every projection under Table 5. Keep the entire northern balcony and its frame outside mandatory open space.</p>
+<p><strong>Entrance hold.</strong> The 2.42 m wide landing and stair reach 1.90 m from the wall, leaving 1.31 m to the assumed boundary. The shade ends before the first drop. Confirm the landing counts as permitted on-grade work, including any shade overlap. If the 3 m regime under Rule 23(1) applies, its 1.20 m projection limit for the open steps requires a revised detail. Recess the landing into the entrance bay or move the approach inside the building line. Maintain clear headroom and drainage. Provide a step-free alternative once levels are surveyed. Obtain permission for the wall where it abuts public property and keep gates, fittings and tracks entirely inside the plot (Rules 69–71).</p>
+<p><strong>Vehicles.</strong> The 3.60 m illustrated lane exceeds Table 7's 2 m access requirement even for 300–600 m² of total floor area. There is no Table 7 minimum for a single unit up to 300 m². Allow a motorable drive at least 2.40 m wide. The carport roof is 3.43 m off the east line and over 1 m from other boundaries. Two 5.50 × 2.70 m rectangles fit between the post rows. Test both cars independently with actual turning paths, gate travel, door swing and reversing sightlines. Check that half of each mandatory yard stays vacant for parking purposes. <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=41">Rules 26, 28–29</a></p>
+<h2>Areas, height and permitting</h2>
+<ul>
+<li>The two living levels total 259.85 m². Adding the roof stair enclosure gives 275.34 m². Including the carport footprint gives <strong>315.78 m²</strong> before reconciling voids, balconies, accessory buildings and the solar canopy. Have the architect schedule built-up area, covered area and total floor area separately for each structure and the plot. Rule 2 defines different exclusions for each.</li>
+<li>House and carport alone cover approximately 176.14 m² or 29.0% of 607 m². As an initial comparison, 259.85 ÷ 607 = 0.43. The <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=41">Table 6</a> A1 limits are 65% coverage and floor space index 3 without additional FSI fee. These preliminary ratios do not establish the statutory totals.</li>
+<li>At the illustrative grade of −0.45 m, the main roof is about 7.05 m above ground. Recheck the average contiguous proposed ground, high and low levels and the Rule 2(bf) exclusions. The stair cap physically reaches 9.96 m and the PV high edge roughly 9.93 m above that grade. Determine which features count. Recheck yards if statutory height passes 10 m. Rule 24's street calculation, where applicable, gives about 13.62 m using the assumed width and front yard. Confirm <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=14">Table A</a> airport zoning and elevation clearance including rooftop equipment.</li>
+<li><strong>Budget for ordinary permit processing.</strong> Low-risk A1 criteria include under 300 m² built-up and at most two storeys excluding basement. Rule 19A(5) excludes excavations deeper than 1.50 m from the acknowledgement route. Review Table A items 12–14 with the Corporation. Allow for Appendix L, professional NBC Part 4 fire certification and a copy to the nearest fire station if the 300–1,000 m² band applies. Confirm all NOCs, completion and occupancy steps before work and occupation.</li>
+</ul>
+<h2>Rooms, air and safety</h2>
+<p>Rule 26 requires habitable rooms to face suitable open space. The plan uses exterior openings instead of relying on an internal light well. Rule 48 exempts this non-apartment dwelling from Chapter V. Use Rules 35, 39A and 41 as design references, with the local professional checking residential safety requirements independently.</p>
+<ul>
+<li>Pair north and west openings in the living room and upstairs bedroom, north and east in the ground bedroom and study, and south and east in the orchard bedroom. Use operable shades and mosquito screens. Maintain a high-level fresh-air route for the study during screenings, duct kitchen exhaust outdoors and provide extraction and make-up air for all five bathrooms. Check privacy fins, low glazing safety and the availability of daylight deep in the plan.</li>
+<li>The <a href="https://beeindia.gov.in/WriteReadData/L45218/0405504518282114.pdf#page=33">Bureau of Energy Efficiency residential guide</a>, §§2.2, 5.2.1.1 and 9.1, gives a warm-humid benchmark of 16.66% openable area over carpet area. Use it voluntarily here. Confirm applicability separately from the <a href="https://keralaenergy.gov.in/wp-content/uploads/2023/06/KSECBC-2025.pdf">Kerala commercial energy rules</a>.</li>
+<li><strong>Opening sensitivity.</strong> Ground and first floor window openings total 42.555 + 39.943 m². The upper balcony sliders add 16.907 m². If half of each were openable, 49.70 m² would be available. At 40%, only 39.76 m² would open. Using the larger gross living area as a conservative proxy, the benchmark is 259.85 × 16.66% = 43.29 m². Exclude ground exterior doors and the stair tower from this comparison. Recalculate with true carpet area, fixed lights, actual sash travel and frames. Check screen resistance and airflow room by room.</li>
+<li>Each 3.30 m storey has two flights of ten 165 mm rises, nine 280 mm goings per flight, 1.19 m nominal flight width and 1.20 m half-landing. Verify clear widths after rails, headroom under returns, escape paths, continuous handrails, slip resistance and child-safe detailing. Target 1.20 m edge guards from finished terrace and balcony surfaces with gaps under 100 mm. Keep climbable planters and seats back from edges. Require engineered safety glazing, fixings and guarding at all voids.</li>
+</ul>
+<h2>Roof, water and garden</h2>
+<p><strong>PV and lounge.</strong> The ten 500 W modules total 5 kWp DC. The south-facing, 6° array shades the open western deck. Rule 77's A1 PV requirement starts above 500 m² built-up. Rule 78 calls for single-family solar water heating provision above 400 m². Confirm final totals. <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=64">Rule 74</a> gives a narrow exception for a rain-protection sheet or tiled roof, open-sided with low point up to 2.40 m above the terrace. Seek written classification of the occupied PV shelter and allow for additional floor and area review. Check head clearance under rails, shade from the stair tower, wind uplift, electrical protection, maintenance access, roof drains, overflow, waterproofing and saturated planter loads before procurement.</p>
+<p><strong>Rain and slope.</strong> Rule 26(8) requires half of total open space to admit rainwater. Verify with a surface schedule. Survey the west-to-east fall and keep runoff within an approved drainage system. <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=66">Rule 76</a> calls for roof recharge on terrain up to 20° and storage above 300 m² built-up, subject to local-plan conditions. At 25 L/m² of covered area for A1, the house and carport alone imply 4,404 L rounded up. <strong>5,000 L dedicated rainwater storage</strong> covers up to 200 m². Increase if needed after measuring all counted cover. Separate potable storage. Include gutters, first flush, filtration, screened access, draw-off and controlled overflow to a suitable recharge facility after infiltration testing.</p>
+<p><strong>Underground tank.</strong> The 3.50 × 5.00 m reservation outside the vehicle bays leaves about 1.15 m to the west line. Rule 26(12)'s 0.50 m non-road allowance depends on full burial below the lowest proposed grade. Confirm lid, vent and access treatment. The base shown at −2.80 m implies at least 2.35 m excavation from nominal ground, deeper than its boundary offset. Have the engineer determine Rule 10 approval and exceptions, soils, safe shoring, adjacent foundations, groundwater, flotation, overflow and maintainable net capacity. The box volume is unsuitable for specifying tank capacity.</p>
+<p><strong>Sanitation and poultry.</strong> Confirm sewer connection or reserve an IS 2470 septic system under Rule 79. Pending reconciliation of Rules 75 and 79, allow at least 1.20 m from plot edges and 7.50 m between waste pits or septic works and existing domestic wells, including neighbours'. Provide segregated waste handling, an organics system above 300 m² unless organized collection applies, and a construction-waste plan. Under <a href="https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=19">Rule 8(xii)</a>, review the domestic bird structure against the 100 m² threshold, 1.50 m all-round clearance and livestock waste requirements. The 4 × 5 m run outline is about 1.90 m from the closest plot line and 1.66 m from the pond guard. Recheck posts and wall faces. Keep the guard, separate drainage and a clean service strip. Exclude poultry runoff from the pond, tank and recharge system. Verify local licensing and nuisance controls.</p></section>
+</main><footer><a href="../#feedback">Send private feedback ↗</a> &nbsp; · &nbsp; Concept only &nbsp; · &nbsp; R03</footer>
+<script>
+const $=id=>document.getElementById(id),form=document.querySelector('form'),fixed=n=>n.toFixed(1);
+function calculate(){
+  const inputs=['units','draw','hours','other','yield'].map($);
+  if(inputs.some(i=>!i.validity.valid||i.value==='')){
+    for(const id of ['use','produce','size'])$(id).value='—';
+    $('balance').textContent='Enter values within the indicated ranges.';return;
+  }
+  const [n,p,h,other,rate]=inputs.map(i=>i.valueAsNumber);
+  const demand=n*p*h+other, supply=5.0*rate;
+  $('use').value=fixed(demand)+' kWh';$('produce').value=fixed(supply)+' kWh';
+  $('size').value=rate?(demand/rate).toFixed(2)+' kWp':'—';
+  $('balance').textContent=fixed(Math.abs(supply-demand))+' kWh '+(supply>=demand?'surplus':'shortfall')+' for the day at these settings.';
+}
+form.oninput=calculate;form.onreset=()=>requestAnimationFrame(calculate);calculate();
+</script></body></html>

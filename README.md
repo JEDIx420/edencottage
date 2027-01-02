@@ -1,29 +1,36 @@
 # Eden Cottage
 
-**[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Send feedback](https://jedix420.github.io/edencottage/#feedback) · [Downloads](https://jedix420.github.io/edencottage/#downloads) · [Review sheets](https://jedix420.github.io/edencottage/#review/A-101) · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [Five-second flyby](output/house/Flyby.mp4)
+**[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Send feedback](https://jedix420.github.io/edencottage/#feedback) · [Downloads](https://jedix420.github.io/edencottage/#downloads) · [Review sheets](https://jedix420.github.io/edencottage/#review/A-101) · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [27-second family film](https://jedix420.github.io/edencottage/studies/#gallery)
 
 ![The entrance and east elevation](output/house/Exterior.png)
 
-## Thirumala, Thiruvananthapuram · R02
+## Thirumala, Thiruvananthapuram · R03
 
 A two-storey tropical house with three bedrooms, an office that doubles as a cinema, five bathrooms, a furnished rooftop and a separate two-car canopy. The house occupies the northwestern part of the plot. The entrance faces the east lane. The pedestrian gate, porch steps, 1.40 m front opening and foyer share a centreline. The separate driveway gate farther south serves the carport.
 
 [Walk in from the gate](https://jedix420.github.io/edencottage/#walk/east-gate) · [See the full plot](https://jedix420.github.io/edencottage/#site) · [Visit the kitchen](https://jedix420.github.io/edencottage/#walk/kitchen) · [See the garden](https://jedix420.github.io/edencottage/#walk/chicken-run)
 
-### What changed in R02
+### What changed in R03
+
+[Architectural X-ray](https://jedix420.github.io/edencottage/#xray) · [Check wall offsets](https://jedix420.github.io/edencottage/#offsets) · [Solar calculator](https://jedix420.github.io/edencottage/studies/#solar) · [Measured quantities](https://jedix420.github.io/edencottage/studies/#materials) · [Local planning review](https://jedix420.github.io/edencottage/studies/#rules)
+
+- The [upstairs office and theatre](https://jedix420.github.io/edencottage/#walk/office-theatre) moved northeast. Bedroom 3 now opens to the south and east. Check the [orchard sightline](https://jedix420.github.io/edencottage/#walk/orchard-view) over the carport. All four private bathrooms stay attached.
+- Ten reference modules, each 500 W, form an open shade rack over the roof lounge. A tilted array of 5 kWp is a starting scenario. Confirm consumption, shading, canopy approval, loads and the current connection offer before ordering.
+- [The A4 review](docs/studies/Design-review-R03.pdf) explains the measured allowances and the unresolved permit checks. It includes a reported August 2026 amendment whose gazette text remains unverified. No relaxation from it was assumed.
+- The [takeoff](docs/studies/Takeoff-R03.csv), [wall schedule](docs/studies/Walls-R03.csv) and [opening schedule](docs/studies/Openings-R03.csv) derive from the shared geometry and are checked against IFC. Pink marks identify upper wall axis portions outside lower wall outlines for review. Do not use these architectural quantities for ordering concrete or reinforcement.
 
 - Continue west past the stair and turn north into the living area. The model passes a 1.20 m wide clearance check along this route with the gate and door open. The three porch steps remain. This is a geometric check only.
-- The former entrance is now a double-height window nook. The sofas sit by the north and west windows. The kitchen has a south-facing L-shaped counter with the middle kept open. Dining remains in the southeast.
+- A small sofa faces the garden seating area beside the foyer. Six dining places sit between the stair and open L-shaped kitchen. A keyboard and guitar occupy the north window nook beside the TV lounge.
 - A stone, plaster and timber boundary encloses the garden. The 3.50 × 5.00 m underground tank reservation sits west of the carport, clear of both vehicle paths. Two hatches are shown. Tank capacity, depth, structural support and drainage need engineering review.
-- At the far end, the 4 × 5 m wire-mesh chicken run includes an overhead mesh and a raised shelter. A separate guard surrounds the 3 × 2.4 m pond. Review water quality, drainage, bird welfare and barriers with local specialists.
+- Five hens walk and peck in the interactive viewer. The 4 × 5 m wire-mesh chicken run includes an overhead mesh and a raised shelter. A separate guard surrounds the 3 × 2.4 m pond. Review water quality, drainage, bird welfare and barriers with local specialists.
 
 [Entrance detail](output/house/Entrance.png) · [Coop and pond](output/house/Pond-and-coop.png) · [Tank position](https://jedix420.github.io/edencottage/#walk/tank-access)
 
 | Floor | Arrangement | Approximate gross area |
 | --- | --- | ---: |
-| Ground | Northwest living room, northeast bedroom with attached bath, common bath off the hall, south-facing kitchen and utility, southeast dining | 1,461 sq ft |
-| First | Two ensuite bedrooms, family lounge, two balconies and a southeast office/theatre with its own bath | 1,336 sq ft |
-| Roof | Covered stair arrival, pergola, roof garden and open terrace | 167 sq ft enclosed |
+| Ground | Northwest living room, northeast bedroom with attached bath, common bath off the hall, south-facing kitchen and utility, dining beside the stair and a garden seat | 1,461 sq ft |
+| First | Two ensuite bedrooms, family lounge, two balconies and a northeast office/theatre with its own bath | 1,336 sq ft |
+| Roof | Covered stair arrival, photovoltaic shade, roof garden and open terrace | 167 sq ft enclosed |
 | Total | Both main floors plus the enclosed rooftop stair | **2,964 sq ft** |
 
 The two main floors are about 2,797 sq ft combined. The above total excludes balconies, outdoor terraces, roof projections and the freestanding carport. The canopy adds about 435 sq ft of cover. Confirm the local area definition and permitted coverage before budgeting.
@@ -34,10 +41,10 @@ Choose **Walk** from the exterior to begin on the lane. Use **Guided tour** for 
 
 ### Return comments or CAD changes
 
-1. Open [Downloads](https://jedix420.github.io/edencottage/#downloads) on the phone or Mac. Choose the full PDF, the three plans or an individual PDF or JPEG. For editable files use the [engineering pack](https://jedix420.github.io/edencottage/files/Engineering-R02.zip). It includes the reference PDFs, DXFs, IFC4 model and a scale check guide.
+1. Open [Downloads](https://jedix420.github.io/edencottage/#downloads) on the phone or Mac. Choose the full PDF, the three plans or an individual PDF or JPEG. For editable files use the [engineering pack](https://jedix420.github.io/edencottage/files/Engineering-R03.zip). It includes the reference PDFs, DXFs, IFC4 model and a scale check guide.
 2. Select a drawing title to start a [review](https://jedix420.github.io/edencottage/#review/A-101). Zoom in, tap the location, describe the change with dimensions and units, then select **Save note**. Use the sheet menu to mark further drawings.
 3. Choose [Feedback](https://jedix420.github.io/edencottage/#feedback) to send a general suggestion or include the saved pins. Check the preview, optionally add your name, then press **Submit feedback**. Keep the reference number. Only the project team can read submissions. You can still use **Marked PDF** or **Copy notes** for your own record.
-4. For edits in CAD, check scale against the written dimensions, retain R02 and return a separate revised file with a marked PDF or change list. Name the return with the base issue, discipline and sequence, for example `Plans-R02-Civil-01.dxf`. These are architectural concept drawings for coordination. Structural and construction drawings require separate professional design.
+4. For edits in CAD, check scale against the written dimensions, retain R03 and return a separate revised file with a marked PDF or change list. Name the return with the base issue, discipline and sequence, for example `Plans-R03-Civil-01.dxf`. These are architectural concept drawings for coordination. Structural and construction drawings require separate professional design.
 
 | Files | Use |
 | --- | --- |
@@ -63,7 +70,7 @@ The DXFs have been reopened and audited in ezdxf. Their appearance in the engine
 
 ## Rebuild
 
-The design scripts are authoritative for R02. Read the [coordinate and geometry notes](house/schema.md) before editing. The [earlier pilot](pilot/README.md) contains a separate fictional test room. Its outputs do not belong to this house.
+The design scripts are authoritative for R03. Read the [coordinate and geometry notes](house/schema.md) before editing. The [earlier pilot](pilot/README.md) contains a separate fictional test room. Its outputs do not belong to this house.
 
 On the original Mac the toolchain uses Python 3.12 with uv, Node.js 24, Blender 5.2 LTS, FFmpeg, and the PT Sans and PT Serif collections in the macOS supplemental fonts directory. Rebuilding replaces generated files. Save edited copies separately.
 
@@ -73,6 +80,7 @@ uv pip install -r house/requirements.txt
 .venv/bin/python house/design.py
 .venv/bin/python house/plans.py
 .venv/bin/python house/bim.py
+.venv/bin/python house/takeoff.py
 npm --prefix web ci
 npm --prefix web run build
 npm --prefix web test
@@ -89,9 +97,13 @@ BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_elevations.py
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P house/render_details.py
 .venv/bin/python house/issue.py
+.venv/bin/python house/render_review.py
+.venv/bin/python house/studies.py
+node web/studies.mjs
 .venv/bin/python house/downloads.py
 npm --prefix web run build
 .venv/bin/python house/check.py
+node web/check-r03.mjs
 ```
 
-GitHub Pages serves `docs/` on `main`. The web build writes matching standalone HTML files in `docs/` and `output/house/`. The tour runs offline. Downloads and review load drawings and the PDF writer on demand. Test the served directory using the [viewer instructions](web/README.md). Commit the source, both HTML files, scene, issued drawings, `docs/files/` and `docs/review-pdf.js` together. Keep the private survey and returned reviews out of the published files.
+GitHub Pages serves `docs/` on `main`. The web build writes matching standalone HTML files in `docs/` and `output/house/`. The tour runs offline. Downloads and review load drawings and the PDF writer on demand. Test the served directory using the [viewer instructions](web/README.md). Commit the source, both HTML files, scene, issued drawings, `docs/files/` `docs/studies/` and `docs/review-pdf.js` together. Keep the private survey and returned reviews out of the published files.

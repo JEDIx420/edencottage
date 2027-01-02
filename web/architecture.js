@@ -1,3 +1,4 @@
+import {createFlock} from './flock.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -18,7 +19,7 @@ function shape(o){
   else if(minimum>.051&&o.mat!=='glass'&&(furniture||o.category==='slab'||o.category==='detail'))
     g=new RoundedBoxGeometry(w,h,d,1,Math.min(minimum*(furniture?.14:.055),furniture?.047:.014));
   else g=new T.BoxGeometry(w,h,d);
-  return g.rotateY(-rad*(o.angle||0)).translate(x,z,y);
+  return g.rotateX(rad*(o.tilt||0)).rotateY(-rad*(o.angle||0)).translate(x,z,y);
 }
 
 // A mipmapped occupancy field provides contact shadows along floors and corners
@@ -158,10 +159,24 @@ function skyDome(noise){
 export function assemble(renderer,scene,model){
   const field=occupancy(),noise=noiseTexture(),solid=surface(field.tex,noise),glass=glazing();
   const bins=new Map(),meshes=[];
-  for(const o of model.objects){
+  const settings=[
+    {name:'Guitar stand',level:0,kind:'box',category:'furniture',mat:'walnut',center:[6.407,1.96,.047],size:[.26,.223,.094]},
+    {name:'Guitar stand',level:0,kind:'box',category:'furniture',mat:'walnut',center:[6.407,2.083,.33],size:[.045,.041,.65]}
+  ];
+  for(const x of [6.31,6.95,7.59])for(const sign of [-1,1]){
+    const y=9.14+.265*sign;
+    for(const [mat,size,z,dx,dy,kind] of [
+      ['sand',[.46,.31,.007],.786,0,0,'box'],['pearl',[.243,.243,.017],.8,0,0,'cyl'],
+      ['ivory',[.18,.18,.01],.811,0,0,'cyl'],['glass',[.068,.068,.13],.85,.167,-.112*sign,'cyl'],
+      ['metal',[.013,.142,.012],.80,-.159,0,'box'],['metal',[.014,.128,.012],.80,.158,.041*sign,'box']
+    ])settings.push({level:0,name:'Place setting',category:'furniture',kind,center:[x+dx,y+dy,z],size,mat});
+  }
+  for(const o of [...model.objects,...settings]){
+    if(o.name==='Chicken')continue;
     field.capture(o);
-    const door=o.category==='door'||o.name==='Vehicle gate',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost');
-    if(!bins.has(key))bins.set(key,{level:o.level,door,pane,frost:o.mat==='frost',geos:[]});
+    const wire=['Run mesh','Overhead mesh'].includes(o.name);
+    const door=o.category==='door'||o.name==='Vehicle gate',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost')+'-'+wire;
+    if(!bins.has(key))bins.set(key,{level:o.level,door,pane,wire,frost:o.mat==='frost',geos:[]});
     let g=shape(o);
     if(g.index)g=g.toNonIndexed();
     g.deleteAttribute('uv');
@@ -173,8 +188,9 @@ export function assemble(renderer,scene,model){
     bins.get(key).geos.push(g);
   }
   const satin=new T.MeshLambertMaterial({color:0xe0e9e3,opacity:.76,transparent:true,depthWrite:false});
-  for(const {level,door,pane,frost,geos} of bins.values()){
-    const mesh=new T.Mesh(mergeGeometries(geos),frost?satin:pane?glass:solid);
+  const meshWire=new T.MeshBasicMaterial({color:0x29322e,transparent:true,opacity:.235,depthWrite:false});
+  for(const {level,door,pane,wire,frost,geos} of bins.values()){
+    const mesh=new T.Mesh(mergeGeometries(geos),wire?meshWire:frost?satin:pane?glass:solid);
     mesh.castShadow=mesh.receiveShadow=!pane;
     scene.add(mesh);
     meshes.push({mesh,level,door});
@@ -214,7 +230,7 @@ export function assemble(renderer,scene,model){
   renderer.shadowMap.autoUpdate=false;
   renderer.toneMapping=T.NeutralToneMapping;
   let current;
-  return function display(floor,walk){
+  function display(floor,walk){
     const cut=walk||floor===-1?3:floor;
     if(current===cut+'_'+walk)return;
     current=cut+'_'+walk;
@@ -224,5 +240,7 @@ export function assemble(renderer,scene,model){
     field.bake(cut);
     ambient.intensity=walk?2.62:cut===3?1.94:2.23;
     renderer.shadowMap.needsUpdate=true;
-  };
+  }
+  display.flock=createFlock(scene,model);
+  return display;
 }

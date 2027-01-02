@@ -279,3 +279,16 @@
  #library .switcher button,#library .switcher button#markView{flex:0 0 auto;min-width:0;padding:0 7px;font-size:11px}
  #library .libraryHead h2{font-size:20px;white-space:nowrap}
 }
+#library .resources{display:grid;align-items:start;gap:10px;margin:14px 0;background:#e8eee7;padding:15px 18px;border-radius:14px}
+#library .resources a{font-size:12px;line-height:1.5}
+#layersToggle{width:100%;padding:0 1px;min-height:26px;justify-content:space-between;text-align:left;font-size:inherit}
+#layersToggle[aria-expanded]{background:transparent;color:var(--ink)}
+#layersToggle[aria-expanded=false] i{transform:rotate(180deg)}
+#layers.folded>*:not(#layersToggle){display:none}
+#layers.folded{width:170px}
+@media(max-width:760px),(max-height:540px){
+  .inspecting #top :is(#downloads,#feedback){position:static;min-width:35px;min-height:36px;padding:0 7px;box-shadow:none}
+  .inspecting #top :is(#downloads,#feedback,#tour) span{display:none}
+  .inspecting #top #feedback{background:none}
+}
+@media(max-width:346px){.inspecting #brand svg{display:none}.inspecting #brand h1{font-size:22px}}

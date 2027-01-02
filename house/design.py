@@ -1,4 +1,4 @@
-"""Eden Cottage R02. Local grid metres. East is +X, south +Y. Heights are relative to the ground-floor datum."""
+"""Eden Cottage R03. Local grid metres. East is +X, south +Y. Heights are relative to the ground-floor datum."""
 from pathlib import Path
 from math import sin,cos,atan2,acos,hypot,pi
 import json,random
@@ -26,7 +26,7 @@ rx=plot[1][0];road=[[rx,-11],[rx+3.6,-11],[rx+3.6,plot[2][1]],[rx,plot[2][1]]]
 palette={'white':'F5F3EA','ivory':'EDE9DE','ash':'B2AA99','teak':'B37342','walnut':'76422C','stone':'60625D','concrete':'B7B7AB','black':'252924','bronze':'594433','metal':'323C3D','glass':'94BBBD','glow':'FFD49B','grass':'80975D','paving':'D5CDBB','road':'727674','gravel':'8D897F','linen':'E7DED0','sage':'769080','clay':'B45936','sand':'DCC4A3','green':'455F44','pool':'5C989A','oak':'CA9D69','screen':'192C32','book':'9A6138','copper':'BF8457','pearl':'FFFCF4','rust':'AA5940','tile':'D8DAD2','blue':'365465','fabric':'E4D1B6','marble':'F5F1E4','night':'252B2D','greige':'A49A8A','wall':'EFEDE4','frost':'B4CAC7','amber':'AD6643'}
 objects=[]; walls=[]; rooms=[];plants=[]; views=[]
 stair={'x':4.65,'y':2.28,'width':2.5,'run':2.52,'landing':1.2,'treads':9}
-S=dict(revision='R02',width=11.8,depth=11.5,heights=[0,3.3,6.6],plot=plot,road=road,materials={k:'#'+v for k,v in palette.items()},objects=objects,walls=walls,rooms=rooms,plants=plants,views=views,stair=stair)
+S=dict(revision='R03',width=11.8,depth=11.5,heights=[0,3.3,6.6],plot=plot,road=road,materials={k:'#'+v for k,v in palette.items()},objects=objects,walls=walls,rooms=rooms,plants=plants,views=views,stair=stair)
 def obj(name,mat,level,cat,**kw):
     assert mat in palette,mat
     objects.append(dict(name=name,mat=mat,level=level,category=cat,**kw))
@@ -95,14 +95,14 @@ def grid():
     floor(1,-.22,-1.35,4.65,0)
     for l in (0,1):
         H(l,.1,0,11.8,*([W(.63,3.22,.23),W(4.82,2.16,.13,3.0)] if l==0 else [T(.65,3.16),W(4.82,2.16,.04,3.0)]),W(7.93,3.15,.58),t=.2,mat='white')
-        J(l,.1,.2,11.3,W(.98,2.05,.8),W(4.62,.94,1.68,2.49),*([W(6.87,1.05,1.28),W(9.17,1.1,1.15)] if l==0 else [W(7.2,2.1,.45)]),t=.2,mat='white')
-        J(l,11.7,.2,11.3,W(1.15,2.02,.76),W(4.65,.85,1.68,2.49),*([D(6.32,1.40,-1),W(8.36,2.32,.33)] if l==0 else [W(6.63,.85,1.68,2.49),W(8.65,1.7,.85)]),t=.2,mat='white')
+        J(l,.1,.2,11.3,W(.98,2.05,.8),W(4.62,.94,1.68,2.49),*([W(6.87,1.05,1.28),W(9.47,1.1,1.15)] if l==0 else [W(7.2,2.1,.45)]),t=.2,mat='white')
+        J(l,11.7,.2,11.3,W(1.15,2.02,.76),W(4.65,.85,1.68,2.49),*([D(6.32,1.40,-1),W(8.36,2.32,.33)] if l==0 else [W(6.63,.85,1.68,2.49),W(9.45,1.47,.95)]),t=.2,mat='white')
         if l==0:H(0,11.4,0,11.8,W(.85,2.82,1.05),D(4.88,1.02,-1),T(7.18,3.87),t=.2,mat='white')
         else:
-            H(1,11.4,4.5,11.8,W(.47,1.91,.55),W(3.51,3,.77),t=.2,mat='white')
+            H(1,11.4,4.5,11.8,W(.47,1.91,.55),W(3.51,3,.6),t=.2,mat='white')
             J(1,4.6,10.18,11.4,t=.2,mat='white')
             H(1,10.1,0,4.7,T(.65,3.22),t=.2,mat='white')
-        # NE suite with ensuite entered directly from bedroom.
+        # NE suite with ensuite entered directly from the room.
         J(l,7.37,.2,4.2)
         H(l,4.2,7.3,11.6,D(.37,1,-1),D(3.12,.86,1,True))
         J(l,9.35,4.27,6.15)
@@ -141,7 +141,7 @@ def grid():
     # Enclosed laundry, open L-shaped kitchen and rear garden access
     H(0,8.48,.2,2.35)
     J(0,2.35,6.225,8.55,D(.73,.91,-1,False))
-    # Office with bathroom abutting bedroom stack
+    # Orchard bedroom with attached bathroom
     J(1,7.35,7.25,11.3)
     H(1,7.25,7.275,9.35,D(.32,1.0,1))
     J(1,9.35,6.225,8.15)
@@ -155,7 +155,7 @@ def grid():
     B('Void guard cap','metal',2,'rail',4.65,5.98,7.7,5.91,6.04,7.74)
 
     for l in (0,1):
-        R(l,'Bedroom 1' if l==0 else 'Bedroom 3',7.445,.2,11.6,4.125)
+        R(l,'Bedroom 1' if l==0 else 'Office / theatre',7.445,.2,11.6,4.125)
         R(l,'Bath 1' if l==0 else 'Bath 3',9.425,4.275,11.6,6.075)
         R(l,'Common bath' if l==0 else 'Bath 2',.2,4.275,2.275,6.075)
         R(l,'Living' if l==0 else 'Bedroom 2',.2,.2,4.325,4.125)
@@ -163,9 +163,10 @@ def grid():
     R(0,'Foyer',9.425,6.225,11.6,8.22,10.48,7.22)
     R(0,'Utility',.2,6.225,2.275,8.405)
     R(0,'Kitchen',.2,6.225,4.68,11.3,3.42,8.68,17.6)
-    R(0,'Dining',7.2,8.22,11.6,11.3,9.29,9.61)
+    R(0,'Dining',5.25,8.05,8.64,11.3,6.95,9.14)
+    R(0,'Garden seat',8.64,8.22,11.6,11.3,10.07,9.36)
     R(1,'Bath 4',9.425,6.225,11.6,8.075)
-    R(1,'Office / theatre',7.425,7.325,11.6,11.3,9.32,9.55,14.64)
+    R(1,'Bedroom 3',7.425,7.325,11.6,11.3,9.32,9.55,14.64)
     R(1,'Family lounge',.2,7.25,7.275,10.0,3.22,8.8,22.8)
     R(1,'Garden balcony',.2,10.2,4.5,11.45)
     R(1,'Front balcony',.1,-1.26,4.48,-.04)
@@ -178,16 +179,18 @@ def grid():
     V(0,'Front door',13.89,7.22,6.28,7.22,1.15,1.51)
     V(0,'Foyer',10.86,7.22,4.91,7.23,1.58,1.37)
     V(0,'Living',4.02,3.81,1.16,1.45)
-    V(0,'Window nook',4.34,1.83,6.72,.42,1.58,1.16)
-    V(0,'Dining',6.36,8.12,9.55,9.78,1.58,1.15)
+    V(0,'Music nook',3.57,.6,5.63,1.8,1.44,.82)
+    V(0,'Dining',9.18,7.45,6.16,9.45,1.58,1.15)
     V(0,'Kitchen',4.98,7.42,1.9,10.34)
     V(0,'Bedroom 1',7.98,3.77,10.05,1.4)
     V(0,'Covered parking',13.98,17.53,7.14,18.89,1.17,1.04)
     V(0,'Tank access',3.72,14.16,1.56,17.79,1.21,-.34)
-    V(0,'Chicken run',5.04,23.17,3.97,28.25,1.15,.48)
+    V(0,'Chicken run',4.62,25.02,3.57,27.35,.78,-.1)
+    V(0,'Pond court',6.02,23.15,5.87,26.99,1.28,.05)
     V(0,'Pond',9.82,22.39,8.46,26.39,1.15,-.23)
     V(1,'Family lounge',6.92,6.72,2.76,8.94); V(1,'Bedroom 2',3.78,3.6,1.45,1.49)
-    V(1,'Bedroom 3',7.98,3.77,10.05,1.4);V(1,'Office / theatre',7.97,7.88,10.14,9.72)
+    V(1,'Bedroom 3',10.64,8.99,8.68,10.56,1.48,1.08);V(1,'Office / theatre',9.95,3.77,8.84,1.25)
+    V(1,'Orchard view',9.97,10.63,6.72,23.4,1.55,-.34)
     V(2,'Terrace',6.25,10.46,2.5,4.03);V(2,'Sky lounge',3.88,6.73,1.29,2.18)
 def save():
     def rnd(x):
@@ -199,7 +202,7 @@ def save():
     print('objects',len(objects),'walls',len(walls),'plot',plot)
 if __name__=='__main__':
     grid()
-    for module in ('exterior','interior'):
+    for module in ('exterior','interior','refine'):
         p=base/f'house/{module}.py'
         if p.exists():exec(p.read_text())
     save()

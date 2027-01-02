@@ -125,7 +125,7 @@ async function logHeader(pdf, sheet, title, reviewer, date) {
     ctx.fillStyle = '#aa4a29';
     ctx.font = '800 10px '+sans;
     ctx.textAlign = 'right';
-    ctx.fillText('R02   /   CONCEPT ONLY',w,22);
+    ctx.fillText('R03   /   CONCEPT ONLY',w,22);
     ctx.fillRect(0,37,w,1.25);
     ctx.textAlign = 'left';
     ctx.fillText(sheet+'    /    REVIEW NOTES',0,57);
@@ -151,7 +151,7 @@ async function addLog(pdf, sheet, entries, pins, reviewer, date, font, bold) {
     page = pdf.addPage(PageSizes.A4);
     top = notesTop;
     shapedText(pdf,page,font,header,
-      ['Eden Cottage','R02 / Concept only',id+' / Review notes',title,reviewer,date].join('\n'),
+      ['Eden Cottage','R03 / Concept only',id+' / Review notes',title,reviewer,date].join('\n'),
       margin,height-140,width-2*margin,122);
     page.drawLine({start:{x:margin,y:48},end:{x:width-margin,y:48},color:rule,thickness:.8});
     page.drawText('Select a note number to return to the drawing.',{x:margin,y:28,size:10,color:muted,font});
@@ -212,7 +212,7 @@ export async function makeReviewPDF({notes, author, base}) {
   const date = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(now);
   const name = author?.trim();
   const reviewer = name ? 'Reviewed by '+name : 'Family review';
-  pdf.setTitle('Eden Cottage | Review notes | R02');
+  pdf.setTitle('Eden Cottage | Review notes | R03');
   pdf.setAuthor(name || 'Eden Cottage');
   pdf.setCreator('Eden Cottage');
   pdf.setSubject('Concept only');
@@ -224,7 +224,7 @@ export async function makeReviewPDF({notes, author, base}) {
     document.fonts.load('800 10px Manrope')
   ]);
   for (const [id,entries] of groups) {
-    const response = await fetch(new URL(id+'.pdf?v=R02',base), {credentials:'omit',referrerPolicy:'no-referrer'});
+    const response = await fetch(new URL(id+'.pdf?v=R03',base), {credentials:'omit',referrerPolicy:'no-referrer'});
     if (!response.ok) throw new Error('Could not load '+id+'. Check your connection and try again.');
     const source = await PDFDocument.load(await response.arrayBuffer());
     if (source.getPageCount()!==1 || source.getPage(0).getRotation().angle!==0) {

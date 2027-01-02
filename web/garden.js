@@ -108,7 +108,11 @@ export function plantGarden(scene,model,grade){
     const rot=new T.Quaternion().setFromAxisAngle(up,tau*random());
     parcels.get(k).instances.push(new T.Matrix4().compose(vec(x,z,y),rot,vec(h,h,h)));
   };
-  for(const {x,y,z,h,kind} of model.plants)addPlant(x,y,z,h,kind);
+  for(const {x,y,z,h,kind} of model.plants){
+    // Show the tall shrubs as mature, small-canopy fruit trees in the tour.
+    const orchard=kind==='shrub'&&h>2.5;
+    addPlant(x,y,z,orchard?h*1.56:h,orchard?'tree':kind);
+  }
   for(let i=0;i<78;i++){
     const a=tau*(i+random())/78;
     // Leave the entire tapering rear garden free of off-site scenery.
@@ -124,7 +128,7 @@ export function plantGarden(scene,model,grade){
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       vec2 centre=vec2(${w.toFixed(3)},${d.toFixed(3)});
-      if(cameraPosition.y>48. || dot(instanceMatrix[3].xz-centre,cameraPosition.xz-centre)>60.)
+      if(cameraPosition.y>48. || (distance(cameraPosition.xz,centre)>13. && dot(instanceMatrix[3].xz-centre,cameraPosition.xz-centre)>60.))
         gl_Position=vec4(2.,2.,2.,1.);
     `);
   };

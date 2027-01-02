@@ -1,8 +1,10 @@
 """Optional iPhone viewing copy. Run with Blender -b --factory-startup -P house/render_mobile.py."""
 import json
+from math import radians
+from itertools import product
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 base=Path(__file__).resolve().parents[1]
 folder=base/'output/house'
@@ -16,6 +18,20 @@ def extents():
     meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
     bounds=[o.matrix_world @ Vector(point) for o in meshes for point in o.bound_box]
     limits=Vector(max(channel)-min(channel) for channel in zip(*bounds))
+    # Validate placement, dimensions and slope against the shared scene in both
+    # export formats. A global bounding box alone cannot catch a reversed tilt.
+    panels=[o for o in data['objects'] if o['name']=='PV module']
+    check=[o for o in meshes if o.name.replace('_',' ').startswith('PV module')]
+    assert len(panels)==len(check), (len(panels),len(check))
+    vertices=[obj.matrix_world @ v.co for obj in check for v in obj.data.vertices]
+    for panel in panels:
+        x,y,z=panel['center']
+        rotation=Euler((radians(panel.get('tilt',0)),0,-radians(panel.get('angle',0)))).to_matrix()
+        for sign in product((-.5,.5),repeat=3):
+            corner=Vector([k*v for k,v in zip(sign,panel['size'])])
+            world=Vector((x,-y,z))+rotation @ corner
+            assert min((world-v).length for v in vertices)<.001, (panel,world)
+    print('Verified',len(panels),'solar panel positions and slopes.')
     return len(meshes), limits
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

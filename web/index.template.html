@@ -14,10 +14,10 @@
 <div id="tags" aria-label="Enter rooms"></div>
 <header>
   <div id="brand"><svg viewBox="0 0 42 44" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M2 38V16L22 4v34H2ZM9 38V20L29 8v30H9ZM16 38V24l20-12v26H16Z"/></svg>
-    <div><h1>Eden Cottage</h1><p>Thirumala &nbsp;·&nbsp; Concept R02</p></div>
+    <div><h1>Eden Cottage</h1><p>Thirumala &nbsp;·&nbsp; Concept R03</p></div>
   </div>
   <nav id="top" class="bar" aria-label="Tour controls">
-    <button id="downloads" title="Download drawings and suggest changes" aria-haspopup="dialog" aria-controls="library"><i data-icon="download"></i><span>Downloads</span></button>
+    <button id="downloads" aria-label="Downloads" title="Download drawings and suggest changes" aria-haspopup="dialog" aria-controls="library"><i data-icon="download"></i><span>Downloads</span></button>
     <button id="feedback" aria-label="Feedback" title="Send private feedback" aria-haspopup="dialog" aria-controls="library"><i data-icon="message"></i><span>Feedback</span></button>
     <button id="labels" title="Room labels" aria-label="Room labels" aria-pressed="true" hidden><i data-icon="tag"></i></button>
     <button id="tour"><i data-icon="play"></i><span>Guided tour</span></button>
@@ -31,8 +31,24 @@
   <button data-level="2" title="Roof terrace"><i data-icon="roof"></i>Roof</button>
   <button data-level="1" title="First floor"><i data-icon="first"></i>First</button>
   <button data-level="0" title="Ground floor"><i data-icon="ground"></i>Ground</button>
+  <button id="xray" aria-pressed="false" aria-controls="layers" title="Inspect building layers"><i data-icon="xray"></i>X-ray</button>
 </nav>
-<div id="map" class="bar">
+<aside id="layers" class="bar" hidden>
+  <button id="layersToggle" aria-expanded="true" aria-controls="switches">Architectural X-ray<i data-icon="up"></i></button>
+  <div id="switches">
+    <button data-layer="wall" style="--dot:#20756e">Walls</button>
+    <button data-layer="slab" style="--dot:#426078">Slabs</button>
+    <button data-layer="stair" style="--dot:#c46228">Stairs</button>
+    <button data-layer="solar" style="--dot:#967123">Solar</button>
+    <button data-layer="porch" style="--dot:#686169">Carport</button>
+    <button data-layer="tank" style="--dot:#258896">Tank</button>
+    <button data-layer="offset" style="--dot:#cd2546">Wall offsets</button>
+  </div>
+  <small id="offsetNote" hidden>Pink marks upper wall axes outside the walls below. Check the load path.</small>
+  <small>Structural frame and foundations pending engineering.</small>
+  <a data-study="index.html#materials" target="_blank" rel="noopener">Materials &amp; quantities ↗</a>
+</aside>
+<div id="map"  class="bar">
   <div id="mapText"><b id="where"></b><small id="location"></small></div>
   <canvas id="plan" width="360" height="360" aria-label="Floor map with viewing direction"></canvas>
 </div>
@@ -67,6 +83,7 @@
   <div class="paneHeader"><h2>Explore Eden</h2><button data-close aria-label="Close help"><i data-icon="close"></i></button></div>
   <p><b>Orbit</b> Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or the right mouse button to move the focus. Tap the compass to see the selected level from above with north at the top. Drag to resume orbiting.</p>
   <p><b>Levels</b> Choose a floor to lift the roof and see the rooms below. Tap a room label to enter or use the tag button to hide labels. Select All to view the whole house.</p>
+  <p><b>X-ray</b> Inspect the actual walls, slabs, stairs, solar rack, carport and tank envelope. Tap a material layer to hide it. The engineering frame is pending design.</p>
   <p><b>Walk</b> Drag to look around. Move with the joystick, arrow keys or W A S D. Doors open in this mode. Use the stairs or jump to a floor.</p>
   <p><b>Rooms</b> Visit a particular space at eye level. The arrow on the map shows where you’re looking.</p>
   <p><b>Guided tour</b> The tour moves through the main rooms. Press Stop or drag at any time to explore at your own pace.</p>

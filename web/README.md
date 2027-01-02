@@ -11,6 +11,10 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 - Walk from **East gate** through the pedestrian gate and foyer, continue west past the stair and turn north toward Living. Exterior destinations include the carport, tank access, chicken run and pond. Use the compass in the All view to see the entire property.
 - Start Guided tour for a sequence of room views. Drag or press Stop to explore on your own. The circular arrow resets the exterior.
 
+- Select **X-ray** to turn individual parts on and off. **Wall offsets** compares upper axes with the floor below. The layers panel folds for small screens. Select **Reset** to return to the finished building.
+- From Downloads, open the energy calculator, planning review, quantities or family film. These are part of the same website. The solar calculation stays in the browser.
+- Five chickens walk and peck in the rear garden. Reduced-motion settings keep the flock still. The static render exports retain a single pose.
+
 ## Drawing review
 
 Open [Downloads](https://jedix420.github.io/edencottage/#downloads) and tap the title of one of seven sheets. [Ground floor](https://jedix420.github.io/edencottage/#review/A-101) opens A-101 directly. Use the zoom buttons, wheel or pinch. Drag to pan, then tap to pin a location. For keyboard access, focus the drawing, zoom with + or −, use the arrow keys and press Enter to pin at the centre. A second tap moves a pin while the editor is open. Select a saved pin or its note to edit or delete it.
@@ -23,16 +27,17 @@ Saved notes and the optional reviewer name use local browser storage for this re
 
 ## Rebuild and test
 
-Use Node.js and npm from the project root. The checked-in drawings are sufficient to build the viewer. When the R02 drawings change, first regenerate the issue and run `.venv/bin/python house/downloads.py` as described in the [project README](../README.md).
+Use Node.js and npm from the project root. The checked-in drawings are sufficient to build the viewer. When the R03 drawings change, first regenerate the issue and run `.venv/bin/python house/downloads.py` as described in the [project README](../README.md).
 
 ```sh
 npm --prefix web ci
 npm --prefix web run build
 npm --prefix web test
 node web/check-feedback.mjs
+node web/check-r03.mjs
 ```
 
-The build reads `scene.json` and `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
+The build reads `scene.json`, `docs/studies/offsets.json` and `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
 
 To test downloads, serve the site locally in one terminal.
 
@@ -40,6 +45,6 @@ To test downloads, serve the site locally in one terminal.
 python3 -m http.server --bind 127.0.0.1 --directory docs 8341
 ```
 
-In a second terminal, run `node web/check-library.mjs`. It compares the 21 downloads with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
+In a second terminal, run `node web/check-library.mjs`. It compares the 21 drawing downloads and six review resources with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
 
 The visualization keeps plan coordinates in metres. Site context, planting, textures, light and furniture are illustrative. Walk mode checks walls, openings, guards and major furniture, including sofas and dining chairs. Decorative items and vegetation remain illustrative. A professional should check clearances and accessibility separately. Three.js and font license texts are embedded in the HTML.

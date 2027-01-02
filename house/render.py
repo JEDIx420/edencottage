@@ -14,6 +14,7 @@ from mathutils import Vector
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(base/'house'))
 from render_plants import scatter, Patch
+from render_styling import dress_rooms, vessel, soften_pillow
 
 out, tmp = base/'output/house', base/'tmp/house'
 tmp.mkdir(exist_ok=True,parents=True)
@@ -90,6 +91,15 @@ def make_mat(name,hexval,rough=.69,leaf=False):
     if tag=='glow':
         bs.inputs['Emission Color'].default_value=(1,.55,.23,1)
         bs.inputs['Emission Strength'].default_value=6
+    if tag in ('metal','bronze','copper','black'):
+        bs.inputs['Metallic'].default_value=.58
+        bs.inputs['Roughness'].default_value=.36
+    if tag in ('pearl','marble','screen','mirror','solar'):
+        bs.inputs['Roughness'].default_value=.22
+        bs.inputs['Coat Weight'].default_value=.32
+    if tag=='mirror':
+        bs.inputs['Metallic'].default_value=1.
+        bs.inputs['Roughness'].default_value=.04
     if leaf:
         bs.inputs['Thin Wall'].default_value=True
         bs.inputs['Transmission Weight'].default_value=.17
@@ -97,6 +107,29 @@ def make_mat(name,hexval,rough=.69,leaf=False):
     return m
 
 materials={name:make_mat(name,rgb) for name,rgb in content['materials'].items()}
+materials['mirror']=make_mat('Mirror','EEF4F5')
+materials['solar']=make_mat('PV surface','203655')
+
+def finish(o):
+    """Keep visual finish variants separate from project material specifications."""
+    key=o['mat']
+    if o['name']=='Mirror': return materials['mirror']
+    if o['name']=='PV module': return materials['solar']
+    if key in ('oak','teak','walnut') and o['kind']=='box':
+        # Follow the long local axis of each door, slat and plank.
+        key+='.'+'xyz'[max(range(3),key=o['size'].__getitem__)]
+    elif upholstered(o):
+        key+='.woven'
+    if key not in materials:
+        materials[key]=make_mat(key,content['materials'][o['mat']])
+    return materials[key]
+
+def upholstered(o):
+    return (o['category']=='furniture'
+            and o['mat'] in ('fabric','pearl','sage','linen','rust','clay','sand','blue','greige')
+            and any(word in o['name'].lower() for word in
+                    ('seat','sofa','chair','bench','bed','cushion','rug','pillow','throw','quilt','bolster'))
+            and 'art' not in o['name'].lower())
 
 def make_object(name,data,coll,xyz=(0,0,0)):
     ob=bpy.data.objects.new(name,data)
@@ -107,6 +140,9 @@ def make_object(name,data,coll,xyz=(0,0,0)):
 def build(o):
     kind=o['kind']
     name=o['name']
+    if kind=='ball' and name in ('Vase','Centrepiece'):
+        x,y,z=o['center']
+        return make_object(name,vessel(o['size'],finish(o)),layers[o['level']],(x,-y,z))
     me=bpy.data.meshes.new(name)
     bm=bmesh.new()
     if kind=='poly':
@@ -128,6 +164,7 @@ def build(o):
             if o['category']=='furniture': bevel=min(.046,min(size)*.135)
         elif kind=='ball':
             bmesh.ops.create_uvsphere(bm,u_segments=20,v_segments=12,radius=.5)
+            if upholstered(o): soften_pillow(bm)
             for f in bm.faces: f.smooth=True
             bevel=0
         elif kind=='cyl':
@@ -135,12 +172,19 @@ def build(o):
             for f in bm.faces: f.smooth=len(f.verts)==4
         else: raise ValueError(kind)
         bmesh.ops.scale(bm,vec=size,verts=bm.verts)
+        if kind=='box' and upholstered(o):
+            # Round soft goods in the source mesh, including the mobile exports.
+            bmesh.ops.bevel(bm,geom=[*bm.edges,*bm.verts],offset=min(.088,min(size)*.37),
+                            segments=5,profile=.55,affect='EDGES',clamp_overlap=True)
+            for face in bm.faces: face.smooth=True
+            bevel=0
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
     bm.to_mesh(me)
     bm.free()
     ob=make_object(name,me,layers[o['level']],loc)
     ob.rotation_euler.z=-radians(o.get('angle',0))
-    ob.data.materials.append(materials[o['mat']])
+    ob.rotation_euler.x=radians(o.get('tilt',0))
+    ob.data.materials.append(finish(o))
     if bevel>.0004 and o['mat']!='glass':
         b=ob.modifiers.new('Soft arris','BEVEL')
         b.width=bevel
@@ -150,6 +194,7 @@ def build(o):
 
 for record in content['objects']:
     build(record)
+dress_rooms(content['objects'], make_object, layers, materials)
 
 def populate_garden():
     place=scatter(garden,make_mat)
@@ -169,8 +214,23 @@ def drapery():
     bs=linen.node_tree.nodes['Principled BSDF']
     bs.inputs['Sheen Weight'].default_value=.34
     bs.inputs['Alpha'].default_value=.82
-    for level in (0,1):
-        for start,end,amount in [(.63,3.85,.52),(7.93,11.08,.83)]:
+    for wall in content['walls']:
+        level=wall['level']
+        x0,y0=wall['a']
+        if level not in (0,1) or y0!=wall['b'][1]: continue
+        north=y0<.2
+        south=level==1 and y0>11
+        if not (north or south): continue
+        for op in wall['openings']:
+            if op['kind'] not in ('window','slider') or op['w']<2.5: continue
+            start=x0+op['start']
+            end=start+op['w']
+            amount=min(.57,op['w']*.17)
+            center=y0+(.208 if north else -.208)
+            # The office has a desk and roller blind at the window.
+            if any(o['name']=='Blackout blind' and o['level']==level
+                   and start<o['center'][0]<end and abs(o['center'][1]-center)<.38
+                   for o in content['objects']): continue
             for side in (-1,1):
                 patch=Patch()
                 origin=start-.097 if side==1 else end+.097
@@ -182,8 +242,8 @@ def drapery():
                         t=i/50
                         phase=t*pi*10+.13*sin(t*7+2*h)+.1*(1-h)
                         x=origin+side*t*(amount+.075*(1-h))
-                        y=-.296-.046*sin(phase)-.012*sin(phase*2+.41*h)
-                        z=3.3*level+.09+2.66*h+.014*sin(phase+.59)*(1-h)
+                        y=-center-.046*sin(phase)-.012*sin(phase*2+.41*h)
+                        z=content['heights'][level]+.09+2.66*h+.014*sin(phase+.59)*(1-h)
                         row.append((x,y,z))
                     cloth.append(row)
                 patch.strips(cloth,0)
@@ -232,7 +292,29 @@ def add_texture(name,m):
     ln=nt.links.new
     bs=nt.nodes['Principled BSDF']
     tag=name.lower()
-    if tag=='glow': return
+    if tag in ('glow','mirror','screen'): return
+    if tag=='solar':
+        # Illustrative cell pattern, independent of a specific manufacturer.
+        coords=node(nt,'TexCoord').outputs['Generated']
+        grid=node(nt,'TexBrick',Vector=coords,Color1=srgb('#162D48'),Color2=srgb('#233E5D'),
+                  Mortar=srgb('#899EAC'),Scale=1,Mortar_Size=.0011,Mortar_Smooth=.0007,
+                  Brick_Width=1/12,Row_Height=1/6)
+        grid.offset=0
+        ln(grid.outputs['Color'],bs.inputs['Base Color'])
+        bs.inputs['Metallic'].default_value=.24
+        return
+    if tag.endswith('.woven'):
+        # Slightly mottled yarn and soft grazing highlights for upholstery.
+        coords=node(nt,'TexCoord').outputs['Object']
+        variation=noise(nt,coords,8,3,.57)
+        weave=noise(nt,scaled(nt,coords,(1.,.65,1.)),265,2,.57)
+        rgb=tuple(m.diffuse_color)
+        pigment=node(nt,'MixRGB',Factor=variation,Color1=mult(rgb,.73),Color2=mult(rgb,1.09))
+        ln(pigment.outputs[0],bs.inputs['Base Color'])
+        ln(node(nt,'Bump',Height=weave,Strength=.32,Distance=.00065).outputs[0],bs.inputs['Normal'])
+        bs.inputs['Sheen Weight'].default_value=.26
+        bs.inputs['Roughness'].default_value=.82
+        return
     if tag=='pool':
         pos=node(nt,'NewGeometry').outputs['Position']
         ripple=noise(nt,scaled(nt,pos,(1.,3.1,1.)),3.1,4,.59)
@@ -262,11 +344,14 @@ def add_texture(name,m):
         return
     pos=node(nt,'NewGeometry').outputs['Position']
     rgb=tuple(m.diffuse_color)
-    wood=any(k in tag for k in ['oak','teak','wood','timber','slat'])
+    wood=any(k in tag for k in ['oak','teak','walnut','wood','timber','slat'])
     grass=tag in ('grass','lawn','hedge','soil','green')
     stone=any(k in tag for k in ['stone','slate','granite','laterite','concrete','rock','tile','pav','drive','road','gravel','asphalt'])
-    if wood: rgb=mult(rgb,.79)
-    if wood: pos=scaled(nt,pos,(5.6,5.6,.31))
+    if wood:
+        rgb=mult(rgb,.85)
+        scale=[5.6,5.6,5.6]
+        scale['xyz'.index(tag[-1]) if tag[-1] in 'xyz' else 2]=.31
+        pos=scaled(nt,node(nt,'TexCoord').outputs['Object'],tuple(scale))
     strength=.84 if grass or wood else .67 if stone else .22
     co=noise(nt,pos,4.6 if wood else 1.6 if stone else .78)
     micro=noise(nt,pos,72 if grass else 55 if stone else 34)
@@ -428,7 +513,8 @@ camera=bpy.data.cameras.new("Architecture")
 cam=sc.camera=make_object("Camera",camera,rig)
 camera.clip_start=.06
 camera.clip_end=320
-def view(eye,point,lens=32,shift=True):
+def view(eye,point,lens=32,shift=True,cam=cam):
+    camera=cam.data
     cam.location=eye
     vec=Vector(point)-cam.location
     camera.lens=lens
@@ -486,6 +572,25 @@ elif not video:
         data.ortho_scale=18.4
         other=make_object(label+' elevation',data,rig,eye)
         other.rotation_euler=(Vector((5.9,-5.75,4.56))-other.location).to_track_quat('-Z','Y').to_euler()
+    # Persist the family viewpoints so designers can adjust and re-render them.
+    family=new_collection('08 / Family viewpoints')
+    def room_view(label,eye,target,focal,sun,verticals=False):
+        data=camera.copy()
+        data.name='View / '+label
+        data.display_size=.19
+        other=make_object('View / '+label,data,family,eye)
+        view(eye,target,focal,verticals,other)
+        other['sun_direction']=sun
+    room_view('Entrance',(21.6,-7.22,1.43),(12.25,-7.22,1.63),33,(-.84,-.57,-1.16),True)
+    room_view('Pond-and-coop',(9.97,-19.82,6.85),(5.9,-27.64,.21),27.2,(-.60,-.94,-1.65))
+    room_view('Roof',(13.7,10.7,21.9),(5.86,-5.63,7.54),36,(-.68,1.02,-1.48))
+    room_view('Lounge',(4.09,-6.27,7.96),(2.02,-3.04,7.67),22,(.38,1.1,-.83),True)
+    room_view('Living',(4.25,-.46,1.38),(1.45,-2.26,1.21),19,(.95,-.72,-1.04),True)
+    room_view('Music',(5.31,-.252,1.19),(5.66,-1.86,.79),16.5,(.5,-1.1,-1.14),True)
+    room_view('Dining',(9.94,-6.91,1.48),(5.25,-9.21,1.23),22,(-.54,1.1,-.98),True)
+    room_view('Bedroom',(10.85,-8.33,4.72),(9.1,-10.29,4.48),16.8,(-.77,1.1,-1.02),True)
+    room_view('Office',(10.91,-3.95,4.71),(8.9,-1.52,4.55),18,(-.86,-1.08,-1.15),True)
+
     for screen in bpy.data.screens:
         for area in screen.areas:
             for space in area.spaces:
@@ -505,16 +610,16 @@ else:
     sc.cycles.samples=3
     sc.render.image_settings.file_format='PNG'
     sc.render.image_settings.compression=9
-    frames=tmp/'flight-R02'
+    frames=tmp/'flight-R03'
     frames.mkdir(exist_ok=True)
     count=120
     for i in (range(count) if '--check' not in sys.argv else [0,1,60,119]):
         k=i/(count-1)
         k=k*.5+.25*(1-cos(pi*k))
-        a=radians(47+48*k)
-        d=23.45-1.65*k
+        a=radians(120-35*k)
+        d=23.45-2.2*k
         x,y=6.25+d*sin(a),-5.7+d*cos(a)
-        view((x,y,5.62-2.53*k),(6.25,-5.7,3.75),28.8+2.38*k)
+        view((x,y,3.2+18*(1-k)**1.5),(6.25,-5.7,3.65),28.4+.6*k,False)
         path=frames/f'{i:04d}.png'
         if '--resume' not in sys.argv or not path.exists():
             save_render(path)
@@ -522,4 +627,4 @@ else:
         subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','24',
                         '-i',str(frames/'%04d.png'),'-frames:v',str(count),'-an',
                         '-pix_fmt','yuv420p','-c:v','libx264','-crf','16','-movflags','+faststart',
-                        '-metadata','title=Eden Cottage R02 | East entrance and lane',str(out/'Flyby.mp4')],check=True)
+                        '-metadata','title=Eden Cottage R03 | Terrace to east gate',str(out/'Flyby.mp4')],check=True)

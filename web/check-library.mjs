@@ -24,7 +24,7 @@ const second='Window sill at 900 mm. ജനൽ';
 const reviewer='Review test';
 
 async function verifyDownloads(page){
-  const links=await page.locator('#fileList a[download], #fileList a[data-file]').evaluateAll(nodes=>
+  const links=await page.locator('#fileList a[data-file]').evaluateAll(nodes=>
     nodes.map(a=>({href:a.href,filename:a.dataset.file,download:a.hasAttribute('download')})));
   const unique=new Map();
   for(const {href,filename,download} of links){
@@ -36,6 +36,12 @@ async function verifyDownloads(page){
     if(download)unique.set(file,url);
   }
   assert.deepEqual([...unique.keys()].sort(),expected,'Downloads must cover every drawing and CAD artifact');
+  const extra=await page.locator('#fileList [data-study]').evaluateAll(nodes=>nodes.map(a=>a.href));
+  const studyNames=['index.html','index.html#gallery','index.html#rules','Takeoff-R03.csv','Design-review-R03.pdf'];
+  assert.deepEqual(extra.sort(),studyNames.map(name=>new URL('studies/'+name,origin).href).sort());
+  for(const name of ['index.html','Takeoff-R03.csv','Design-review-R03.pdf','Walls-R03.csv','Openings-R03.csv','Review.mp4']){
+    unique.set('../studies/'+name,new URL('studies/'+name+'?v=R03',origin));
+  }
   let checked=0,bytes=0;
   for(const [file,url] of unique){
     const local=join(files,file),size=statSync(local).size;
