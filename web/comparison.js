@@ -35,11 +35,13 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw}){
     if(view)goTo(view);
     sync();
     update();
-    views.find(button=>button.dataset.version===mode).focus({preventScroll:true});
+    const focus=view==='rooms'?$('places').querySelector('[data-close]'):views.find(button=>button.dataset.version===mode);
+    focus.focus({preventScroll:true});
   }
   function close(restore=true){
     list.open=false;
     tools.hidden=true;
+    if(!$('places').hidden)suspend();
     $('top').hidden=false;
     $('changes').setAttribute('aria-expanded',false);
     document.body.classList.remove('comparing');

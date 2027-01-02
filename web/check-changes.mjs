@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join,basename} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {chromium,webkit} from 'playwright';
+import {navigation} from './navigation.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const shots=join(root,'web/checks');
@@ -14,6 +15,9 @@ mkdirSync(shots,{recursive:true});
 const read=file=>readFileSync(join(root,file));
 assert(read('docs/index.html').equals(read('output/house/index.html')));
 const changes=JSON.parse(read('vincy/changes.json'));
+const expectedAreas=navigation(JSON.parse(read('vincy/r03/scene.json'))).places
+  .filter(p=>p.room).sort((a,b)=>a.level-b.level)
+  .map(p=>[p.name,(p.room.area*10.76391041671).toFixed(1)+' sq ft']);
 const temp=mkdtempSync(join(tmpdir(),'eden-comparison-'));
 const safari=process.argv.includes('--webkit');
 const browser=safari?await webkit.launch({executablePath:webkit.executablePath()}):
@@ -26,6 +30,11 @@ try{
   const loc=id=>page.locator('#'+id);
   const shot=name=>page.screenshot({path:join(shots,name+(safari?'-webkit':'')+'.png')});
   const pressed=selector=>page.getAttribute(selector,'aria-pressed');
+  const verifyAreas=async()=>{
+    const areas=await page.locator('#placeList button span').evaluateAll(labels=>
+      labels.map(el=>[el.parentElement.firstChild.textContent,el.textContent]));
+    assert.deepEqual(areas,expectedAreas);
+  };
   const reachable=async selector=>assert(await page.locator(selector).evaluate(el=>{
     const r=el.getBoundingClientRect();
     return r.width>0&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -37,6 +46,9 @@ try{
   assert.match(await page.textContent('#brand p'),/Concept R03/);
   await reachable('#changes');
   await shot('changes-entry');
+  await loc('rooms').click();
+  await verifyAreas();
+  await page.keyboard.press('Escape');
   await loc('changes').click();
   assert.equal(await pressed('[data-version="split"]'),'true');
   assert.equal(await loc('sameDesign').isVisible(),!changes.length);
@@ -67,6 +79,14 @@ try{
     await loc('changes').click();
   }
   await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'#changes/rooms');
+  await loc('places').waitFor();
+  await reachable('#places [data-close]');
+  await verifyAreas();
+  await shot('sqft-phone');
+  await page.keyboard.press('Escape');
+  assert(await loc('places').isHidden());
+  assert.notEqual(new URL(page.url()).hash,'#changes/rooms');
   await page.goto(url+'#changes/walk/kitchen');
   await page.waitForFunction(()=>document.getElementById('where').textContent==='Kitchen');
   assert.equal(await pressed('#walk'),'true');
@@ -83,10 +103,17 @@ try{
   await shot('changes-entry-phone');
   for(const id of ['downloads','changes','feedback'])await reachable('#'+id);
   await loc('changes').tap();
+  await page.locator('#revisions summary').tap();
+  await loc('revisionList').getByRole('button',{name:/Room areas in square feet/}).tap();
+  await loc('places').waitFor();
+  assert.equal(new URL(page.url()).hash,'#changes/rooms');
   await page.locator('[data-version="vincy"]').tap();
   assert.equal(await pressed('[data-version="vincy"]'),'true');
+  await verifyAreas();
   await loc('endCompare').tap();
   assert(await loc('compareTools').isHidden());
+  assert(await loc('places').isHidden());
+  console.log('Checked '+expectedAreas.length+' room areas in square feet on all levels.');
   console.log('Desktop and phone controls, divider, deep links, layers and room continuity passed.');
 
   // Tint both sides of the facade in a temporary proposal. Verify actual

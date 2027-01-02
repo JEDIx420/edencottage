@@ -57,6 +57,7 @@ function start(){
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
   let player,orbit,goal,northUp=false,feedback;
   function destination(){
+    if(!$('places').hidden)return 'rooms';
     if(walking&&player.preset)return walkSlug(player.preset.name);
     if(xray)return hiddenLayers.has('offset')?'xray':'offsets';
     if(level>=0)return floorViews[level];
@@ -123,10 +124,12 @@ function start(){
     dirty=true;
   };
   function closeMenu(){
+    const roomsOpen=!$('places').hidden;
     $('places').hidden=true;
     $('rooms').setAttribute('aria-expanded',false);
     $('hint').style.visibility='';
     $('guide').close();
+    if(roomsOpen&&compare.active)compare.sync();
   }
   function stop(){
     if(tour!==-1){tour=-1;showStates();}
@@ -186,12 +189,14 @@ function start(){
     visit(nav.places[tour]);
     if(!reduced)player.yaw-=.22;
   }
+  // Keep the model in metres and convert the full area before rounding for display.
+  const roomArea=m2=>(m2 / 0.3048**2).toFixed(1)+' sq ft';
   for(let l=0;l<=2;l++){
     const title=document.createElement('h3');title.textContent=levelNames[l];$('placeList').append(title);
     for(const v of nav.places.filter(p=>p.level===l)){
       const b=document.createElement('button');
       b.textContent=v.name;
-      if(v.room){const a=document.createElement('span');a.textContent=v.room.area.toFixed(1)+' m²';b.append(a);}
+      if(v.room){const a=document.createElement('span');a.textContent=roomArea(v.room.area);b.append(a);}
       b.onclick=()=>{stop();visit(v);};
       $('placeList').append(b);
     }
@@ -224,15 +229,16 @@ function start(){
     clearTimeout(feedback);
     feedback=setTimeout(()=>compass.classList.remove('feedback'),1450);
   };
-  $('rooms').onclick=()=>{
+  function openRooms(){
     stop();
-    if(!$('places').hidden)return closeMenu();
     $('places').hidden=false;
     $('hint').style.visibility='hidden';
     $('rooms').setAttribute('aria-expanded',true);
     const heading=$('places').querySelectorAll('h3')[Math.max(level,0)];
     $('placeList').scrollTop=heading.offsetTop-$('placeList').offsetTop-8;
-  };
+    if(compare.active)compare.sync();
+  }
+  $('rooms').onclick=()=>$('places').hidden?openRooms():closeMenu();
   $('help').onclick=()=>{stop();closeMenu();dropKeys();$('guide').showModal();};
   all('[data-close]').forEach(b=>b.onclick=closeMenu);
   $('guide').onclick=e=>{if(e.target===$('guide')&&(e.offsetX<0||e.offsetX>e.target.clientWidth||e.offsetY<0||e.offsetY>e.target.clientHeight))closeMenu();};
@@ -431,6 +437,7 @@ function start(){
   }
   addEventListener('resize',resize);
   function goTo(slug){
+    if(slug==='rooms')return openRooms();
     const floor=floorViews.indexOf(slug);
     if(floor>=0){xray=false;orbitAt(floor,true,true);}
     if(slug==='exterior'){xray=false;orbitAt(-1,true);}

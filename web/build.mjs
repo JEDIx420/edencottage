@@ -20,7 +20,7 @@ const workingOffsets=JSON.parse(read('../docs/studies/offsets.json'));
 const distinct=JSON.stringify(scene)!==JSON.stringify(baseline) ||
   JSON.stringify(workingOffsets)!==JSON.stringify(offsets);
 const changes=JSON.parse(read('../vincy/changes.json'));
-const targets=new Set(['exterior','site','ground','first','roof','xray','offsets',
+const targets=new Set(['exterior','site','ground','first','roof','xray','offsets','rooms',
   ...navigation(structuredClone(baseline)).places.map(p=>walkSlug(p.name)),
   ...navigation(structuredClone(scene)).places.map(p=>walkSlug(p.name))]);
 if(!Array.isArray(changes)||changes.some(c=>!c||typeof c.title!=='string'||!c.title.trim()||

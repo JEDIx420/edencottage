@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "title": "Room areas in square feet",
+    "detail": "Open Rooms to see areas in sq ft on all three levels. The layout is unchanged.",
+    "view": "rooms"
+  }
+]
