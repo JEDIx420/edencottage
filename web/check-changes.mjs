@@ -171,6 +171,7 @@ try{
   mkdirSync(join(temp,'docs/current'));
   mkdirSync(join(temp,'output/house'),{recursive:true});
   writeFileSync(join(temp,'output/house/scene.json'),read('vincy/accepted/scene.json'));
+  writeFileSync(join(temp,'output/house/services.json'),read('output/house/services.json'));
   const fixture=JSON.parse(read('vincy/accepted/scene.json'));
   for(const name of Object.keys(fixture.materials))fixture.materials[name]='#ab1842';
   fixture.materials.wall='#ab1842';

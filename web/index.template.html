@@ -58,19 +58,33 @@
   <button id="xray" aria-pressed="false" aria-controls="layers" title="Inspect building layers"><i data-icon="xray"></i>X-ray</button>
 </nav>
 <aside id="layers" class="bar" hidden>
-  <button id="layersToggle" aria-expanded="true" aria-controls="switches">Architectural X-ray<i data-icon="up"></i></button>
+  <button id="layersToggle" aria-expanded="true" aria-controls="switches">X-ray layers<i data-icon="up"></i></button>
+  <div id="layerMode" role="group" aria-label="Layer catalogue">
+    <button id="buildingMode" aria-pressed="true">Building</button>
+    <button id="serviceMode" aria-pressed="false">Services</button>
+  </div>
   <div id="switches">
     <button data-layer="wall" style="--dot:#20756e">Walls</button>
     <button data-layer="slab" style="--dot:#426078">Slabs</button>
     <button data-layer="stair" style="--dot:#c46228">Stairs</button>
     <button data-layer="solar" style="--dot:#967123">Solar</button>
     <button data-layer="porch" style="--dot:#686169">Carport</button>
-    <button data-layer="tank" style="--dot:#258896">Tank</button>
+    <button data-layer="tank" style="--dot:#258896">Water tank</button>
+    <button data-layer="septic" style="--dot:#94421d">Septic tank</button>
     <button data-layer="offset" style="--dot:#cd2546">Wall offsets</button>
   </div>
+  <div id="networks" hidden></div>
+  <div class="extraLayers">
+    <button id="allSystems" hidden>Show all</button>
+    <button id="onlySystem" hidden>Isolate</button>
+    <button id="septicFocus">Find septic</button>
+    <button id="layerFit">Fit view</button>
+  </div>
+  <small id="routeNote" aria-live="polite"></small>
   <small id="offsetNote" hidden>Pink marks upper wall axes outside the walls below. Check the load path.</small>
-  <small>Structural frame and foundations pending engineering.</small>
+  <small id="hold">Study only · Frame and foundations pending.</small>
   <a data-study="index.html#materials" target="_blank" rel="noopener">Materials &amp; quantities ↗</a>
+  <a data-page="current/checks.html" target="_blank" rel="noopener">Setbacks &amp; site review ↗</a>
 </aside>
 <div id="map"  class="bar">
   <div id="mapText"><b id="where"></b><small id="location"></small></div>
@@ -84,6 +98,7 @@
   </span>
   <span id="northTip" role="tooltip">North-up view</span>
 </button>
+<button id="recover" hidden class="bar" title="Fit current view" aria-label="Fit current view">Fit</button>
 <div id="zoom" class="bar">
   <button id="closer" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
   <button id="farther" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
@@ -96,6 +111,7 @@
     <hr>
     <button id="rooms" aria-expanded="false" aria-controls="places"><i data-icon="grid"></i>Rooms<i data-icon="up"></i></button>
     <hr>
+    <a id="plans" data-page="lines/" title="Plans, elevations and section"><i data-icon="drawing"></i>Plans</a>
     <button id="reset" title="Reset view" aria-label="Reset to exterior"><i data-icon="reset"></i></button>
   </nav>
 </div>
@@ -107,11 +123,12 @@
   <div class="paneHeader"><h2>Explore Eden</h2><button data-close aria-label="Close help"><i data-icon="close"></i></button></div>
   <p><b>Orbit</b> Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or the right mouse button to move the focus. Tap the compass to see the selected level from above with north at the top. Drag to resume orbiting.</p>
   <p><b>Levels</b> Choose a floor to lift the roof and see the rooms below. Tap a room label to enter or use the tag button to hide labels. Select All to view the whole house.</p>
-  <p><b>X-ray</b> Inspect the actual walls, slabs, stairs, solar rack, carport and tank envelope. Tap a material layer to hide it. The engineering frame is pending design.</p>
+  <p><b>X-ray</b> Switch between Building and Services. Combine layers or isolate one system, then pick a route or point to identify it. Find septic shows the north septic option. Select Fit view to recenter. Routes and capacities require engineering.</p>
   <p><b>Changes</b> Compare the current house with Vincy’s next proposal. Open the change list to see what was accepted. Closing Changes returns to the current house.</p>
   <p><b>Walk</b> Drag to look around. Move with the joystick, arrow keys or W A S D. Doors open in this mode. Use the stairs or jump to a floor.</p>
   <p><b>Rooms</b> Visit a particular space at eye level. The arrow on the map shows where you’re looking.</p>
   <p><b>Guided tour</b> The tour moves through the main rooms. Press Stop or drag at any time to explore at your own pace.</p>
+  <p><b>Plans</b> Open line drawings for the site, each floor, four façades and the section. Measure between two points. Use Fit to reset the drawing.</p>
   <p><b>Downloads</b> Get PDFs, JPEGs and editable project files. In Review sheets, pin notes to the drawings, then choose Feedback to send them privately or keep a marked PDF.</p>
   <small>Concept for family review. Dimensions and site assumptions need professional verification before construction.</small>
 </dialog>

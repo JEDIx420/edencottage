@@ -4,7 +4,7 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 
 ## Compare designs
 
-The regular tour opens V03. [Changes](https://jedix420.github.io/edencottage/#changes) compares that accepted design on the left with [Vincy’s working proposal](https://jedix420.github.io/edencottage/#changes/vincy/first) on the right. After promotion both sides match until more work is added. Use the change count to see accepted and pending items, or [compare R03 and V03](https://jedix420.github.io/edencottage/r03.html#changes) in the archive. Closing Changes restores the current design. See the [revision workflow](../vincy/README.md).
+The regular tour opens V03. The current V04 alternative adjusts the fixed frontage, drying yard, guards and rain storage. [Changes](https://jedix420.github.io/edencottage/#changes) compares that accepted design on the left with [Vincy’s working proposal](https://jedix420.github.io/edencottage/#changes/vincy/first) on the right. After promotion both sides match until more work is added. Use the change count to see accepted and pending items, or [compare R03 and V03](https://jedix420.github.io/edencottage/r03.html#changes) in the archive. Closing Changes restores the current design. See the [revision workflow](../vincy/README.md).
 
 In Vincy Design, **Close curtains** previews blackout drapes and short blinds throughout the house except in bathrooms. **Open curtains** restores the view. Walk toward the [kitchen partition](https://jedix420.github.io/edencottage/#changes/vincy/walk/dining-slider) to see the glass slide toward the fridge. The [automatic vehicle gate](https://jedix420.github.io/edencottage/#changes/vincy/walk/vehicle-gate) has an Open gate preview in place of the curtain control. These controls affect the proposal only.
 
@@ -17,9 +17,13 @@ In Vincy Design, **Close curtains** previews blackout drapes and short blinds th
 - Walk from **East gate** through the pedestrian gate and foyer, continue west past the stair and turn north toward Living. Exterior destinations include the carport, tank access, chicken run and pond. Use the compass in the All view to see the entire property.
 - Start Guided tour for a sequence of room views. Drag or press Stop to explore on your own. The circular arrow resets the exterior.
 
-- Select **X-ray** to turn individual parts on and off. **Wall offsets** compares upper axes with the floor below. The layers panel folds for small screens. Select **Reset** to return to the finished building.
+- Select **X-ray** to turn individual parts on and off. **Wall offsets** compares upper axes with the floor below. Choose **Services** for electrical, cold and hot water, sanitary, rain and AC routes. The layers panel folds for small screens. Select **Find septic** to inspect the north lawn option. The individual network links are #power, #cold, #hot, #waste, #rain and #ac. These overlays reference V03 only, including during comparisons. A point or line can be picked to read the label. Use **Fit view** after panning to frame the enabled routes. In normal orbit a Fit shortcut appears after a pan or zoom. Select **Reset** to return to the finished building.
 - From Downloads, open the energy calculator, planning review, quantities or family film. These are part of the same website. The solar calculation stays in the browser.
 - Five chickens walk and peck in the rear garden. Reduced-motion settings keep the flock still. The static render exports retain a single pose.
+
+## Line drawings
+
+Open [Plans](https://jedix420.github.io/edencottage/lines/) to choose a plan, elevation, section or entry detail. Select the ruler and pick two points. Snap is on by default. Units include millimetres, metres and feet with inches. Measurements refer to the drawing geometry. Use the CAD dimensions for design work and verify with a survey. The review shortcut brings a marked point to the matching V03 sheet. Zoom and pan on the canvas stay separate from browser page gestures.
 
 ## Drawing review
 
@@ -57,6 +61,6 @@ To test downloads, serve the site locally in one terminal.
 python3 -m http.server --bind 127.0.0.1 --directory docs 8341
 ```
 
-In a second terminal, run `node web/check-library.mjs`. It compares the 23 drawing and model downloads and six review resources with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
+In a second terminal, run `node web/check-library.mjs`. It compares the 25 drawing and model downloads and seven review resources with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
 
 The visualization keeps plan coordinates in metres. Site context, planting, textures, light and furniture are illustrative. Walk mode checks walls, openings, guards and major furniture, including sofas and dining chairs. Decorative items and vegetation remain illustrative. A professional should check clearances and accessibility separately. Three.js and font license texts are embedded in the HTML.

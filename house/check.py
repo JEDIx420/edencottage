@@ -58,7 +58,12 @@ for f in [out/'Eden-Cottage.usdz',web/f'Engineering-{version}.zip',web/f'Plans-J
         assert z.testzip() is None
         if f.parent==web:
             for n in z.namelist():
-                if n!='README.txt':assert z.read(n)==(web/n).read_bytes(),n
+                if n!='README.txt':
+                    base=out if n.endswith('.json') else root/'house' if n.endswith('.md') else web
+                    assert z.read(n)==(base/n).read_bytes(),n
+assert len(PdfReader(web/'Coordination-V03.pdf').pages)==5
+with ZipFile(web/'Engineering-V03.zip') as z:
+    assert {'Services-V03.dxf','Coordination-V03.pdf','kmbr-v03.md','services.json','kmbr-v03.json'}<=set(z.namelist())
 for directory in (out,web):
     for f in directory.rglob('*'):
         if f.is_file() and not f.name.endswith('.blend1'):

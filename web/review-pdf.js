@@ -224,7 +224,7 @@ export async function makeReviewPDF({notes, author, base}) {
     document.fonts.load('800 10px Manrope')
   ]);
   for (const [id,entries] of groups) {
-    const response = await fetch(new URL(id+'.pdf?v='+__REVISION__,base), {credentials:'omit',referrerPolicy:'no-referrer'});
+    const response = await fetch(new URL(id+'.pdf?v='+__REVISION__+'-services',base), {credentials:'omit',referrerPolicy:'no-referrer'});
     if (!response.ok) throw new Error('Could not load '+id+'. Check your connection and try again.');
     const source = await PDFDocument.load(await response.arrayBuffer());
     if (source.getPageCount()!==1 || source.getPage(0).getRotation().angle!==0) {

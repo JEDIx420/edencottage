@@ -86,7 +86,7 @@ export function comparison({changes,approved,revision,distinct,suspend,goTo,dest
     entries.append(item);
   }
   if(changes.length){
-    heading('Proposed by Vincy');
+    heading('Proposed for review'+(distinct?' · '+__VINCY__.model.revision:''));
     for(const change of changes)add(change,'vincy');
   }else if(!distinct)heading('No pending edits. Both views show '+revision+'.');
   const archive=document.createElement('a');

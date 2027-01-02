@@ -2,6 +2,10 @@
 
 The [standard tour](https://jedix420.github.io/edencottage/) and [published drawings](https://jedix420.github.io/edencottage/#downloads) use Vincy’s accepted courtyard house, V03. The [Changes panel](https://jedix420.github.io/edencottage/#changes) stays available for the next proposal. [R03 and its comparison with V03](https://jedix420.github.io/edencottage/r03.html#changes) remain in the archive.
 
+## V04 proposal
+
+[Compare the frontage](https://jedix420.github.io/edencottage/#changes/exterior) and [check measured clearances](https://jedix420.github.io/edencottage/current/checks.html). This study replaces the two east decks with guarded openings, shortens roof and court edges, clears the west yard, revises the entrance, raises guards and increases the dedicated rainwater allowance. Confirm surveyed boundaries and levels, street status and all approvals. The [V03 service routes](https://jedix420.github.io/edencottage/#services) and north septic reservation are provisional. Reconcile them with the selected revision before issue.
+
 ## Accepted layout · V03
 
 The accepted model includes **3,176.2 sq ft** across two storeys, including the utility, walls and stairs. The 3,141.0 sq ft base is unchanged. Counting both bay projections to their outer edges adds 35.2 sq ft. Gross areas are 1,571.4 and 1,604.8 sq ft. Usable bedroom dimensions stop at the wardrobes and exclude the bay projections and bathrooms. The courtyards, porch, open balconies, carport, drying strip and roof stair enclosure stay separate. The roof stair enclosure is about 167 sq ft.
@@ -30,7 +34,7 @@ Confirm the boundaries, setbacks, compound height, vehicle sight lines, gate saf
 
 ## Review a proposal
 
-Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or computer. Use **Current** for the standard house, **Vincy Design** for the latest working model and **Split** to drag between them. Both sides initially show V03, with the complete list of 32 accepted changes. The list links to the matching room, plan or view. As new items are added, pending edits appear first. Room measurements are in square feet. The interactive gate, cinema, room doors and curtains work in the regular tour and the comparison. Close with × or Escape to return to the accepted house.
+Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or computer. Use **Current** for the standard house, **Vincy Design** for the latest working model and **Split** to drag between them. The working V04 proposal shows the setback changes. Four pending items precede the 32 accepted V03 changes. The list links to the matching room, plan or view. As new items are added, pending edits appear first. Room measurements are in square feet. The interactive gate, cinema, room doors and curtains work in the regular tour and the comparison. Close with × or Escape to return to the accepted house.
 
 The pinned [R03 scene](r03/) is the historical input to the generator. Use the [R03 download archive](https://jedix420.github.io/edencottage/r03.html#downloads) for the previous sheets and any saved R03 pins. The original plan geometry and studies belong to that revision only.
 

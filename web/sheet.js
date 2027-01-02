@@ -70,7 +70,7 @@ export function sheetViewport(onPin) {
              : {...p, distance:1};
   }
   view.onpointerdown = e => {
-    if (e.button !== 0 || e.target.closest('.pin') || paper.hidden) return;
+    if (pointers.size>=2 || e.button !== 0 || e.target.closest('.pin') || paper.hidden) return;
     view.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,point(e));
     dragged = pointers.size>1;
@@ -85,6 +85,8 @@ export function sheetViewport(onPin) {
     const prev = gesture();
     pointers.set(e.pointerId,p);
     const next = gesture();
+    if(pointers.size===2&&(Math.min(prev.distance,next.distance)<26||
+      Math.max(prev.distance/next.distance,next.distance/prev.distance)>1.7))return;
     panZoom(next.distance/prev.distance, prev.x, prev.y, next.x-prev.x, next.y-prev.y);
   };
   view.onlostpointercapture = view.onpointercancel = view.onpointerup = e => {

@@ -7,6 +7,7 @@ const sheets = new Map([
   ['A-202','South and west elevations'], ['A-301','Stair and roof section']
 ]);
 const sets = [
+  ['Coordination-V03.pdf','Services & site checks','Utility diagrams and septic option · PDF'],
   ['Plans.pdf','Floor plans only','Ground, first and roof · A3 at 1:75'],
   ['Plans-JPEG-'+__REVISION__+'.zip','Floor plans as JPEGs','Three full sheets · 240 dpi'],
   ['Engineering-'+__REVISION__+'.zip','Engineering pack','PDFs, DXFs, IFC, CSV schedules and scale guide']
@@ -14,6 +15,7 @@ const sets = [
 const editable = [
   ['Plans.dxf','Floor plans','Three levels · 1:1 in millimetres'],
   ['Site-and-elevations.dxf','Site, elevations and section','Four elevations · 1:1 in millimetres'],
+  ['Services-V03.dxf','3D service routes','Separate layers · Concept only · millimetres'],
   ['Eden-Cottage.ifc','Building model','IFC4 · House and carport'],
   ['Eden-Cottage.glb','Furnished 3D model','GLB · Desktop and Android'],
   ['Eden-Cottage.usdz','Apple Quick Look','USDZ · iPhone, iPad and Mac']
@@ -58,13 +60,17 @@ export function library({svg,suspend}) {
     row.querySelector('button').onclick = () => show(id);
     $('sheetList').append(row);
   }
+  for(const link of document.querySelectorAll('[data-page]')){
+    link.href=new URL(link.dataset.page,offline?published:location.href).href;
+    if(offline){link.target='_blank';link.rel='noopener';}
+  }
   for(const link of document.querySelectorAll('[data-study]')){
     link.href=new URL(link.dataset.study,base).href;
     if (offline) {link.target='_blank';link.rel='noopener';}
   }
   for (const a of modal.querySelectorAll('[data-file]')) {
     const name = a.dataset.file;
-    a.href = base+name+'?v='+__REVISION__;
+    a.href = base+name+'?v='+__REVISION__+'-services';
     if ('open' in a.dataset || offline) {
       a.target = '_blank';
       a.rel = 'noopener';
@@ -145,10 +151,10 @@ export function library({svg,suspend}) {
     picker.value = code;
     spot = target;
     hash('#review/'+code+(target ? '/'+target.x+'/'+target.y : ''));
-    $('rawSheet').href = base+code+'.pdf?v='+__REVISION__;
+    $('rawSheet').href = base+code+'.pdf?v='+__REVISION__+'-services';
     $('review').scrollTop = 0;
     status(spot ? 'The highlighted ring marks the location in a shared note.' : '');
-    art.load(base+code+'.jpg?v='+__REVISION__,code+' · '+sheets.get(code));
+    art.load(base+code+'.jpg?v='+__REVISION__+'-services',code+' · '+sheets.get(code));
     draw();
   }
   function close() {

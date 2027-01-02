@@ -22,6 +22,7 @@ try {
   await page.click('button[type=reset]');
   await page.waitForFunction(()=>document.querySelector('#size').value==='4.71 kWp');
   await page.evaluate(()=>document.querySelectorAll('a[href^="../"]').forEach(a=>a.href='https://jedix420.github.io/edencottage/'+a.getAttribute('href').slice(3)));
+  await page.evaluate(()=>document.querySelectorAll('a[href="checks.html"]').forEach(a=>a.href='https://jedix420.github.io/edencottage/current/checks.html'));
   await page.pdf({path:fileURLToPath(new URL('Design-review-'+revision+'.pdf',path)),printBackground:true,preferCSSPageSize:true,
     displayHeaderFooter:true,headerTemplate:'<span></span>',
     footerTemplate:'<div style="margin:0 17mm;width:100%;font:9px Arial;color:#38564a;border-top:1px solid #becac1;padding-top:7px;display:flex;justify-content:space-between"><span>EDEN COTTAGE　 /　 '+revision+'　　 CONCEPT ONLY</span><span><span class="pageNumber"></span>　/　<span class="totalPages"></span></span></div>'});

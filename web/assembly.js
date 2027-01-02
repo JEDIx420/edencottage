@@ -1,4 +1,4 @@
-// Architectural layers only, all sourced from the model. No inferred frame.
+import {utilities,serviceMode} from './utilities.js';
 import * as T from 'three';
 import offsets from '../vincy/accepted/offsets.json';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -33,7 +33,7 @@ export function assembly(model,wallOffsets=offsets){
       color:new T.Color(color).multiplyScalar(.63),transparent:true,opacity:layer==='wall'?.58:.87,depthWrite:false
     }));
     mesh.renderOrder=level+2;lines.renderOrder=level+7;
-    group.add(mesh,lines);layers.push({layer,level,group});view.add(group);
+    group.add(mesh,lines);layers.push({layer,level,group,mesh,lines,opacity,lineAlpha:lines.material.opacity});view.add(group);
   }
   // A line marks where the upper centreline misses the wall footprint below.
   const accent=new T.MeshBasicMaterial({color:'#cd2546',depthTest:false,depthWrite:false,transparent:true,opacity:.93});
@@ -46,9 +46,19 @@ export function assembly(model,wallOffsets=offsets){
   const boundary=new T.LineLoop(new T.BufferGeometry().setFromPoints(model.plot.map(([x,y])=>new T.Vector3(x,-.45,y))),
     new T.LineBasicMaterial({color:'#85988b'}));
   view.add(boundary);
+  const update=utilities(view);
+  grid.material.transparent=true;
   return (cut,hidden)=>{
-    for(const {layer,level,group} of layers)
-      group.visible=(cut<0||level<=cut||cut===2)&&!hidden.has(layer);
+    const active=serviceMode(hidden);
+    grid.material.opacity=active?.39:1;
+    for(const {layer,level,group,mesh,lines,opacity,lineAlpha} of layers){
+      group.visible=!hidden.has(layer)&&(cut<0||(active?Math.max(0,Math.min(2,level))===cut:level<=cut||cut===2));
+      if(mesh){
+        mesh.material.opacity=opacity*(active?.22:1);
+        lines.material.opacity=lineAlpha*(active?.53:1);
+      }
+    }
+    update(cut,hidden);
     return view;
   };
 }

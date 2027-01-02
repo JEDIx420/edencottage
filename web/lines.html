@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f4">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Eden Cottage · Line drawings</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<aside>
+  <a id="brand" href="../" title="Return to the 3D tour">
+    <svg viewBox="0 0 42 44" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M2 38V16L22 4v34H2ZM9 38V20L29 8v30H9ZM16 38V24l20-12v26H16Z"/></svg>
+    <div>Eden Cottage<small>Line drawings · V03</small></div>
+  </a>
+  <nav aria-label="Drawing index" id="index"></nav>
+  <div id="project">
+    <a href="../current/checks.html"><i data-icon="book"></i>Setback review</a>
+    <a href="../#services"><i data-icon="services"></i>Service routes</a>
+    <a href="../current/Coordination-V03.pdf" target="_blank" rel="noopener"><i data-icon="book"></i>Coordination PDF</a>
+  </div>
+</aside>
+<main>
+  <header>
+    <a href="../" title="3D tour" aria-label="3D tour"><i data-icon="back"></i><span>3D tour</span></a>
+    <h1><span id="title"></span> <small id="code"></small></h1>
+    <label id="chooser"><span id="selected"></span><i data-icon="down"></i><select id="list" aria-label="Select drawing"></select></label>
+    <a id="review" title="Review this sheet and pin a note" aria-label="Review this sheet and pin a note"><i data-icon="note"></i><span>Review sheet</span></a>
+    <button id="downloads" aria-label="Downloads" aria-controls="files" aria-expanded="false" title="Downloads"><i data-icon="download"></i><span>Download</span><i data-icon="down"></i></button>
+  </header>
+  <section id="viewport" aria-label="Interactive vector drawing">
+    <svg id="paper" role="img" tabindex="0" aria-describedby="instructions" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg id="ink" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <g id="ruler" hidden><line/><circle r="4"/><circle r="4"/></g>
+      <circle id="magnet" r="7" hidden/>
+    </svg>
+    <div id="north" aria-hidden="true">N<svg viewBox="0 0 28 36"><path d="M14 2 3 33l11-7 11 7Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 2 3 33l11-7Z" fill="currentColor"/></svg></div>
+    <div id="status"><small id="sheet"></small><span>V03 · Concept only</span><span id="reserve" hidden>ST-01 · Septic option</span></div>
+    <div id="legend"><span id="bar"></span><span id="distance"></span></div>
+    <p id="instructions">Drag to pan · <span>Scroll or </span>pinch to zoom</p>
+    <div id="measureBar" hidden>
+      <output id="reading" aria-live="polite"></output>
+      <select id="units" aria-label="Distance unit"><option value="mm">mm</option><option value="m">m</option><option value="ft">ft + in</option></select>
+      <button id="snap" title="Snap to drawing corners" aria-label="Snap to drawing corners" aria-pressed="true"><i data-icon="snap"></i></button>
+      <button id="clear" title="Clear measurement" aria-label="Clear measurement" disabled><i data-icon="undo"></i></button>
+      <button id="end" title="Exit measure" aria-label="Exit measure"><i data-icon="close"></i></button>
+    </div>
+  </section>
+  <footer>
+    <div class="toolset">
+      <button id="out" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="minus"></i></button>
+      <button id="zoom" aria-label="Fit drawing" title="Fit drawing (0)">100%</button>
+      <button id="in" aria-label="Zoom in" title="Zoom in (+)"><i data-icon="plus"></i></button>
+      <button id="fit" aria-label="Fit to view" title="Fit to view (0)"><i data-icon="fit"></i><span>Fit</span></button>
+    </div>
+    <div class="toolset">
+      <button id="measure" aria-pressed="false" title="Measure (M)" aria-label="Measure"><i data-icon="ruler"></i><span>Measure</span></button>
+      <button id="layers" aria-expanded="false" aria-controls="options" title="Drawing layers" aria-label="Drawing layers"><i data-icon="layers"></i><span>Layers</span></button>
+      <button id="focus" aria-pressed="false" title="Focus mode (F)" aria-label="Focus mode"><i data-icon="focus"></i></button>
+    </div>
+    <button id="help" aria-label="How to use the drawings" title="How to use the drawings" aria-controls="guide" aria-expanded="false"><i data-icon="help"></i></button>
+  </footer>
+  <section class="menu" id="files" aria-label="Downloads" hidden>
+    <small id="downloadTitle"></small>
+    <a id="pdf" download><i data-icon="page"></i>Issued sheet <em>PDF</em></a>
+    <a id="cad" download><i data-icon="cad"></i>Editable drawings <em>DXF</em></a>
+    <button id="vector"><i data-icon="vector"></i>Visible layers <em>SVG</em></button>
+    <hr>
+    <a href="../current/Engineering-V03.zip?v=V03-services" download><i data-icon="box"></i>Engineering pack <em>ZIP</em></a>
+    <a href="../current/checks.html"><i data-icon="book"></i>Setback review</a>
+    <a href="../current/Coordination-V03.pdf" download><i data-icon="book"></i>Coordination <em>PDF</em></a>
+    <a href="../#downloads">All downloads <i data-icon="arrow"></i></a>
+  </section>
+  <section class="menu" id="options" aria-label="Layers" hidden>
+    <small>Visible layers</small>
+    <label><input id="dimensions" type="checkbox" checked>Dimensions</label>
+    <label><input id="labels" type="checkbox" checked>Labels</label>
+    <label><input id="furniture" type="checkbox">Furniture &amp; fixtures</label>
+    <hr><a href="../#services"><i data-icon="services"></i>View services in 3D<i data-icon="arrow"></i></a>
+  </section>
+  <section class="menu" id="guide" aria-label="How to use the drawings" hidden>
+    <small>Drawing tools</small>
+    <p>Drag or use arrow keys to pan. Pinch, scroll or use + and − to zoom. Tap Fit or press 0 to reset.</p>
+    <p>Choose Measure (M) and tap two points. For keyboard input press Enter at the centre. The ring marks a nearby corner when snap is on. Zoom in for precision.</p>
+    <p>Distances follow the published drawing scale. Use the written dimensions and confirm all measurements on site before construction.</p>
+    <p>Review sheet opens the full drawing for notes. If you measure first, it highlights the first point. Focus mode (F) hides the index. Esc closes the current tool.</p>
+  </section>
+</main>
+<!-- TEMPLATES -->
+<script>/* SCRIPT */</script>
+</body>
+</html>

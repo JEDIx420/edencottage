@@ -50,7 +50,7 @@ const notices=['three','@fontsource-variable/manrope','@fontsource/cormorant-gar
 const output=read('index.template.html')
 .replace('<!-- LIBRARY -->',()=>read('library.html'))
 .replaceAll('@@REVISION@@',revision)
-.replace('/* STYLE */',()=>read('style.css')+'\n'+read('library.css')+'\n'+read('comparison.css'))
+.replace('/* STYLE */',()=>read('style.css')+'\n'+read('library.css')+'\n'+read('comparison.css')+'\n'+read('utilities.css'))
 .replace('@@MANROPE@@',font('@fontsource-variable/manrope','manrope-latin-wght-normal'))
 .replace('@@GARAMOND@@',font('@fontsource/cormorant-garamond','cormorant-garamond-latin-600-normal'))
 .replace('/* SCRIPT */',()=>bundled.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'));

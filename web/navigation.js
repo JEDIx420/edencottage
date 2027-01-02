@@ -96,6 +96,10 @@ export function navigation(model){
       if(x>model.width&&y>=site.landing[1]&&y<=site.landing[3]){
         for(const [edge,h] of site.entrySteps)if(x<=edge)return h;
       }
+      if(site.utilitySteps&&x<0){
+        if(y>=6.33&&y<=7.68)for(const [end,z] of site.utilitySteps)if(x>=end)return z;
+        return site.grade;
+      }
       const edge=courts[1][3];
       if(y>edge&&y<edge+1.08&&x>=3.92&&x<=5.10)return -.045-.143*Math.floor((y-edge)/.36);
       if(courts.some(box=>inside(x,y,box)))return -.035;

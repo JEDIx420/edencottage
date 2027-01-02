@@ -68,12 +68,12 @@ def boundary():
     def part(n,m,x,y,z,X,Y,Z):
         B(n,m,-1,'site',x,y,z,X,Y,Z)
     for y in [6.03,8.41,14.71,21.74]:
-        part('Gate pier','basalt',14.65,y-.19,ground,14.963,y+.19,top)
-        part('Gate cap','metal',14.645,y-.20,top-.046,14.986,y+.2,top)
-        part('Sconce','night',14.96,y-.065,.70,15.003,y+.065,1.06)
-        for z in (.67,1.06):part('Wall light','glow',14.97,y-.052,z,15.002,y+.052,z+.03)
-    part('Gate canopy','metal',14.15,5.73,top-.08,15.0,8.70,top)
-    part('Gate lining','teak',14.17,5.76,top-.117,14.98,8.67,top-.08)
+        part('Gate pier','basalt',14.65,y-.19,ground,14.90,y+.19,top)
+        part('Gate cap','metal',14.645,y-.20,top-.046,14.92,y+.2,top)
+        part('Sconce','night',14.899,y-.065,.70,14.942,y+.065,1.06)
+        for z in (.67,1.06):part('Wall light','glow',14.91,y-.052,z,14.942,y+.052,z+.03)
+    part('Gate canopy','metal',14.15,5.73,top-.08,14.94,8.70,top)
+    part('Gate lining','teak',14.17,5.76,top-.117,14.92,8.67,top-.08)
     for y in [6.38,7.97]:part('Entry spot','glow',14.65,y-.05,top-.126,14.77,y+.05,top-.116)
     part('Parcel panel','teak',14.63,6.22,ground,14.73,6.82,top-.10)
     for j in range(7):
@@ -83,8 +83,8 @@ def boundary():
     # The locked retrieval door is only on the garden side.
     part('Parcel box','metal',14.26,6.265,-.10,14.848,6.775,1.045)
     part('Delivery hatch','basalt',14.849,6.28,.70,14.91,6.76,1.015)
-    part('Delivery flap','night',14.91,6.30,.754,14.94,6.74,.987)
-    part('Drop grip','brass',14.94,6.355,.893,14.983,6.69,.926)
+    part('Delivery flap','night',14.91,6.30,.754,14.921,6.74,.987)
+    part('Drop grip','brass',14.907,6.355,.893,14.95,6.69,.926)
     part('Letter slot','night',14.848,6.316,.504,14.874,6.725,.566)
     part('Collection door','basalt',14.225,6.289,-.079,14.26,6.752,.61)
     part('Collection lock','brass',14.204,6.34,.47,14.225,6.40,.537)

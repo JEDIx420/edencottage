@@ -210,9 +210,14 @@ for(const [x,y,u,v,level=0] of [[18,7.22,7.48,7.22],[7.76,5.32,7.76,-1.44],
    [4.98,10.79,3.59,10.79],[10.86,9.31,10.86,11.26],[10.86,9.31,10.86,11.26,1],
    [9.39,11.26,9.39,13.75,1],[2.08,1.44,2.08,-.96,1],[4.42,13.6,4.42,15.8],
    [2.56,10.94,2.56,9.06],[2.56,9.06,1.86,9.06],[7.42,6.50,7.42,7.62,2],[7.42,7.62,9.1,7.62,2],
-   [10.22,7.13,12.61,7.13,1],[18,18.23,12.8,18.23],[10.71,9.34,9.84,9.34,1]]){
+   [10.22,7.13,11.41,7.13,1],[18,18.23,12.8,18.23],[10.71,9.34,9.84,9.34,1]]){
   const p={x,y,level};nav.move(p,u-x,v-y);
   if(Math.hypot(p.x-u,p.y-v)>.01)failures.push('Blocked route '+[x,y,u,v]+' at '+[p.x,p.y]);
 }
+// V04 keeps the two remaining decks but stops at the two new east guards.
+for(const y of [2.1,7.13])assert(!nav.clear(12.1,y,1),'Walk through east guard');
+assert.equal(house.site.balconies.length,2);
+assert(!objects('Drying slab').length&&!objects('Drying screen').length);
+assert(objects('Handrail').filter(o=>o.category==='rail').every(o=>top(o)>1.28));
 assert.deepEqual(failures,[]);
 console.log(nav.places.length+' reachable Vincy views. Bedrooms, WCs, areas, kitchen, stairs, courtyards and services checked.');

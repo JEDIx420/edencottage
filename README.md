@@ -4,6 +4,14 @@
 
 ![The east entrance](output/house/Exterior.png)
 
+## Setbacks and services
+
+[Compare V03 and V04](https://jedix420.github.io/edencottage/#changes/exterior) · [KMBR review](https://jedix420.github.io/edencottage/current/checks.html) · [Measure line drawings](https://jedix420.github.io/edencottage/lines/) · [X-ray services](https://jedix420.github.io/edencottage/#services) · [Septic option](https://jedix420.github.io/edencottage/#septic)
+
+**Hold V03 for setback review.** The fixed east and west works leave about 1.818 m and 0.456 m. The V04 proposal increases these to 3.068 m and 1.619 m. The remaining east margin against a 3 m screen is only 68 mm. Obtain a licensed survey and Corporation confirmation before fixing the footprint. See [sources and assumptions](house/kmbr-v03.md).
+
+The [five A3 coordination sheets](docs/current/Coordination-V03.pdf) and [editable 3D services DXF](docs/current/Services-V03.dxf) show six networks on the V03 geometry. The engineering ZIP also includes JSON coordinates and the rule review. Confirm public sewer availability first. ST-01 is a possible north lawn site. Confirm domestic wells, excavation support, access, water table, drainage and treatment before selecting it. All routing and clearances require professional design and approval.
+
 ## Current design · V03
 
 Vincy’s courtyard house is the accepted concept. The [ground floor](https://jedix420.github.io/edencottage/#ground) includes a northwest bedroom, northeast living and music area, laundry, kitchen, dining and two courtyards. The [first floor](https://jedix420.github.io/edencottage/#first) has the master suite, a southwest bedroom with a projecting window seat, a family lounge and a two-person study with cinema screen. The [roof garden](https://jedix420.github.io/edencottage/#solar) retains the solar lounge.
@@ -66,6 +74,6 @@ node web/check-current.mjs
 node web/check-feedback.mjs
 ```
 
-New geometry can require corresponding changes to dimensions, captions, section cuts, camera locations and checks. The courtyard drawing scripts pin their geometric annotations to V03. Review them when preparing the next accepted issue. The earlier R03 layout, reporting and packaging scripts are retained for the archive.
+New geometry can require corresponding changes to dimensions, captions, section cuts, camera locations and checks. The courtyard drawing scripts pin their geometric annotations to V03. The publication step regenerates the V03 and V04 site study, six service networks, 3D route DXF, five coordination sheets and 11 line drawings. Update their revision checks and reconcile the measured report before promoting a new house. Review them when preparing the next accepted issue. The earlier R03 layout, reporting and packaging scripts are retained for the archive.
 
 Publish the coordinated files, including `docs/current/`, `docs/index.html` and `output/house/`, to GitHub Pages via `main`. Keep `vincy-design` in sync for the next round. Verify the deployed version, mobile controls, gallery and files. The private survey stays outside the public project.

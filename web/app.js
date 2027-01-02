@@ -1,3 +1,4 @@
+import {systems,keys,palette,identify,serviceMode,networkFit} from './utilities.js';
 import {assembly} from './assembly.js';
 import {comparison} from './comparison.js';
 import {library} from './library.js';
@@ -9,6 +10,7 @@ const model=__EDEN_SCENE__;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 const icons={
+  drawing:'M3 3h18v18H3zM3 13h6m3 0h9M13 3v5m0 3v2M9 13v8',
   compare:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 3v18M8 9l-2 3 2 3M16 9l2 3-2 3',
   arrows:'M8 7l-5 5 5 5m8-10 5 5-5 5M12 4v16',
   xray:'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10m0-20v10M2 17l10-5 10 5',
@@ -36,7 +38,7 @@ let suspend=()=>0;
 const files=$('library');
 function start(){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
-  const cam=new T.PerspectiveCamera(38,1,.035,145),issued=navigation(model);
+  const cam=new T.PerspectiveCamera(38,1,.035,245),issued=navigation(model);
   let nav=issued;
   const canvas=renderer.domElement;
   $('stage').append(canvas);
@@ -50,10 +52,37 @@ function start(){
   const floorViews=['ground','first','roof'];
   const cx=model.width/2,cy=model.depth/2;
   let xray=false;
-  const hiddenLayers=new Set(['offset']);
+  const hiddenLayers=new Set(['offset',...keys]);
+  let catalog=false,selected='power',picked='';
+  for(const {id,title} of systems){
+    const b=document.createElement('button');
+    b.textContent=title;b.dataset.layer=id;b.style.setProperty('--dot',palette[id]);
+    $('networks').append(b);
+  }
+  const other=$('switches').querySelector('[data-layer=septic]').cloneNode(true);
+  other.textContent='Septic';$('networks').append(other);
   const layerState=()=>{
+    const showing=keys.filter(k=>!hiddenLayers.has(k));
     for(const el of all('[data-layer]'))el.setAttribute('aria-pressed',!hiddenLayers.has(el.dataset.layer));
-    $('offsetNote').hidden=hiddenLayers.has('offset');
+    $('buildingMode').setAttribute('aria-pressed',!catalog);
+    $('serviceMode').setAttribute('aria-pressed',catalog);
+    $('switches').hidden=catalog;
+    $('networks').hidden=$('allSystems').hidden=$('onlySystem').hidden=!catalog;
+    $('allSystems').textContent=showing.length===keys.length?'Clear all':'Show all';
+    $('onlySystem').disabled=!showing.length;
+    $('offsetNote').hidden=catalog||hiddenLayers.has('offset');
+    const septic=featured==='septic'&&!hiddenLayers.has('septic');
+    const current=systems.find(s=>s.id===selected);
+    $('routeNote').textContent=picked||(septic?'ST-01 · North lawn, 1.51 m to boundary. Sewer, wells, levels and disposal unverified.':
+      catalog?(showing.length>1?showing.length+' systems visible · Tap a line or point to identify it.':
+        showing.length?current.note:'Select a service to trace it.'):showing.length?showing.length+' service layers on · Open Services to change.':'');
+    $('routeNote').hidden=!$('routeNote').textContent;
+    $('hold').textContent=catalog?'Proposed V03 routes · No installation details.':'Study only · Frame and foundations pending.';
+    const link=$('layers').querySelector('[data-study]');
+    link.dataset.study=catalog?'Coordination-V03.pdf':'index.html#materials';
+    link.textContent=catalog?'Services & site PDF ↗':'Materials & quantities ↗';
+    link.href=new URL(catalog?'Coordination-V03.pdf':'index.html#materials',location.protocol==='file:'?'https://jedix420.github.io/edencottage/current/':new URL('current/',location.href)).href;
+    dirty=true;
   };
   let drawn=false,gateOpen=false,gatePosition=0;
   const gate=$('gatePreview');
@@ -76,12 +105,12 @@ function start(){
   function destination(){
     if(!$('places').hidden)return 'rooms';
     if(walking&&player.preset)return walkSlug(player.preset.name);
-    if(xray)return hiddenLayers.has('offset')?'xray':'offsets';
+    if(xray)return featured==='septic'?'septic':catalog?'services':hiddenLayers.has('offset')?'xray':'offsets';
     if(level>=0)return floorViews[level];
     return northUp?'site':featured||'';
   }
   const compass=$('north');
-  const keys=new Set(),pointers=new Map(),joy={x:0,y:0};
+  const heldKeys=new Set(),pointers=new Map(),joy={x:0,y:0};
   const point=new T.Vector3();
   let hotspots;
   function buildTags(){
@@ -140,7 +169,10 @@ function start(){
     $('layers').hidden=!xray;
     $('zoom').hidden=xray;
     $('xray').setAttribute('aria-pressed',xray);
-    if(xray)$('hint').textContent='Tap a layer to hide it   ·   Drag to orbit';
+    if(xray){
+      layerState();
+      $('hint').textContent=serviceMode(hiddenLayers)?'Tap a route to identify   ·   Select a floor to isolate it':'Tap a layer to toggle   ·   Drag to orbit';
+    }
     if(compare.active)compare.sync();
     dirty=true;
   };
@@ -156,7 +188,7 @@ function start(){
     if(tour!==-1){tour=-1;showStates();}
   }
   function dropKeys(){
-    keys.clear();joy.x=joy.y=0;
+    heldKeys.clear();joy.x=joy.y=0;
     $('stick').firstElementChild.style.transform='';
   }
   function curtain(){
@@ -165,6 +197,11 @@ function start(){
   }
   function fit(l){
     const portrait=innerHeight>innerWidth;
+    if(xray&&featured==='septic'){
+      const fov=portrait?52:38;
+      return {x:4.8,y:-2.2,z:-.87,azimuth:Math.PI,pitch:1.02,
+        distance:Math.max(6.3,4.1/cam.aspect)/Math.tan(fov*Math.PI/360),fov};
+    }
     if(featured==='solar'&&l===-1&&!xray){
       const fov=portrait?56:38;
       return {x:5.92,y:6.6,z:7.09,azimuth:2.68,pitch:1.085,
@@ -195,11 +232,13 @@ function start(){
     return {x:cx,y:cy+(l===-1&&portrait?.6:-.4),z:aim,azimuth:l===-1?Math.PI-.985:Math.PI-.185,pitch,distance,fov};
   }
   function orbitAt(l,snap=false,align=false,feature=null){
+    $('recover').hidden=true;
     featured=feature;
     northUp=align;
     if(!align)compass.classList.remove('feedback');
     closeMenu();stop();dropKeys();
     const jump=walking;
+    picked='';
     walking=false;level=l;goal=fit(l);
     if(snap||jump||reduced){orbit={...goal};if(jump)curtain();}
     else goal.azimuth=orbit.azimuth+Math.atan2(Math.sin(goal.azimuth-orbit.azimuth),Math.cos(goal.azimuth-orbit.azimuth));
@@ -213,6 +252,7 @@ function start(){
   function visit(view,animate=true){
     player=pose(view);
     closeMenu();dropKeys();
+    $('recover').hidden=true;
     xray=false;walking=true;level=view.level;
 
     if(animate)curtain();
@@ -264,7 +304,7 @@ function start(){
   function select(mode){
     document.body.classList.toggle('splitting',mode==='split');
     $('brand').querySelector('p').textContent='Thirumala  ·  '+({vincy:'Vincy Design',current:'Concept '+model.revision,split:'Design comparison'})[mode];
-    $('layers').querySelector('a').textContent='Materials & quantities · '+model.revision+' ↗';
+    if(xray)layerState();
     const next=mode==='current'||!proposal?issued:workingNavigation();
     if(next!==nav){
       const scroll=$('placeList').scrollTop;
@@ -288,22 +328,57 @@ function start(){
   $('orbit').onclick=()=>orbitAt(level);
   $('walk').onclick=()=>{if(!walking)enter(Math.max(0,level));else stop();};
   $('reset').onclick=()=>{
-    hiddenLayers.clear();hiddenLayers.add('offset');layerState();
+    hiddenLayers.clear();hideServices();hiddenLayers.add('offset');catalog=false;picked='';layerState();
     xray=false;orbitAt(-1);
   };
+  const hideServices=()=>keys.forEach(key=>hiddenLayers.add(key));
+  function enable(id){
+    hideServices();
+    selected=id;hiddenLayers.delete(id);hiddenLayers.add('offset');picked='';
+  }
+  function panel(services){
+    catalog=services;picked='';
+    if(catalog&&!serviceMode(hiddenLayers))enable(selected);
+    layerState();showStates();
+  }
+  $('buildingMode').onclick=()=>panel(false);
+  $('serviceMode').onclick=()=>panel(true);
+  $('allSystems').onclick=()=>{
+    if(keys.every(k=>!hiddenLayers.has(k)))hideServices();
+    else keys.forEach(k=>hiddenLayers.delete(k));
+    picked='';showStates();
+  };
+  $('onlySystem').onclick=()=>{enable(selected);showStates();};
+  $('layerFit').onclick=()=>{
+    picked='';orbitAt(level,true,level>=0);
+    if(serviceMode(hiddenLayers)){
+      const phone=innerWidth<=760&&innerHeight>540;
+      const rect=$('layers').getBoundingClientRect();
+      const w=phone?.92:Math.max(.4,1-(rect.right+126)/innerWidth);
+      const h=phone?Math.max(.22,($('floors').getBoundingClientRect().top-rect.bottom-14)/innerHeight):Math.max(.4,1-235/innerHeight);
+      goal=networkFit(level,hiddenLayers,cam.aspect,w,h);orbit={...goal};dirty=true;
+    }
+  };
+  $('recover').onclick=()=>orbitAt(level,true,northUp,featured);
+  function septicView(){
+    xray=true;catalog=true;enable('waste');hiddenLayers.delete('septic');
+    orbitAt(0,true,false,'septic');
+  }
+  $('septicFocus').onclick=septicView;
   layerState();
   for(const button of all('[data-layer]')){
     const key=button.dataset.layer;
     button.onclick=()=>{
       if(hiddenLayers.has(key))hiddenLayers.delete(key);else hiddenLayers.add(key);
-      layerState();dirty=true;
+      picked='';
+      if(keys.includes(key))selected=hiddenLayers.has(key)?keys.find(k=>!hiddenLayers.has(k))||key:key;
+      showStates();
       if(key==='offset'&&!hiddenLayers.has(key)&&level===0)orbitAt(1);
-      if(compare.active)compare.sync();
     };
   }
   $('layersToggle').onclick=()=>{
     const folded=$('layers').classList.toggle('folded');
-    $('layersToggle').setAttribute('aria-expanded',!folded);
+    $('layersToggle').setAttribute('aria-expanded',!folded);dirty=true;
   };
   $('xray').onclick=()=>{xray=!xray;orbitAt(level);};
   compass.onclick=()=>{
@@ -332,10 +407,16 @@ function start(){
     if(walking&&l!==-1)enter(l);
     else orbitAt(l,false,!walking&&(northUp||activeModel().site.courts&&l>=0));
   });
-  function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,130);dirty=true;}
+  function zoom(scale){
+    $('recover').hidden=xray;
+    const base=fit(level).distance;
+    goal.distance=clamp(scale*goal.distance,Math.min(5.2,base*.35),Math.min(base*1.7,121));
+    dirty=true;
+  }
   $('closer').onclick=()=>zoom(.81);
   $('farther').onclick=()=>zoom(1.23);
   function pan(dx,dy){
+    $('recover').hidden=xray;
     const a=goal.azimuth,m=goal.distance*Math.tan(goal.fov*Math.PI/360)*2/innerHeight;
     goal.x=clamp(goal.x-m*(Math.cos(a)*dx+Math.sin(a)*dy),-5,20);
     goal.y=clamp(goal.y+m*(Math.sin(a)*dx-Math.cos(a)*dy),-10,34);
@@ -360,22 +441,40 @@ function start(){
   },{passive:false});
   canvas.onpointerdown=e=>{
     stop();closeMenu();canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===2||e.button===1||e.shiftKey});
+    if(pointers.size>=2)return;
+    if(pointers.size)for(const p of pointers.values())p.moved=true;
+    pointers.set(e.pointerId,{moved:pointers.size>0,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pan:e.button===2||e.button===1||e.shiftKey});
   };
   canvas.onpointermove=e=>{
     const a=pointers.get(e.pointerId);
     if(!a)return;
     const dx=e.clientX-a.x,dy=e.clientY-a.y;
-    if(pointers.size===1)drag(dx,dy,a.pan||e.shiftKey);
+    if(Math.hypot(a.x0-e.clientX,a.y0-e.clientY)>5)a.moved=true;
+    if(pointers.size===1){if(e.pointerType==='touch'&&!a.moved)return;drag(dx,dy,a.pan||e.shiftKey);}
     else if(!walking){
       const b=[...pointers.values()].find(p=>p!==a);
       const old=Math.hypot(a.x-b.x,a.y-b.y),now=Math.hypot(e.clientX-b.x,e.clientY-b.y);
-      if(now>6&&old>6)zoom(old/now);
+      if(Math.min(now,old)<26||Math.max(now/old,old/now)>1.7){a.x=e.clientX;a.y=e.clientY;return;}
+      zoom(old/now);
       pan(dx*.5,dy*.5);
     }
     a.x=e.clientX;a.y=e.clientY;
   };
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
+  canvas.onpointerup=e=>{
+    const p=pointers.get(e.pointerId);
+    pointers.delete(e.pointerId);
+    if(p&&!p.moved&&xray&&serviceMode(hiddenLayers)){
+      const hit=identify(cam,e.clientX,e.clientY,level,hiddenLayers);
+      picked='';
+      if(hit){
+        if(hit.key!=='septic')selected=hit.key;
+        picked=(systems.find(s=>s.id===hit.key)?.title||'Septic')+' · '+hit.label;
+      }
+      layerState();
+    }
+  };
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
+  canvas.ondblclick=e=>e.preventDefault();
   const stick=$('stick');
   let stickId=null;
   function stickMove(e){
@@ -406,11 +505,11 @@ function start(){
     }
     if(e.target===$('split')&&e.key.startsWith('Arrow'))return;
     if($('guide').open||e.metaKey||e.altKey||e.ctrlKey||!movement.includes(e.code))return;
-    e.preventDefault();stop();closeMenu();keys.add(e.code);
+    e.preventDefault();stop();closeMenu();heldKeys.add(e.code);
   });
-  addEventListener('keyup',e=>keys.delete(e.code));
+  addEventListener('keyup',e=>heldKeys.delete(e.code));
   addEventListener('blur',()=>{dropKeys();pointers.clear();});
-  const held=(...codes)=>Number(codes.some(code=>keys.has(code)));
+  const held=(...codes)=>Number(codes.some(code=>heldKeys.has(code)));
   function move(dt){
     const side=joy.x+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft');
     const forward=-joy.y+held('KeyW','ArrowUp')-held('KeyS','ArrowDown');
@@ -477,6 +576,14 @@ function start(){
       cam.position.set(x+distance*Math.cos(pitch)*Math.sin(azimuth),z+distance*Math.sin(pitch),y+distance*Math.cos(pitch)*Math.cos(azimuth));
       cam.lookAt(x,z,y);
     }
+    if(xray&&!$('layers').classList.contains('folded')){
+      // Keep the focus in the portion of the canvas below or beside the panel.
+      const rect=$('layers').getBoundingClientRect(),phone=innerWidth<=760&&innerHeight>540;
+      const bottom=$('floors').getBoundingClientRect().top;
+      const shiftX=phone?0:Math.max(0,(rect.right-100)/2);
+      const shiftY=phone?Math.max(0,Math.min(innerHeight*.18,(rect.bottom+bottom-innerHeight)/2)):0;
+      cam.setViewOffset(innerWidth,innerHeight,-shiftX,-shiftY,innerWidth,innerHeight);
+    }else if(cam.view?.enabled)cam.clearViewOffset();
     cam.updateProjectionMatrix();
     const fraction=proposal?compare.fraction:1;
     if(nav===issued)current.draw();
@@ -552,6 +659,13 @@ function start(){
       orbitAt(-1,true,false,activeModel().site.courts?slug:null);
     }
     if(slug==='site'){xray=false;orbitAt(-1,true,true);}
+    if(slug==='septic')return septicView();
+    if(slug==='services'||keys.includes(slug)){
+      xray=true;catalog=true;enable(slug==='services'?'power':slug);orbitAt(-1,true);
+    }
+    if(slug==='xray'||slug==='offsets'){
+      catalog=false;picked='';hideServices();hiddenLayers.add('offset');layerState();
+    }
     if(slug==='offsets'){xray=true;hiddenLayers.delete('offset');layerState();orbitAt(1,true,true);}
     if(slug==='xray'){xray=true;orbitAt(-1,true);}
     if(!slug.startsWith('walk/'))return;

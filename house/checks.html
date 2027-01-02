@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Eden Cottage · Site and services</title>
+<link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body,html,a,summary{touch-action:manipulation}body{margin:0;color:#193a33;background:#f9f8f2;font:16px/1.62 system-ui,sans-serif}nav,main{max-width:1000px;margin:auto;padding:0 clamp(16px,4vw,44px)}
+header{position:sticky;top:0;background:#193e36;color:white;z-index:3}nav{display:flex;gap:21px;white-space:nowrap;overflow:auto;font-size:14px}nav a{color:white;text-decoration:none;padding:15px 0}
+a{color:#08614f;text-underline-offset:.18em}nav a:first-child{margin-right:auto}main{padding-bottom:65px}
+h1,h2{font:400 clamp(32px,5vw,55px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:42px 0 18px}
+h2{font-size:clamp(25px,3.6vw,34px);border-top:1px solid #bdcfc8;padding-top:28px;scroll-margin-top:64px}
+main>p:first-of-type{color:#874328;font-size:14px}.table{overflow:auto;margin:21px 0}table{border-collapse:collapse;min-width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:11px 13px;border-bottom:1px solid #ccdad2;text-align:left}th{background:#e3eee7;line-height:1.35}tr:nth-child(even){background:white}
+li{margin-bottom:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:20px 0}
+.cards a{padding:16px 19px;background:white;border:1px solid #d5dfd9;border-top:3px solid var(--ink);border-radius:10px;font-size:14px;line-height:1.5;text-decoration:none;color:inherit}
+.cards b{display:block;color:var(--ink);font-size:16px;margin-bottom:9px}.cards a:hover{background:#e9f0e8}
+summary{cursor:pointer;font-weight:650}details{margin:20px 0}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.actions a{padding:11px 16px;background:#194438;color:white;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px}
+@media(max-width:520px){nav{gap:16px;font-size:13px}body{font-size:15px}td,th{padding:9px 8px;font-size:13px}.table:first-of-type table{min-width:585px}li{margin-left:-14px}}
+@media print{header,.actions{display:none}h2{break-after:avoid}tr,li{break-inside:avoid}body{font-size:10pt}}
+button{touch-action:manipulation;font:600 14px system-ui;color:inherit;border-radius:10px;cursor:pointer;border:1px solid #b7c8be;background:white;padding:11px 16px}
+button[aria-pressed=true]{background:#1a463b;color:white}
+.options{display:flex;gap:6px;margin:18px 0}.test{display:grid;grid-template-columns:1.12fr 1fr;gap:28px;align-items:center;background:white;padding:18px;border-radius:15px}
+.plate svg{display:block;width:100%}.compare small{color:#47665c}
+#reading{font:600 17px system-ui;color:#7a3922}
+@media(max-width:670px){.test{grid-template-columns:1fr;gap:15px}.plate{max-width:380px}.options{margin:8px 0}}
+</style></head><body><header><nav><a href="../">← Tour</a><a href="../lines/#site">Site plan</a><a href="#systems">Services</a><a href="../#downloads">Downloads</a></nav></header>
+<main>@@BODY@@
+<h2 id="systems">Trace the service routes</h2>
+<p>Choose a system to see its route through the V03 house. In X-ray, select a floor to isolate it. Tap a line or marker to identify it. The V04 proposal changes exterior details and still needs a separate services review.</p>
+<div class="cards">@@CARDS@@</div>
+<div class="actions"><a href="Services-V03.dxf" download>3D services DXF ↓</a><a href="Coordination-V03.pdf">Coordination PDF</a><a href="../#feedback">Send feedback</a></div>
+<details open><summary>What the routes assume</summary><ul>@@NOTES@@</ul></details><details><summary>Further references</summary><ul>@@REFS@@</ul></details>
+</main><script>
+const el=id=>document.getElementById(id),result=el('reading'),proposal=result.textContent;
+for(const id of ['show3','show4'])el(id).onclick=()=>{
+  const after=id==='show4';
+  for(const key of ['show3','show4'])el(key).setAttribute('aria-pressed',id===key);
+  el('before').setAttribute('visibility',after?'hidden':'visible');
+  el('after').setAttribute('visibility',after?'visible':'hidden');
+  result.textContent=after?proposal:result.dataset.before;
+};
+</script></body></html>

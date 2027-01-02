@@ -1,5 +1,6 @@
 """Issue A3 concept drawings. Generate coordinated hidden-line elevations, section and site CAD."""
 from pathlib import Path
+from site_options import SEPTIC
 from collections import defaultdict
 from math import hypot, atan2, degrees, cos, sin, radians, pi
 import json
@@ -52,7 +53,7 @@ m=cad.modelspace()
 for pre in ('SITE','NORTH','EAST','SOUTH','WEST','CUT'):
     for k,color,lw in [('PROFILE',7,35),('GLAZING',141,18),('SCREEN',32,20),('NOTES',7,18),('LEVEL',154,18),('CUT',7,50),('GROUND',92,15),('PV',153,25)]:
         cad.layers.add(pre+'-'+k,color=color,lineweight=lw)
-for name,c in [('BOUNDARY',7),('GATE',32),('ACCESS',32),('TANK',141),('POULTRY',34),('POND',151)]:
+for name,c in [('BOUNDARY',7),('GATE',32),('ACCESS',32),('TANK',141),('SEPTIC',32),('POULTRY',34),('POND',151)]:
     cad.layers.add('SITE-'+name,color=c,lineweight=25)
 def elept(p):return (round((offset+p[0])*1000,3),round(p[1]*1000,3))
 def pol(points,pre,layer='PROFILE',closed=True,dashed=False):
@@ -182,7 +183,7 @@ def site():
         m.add_linear_dim(elept((lane+1.01,-a)),elept((14.8,-b)),elept((14.8,-a)),
                          angle=90,dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
     parking=Polygon(footprint(next(o for o in s['objects'] if o['name']=='Carport roof'))).bounds
-    for x1,y1,x2,y2 in [parking]+[s['site'][key] for key in ('tank','run','coop','pond')]:
+    for x1,y1,x2,y2 in [parking, SEPTIC]+[s['site'][key] for key in ('tank','run','coop','pond')]:
         m.add_linear_dim(elept((x1,-y2-.55)),elept((x1,-y2)),elept((x2,-y2)),
                          dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
         m.add_linear_dim(elept((x1-.55,-y2)),elept((x1,-y2)),elept((x1,-y1)),
@@ -254,9 +255,11 @@ def site():
     lbl(7.32,23.75,'SOUTH GARDEN',8.2,'Bold',SEA)
     lbl(lane+1.64,18.21,'6.65 m gate',8.3,'Bold',CLAY,90)
     txt('SITE',(5.9,-39.2),'EDEN COTTAGE   /   S-01   /   V03   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION',318)
-    lbl(3.35,-3.36,'Reported fall',8.2,'Sans',CLAY)
-    shape([(1.14,-2.91),(5.61,-2.91)],None,CLAY,.31,'LEVEL',False)
-    shape([(5.68,-2.91),(5.11,-3.2),(5.11,-2.62)],CLAY,CLAY,.22,'LEVEL')
+    shape(rectangle(*SEPTIC),'#FAE9D9',CLAY,.28,'SEPTIC',True,[.95,.48])
+    lbl(4.80,-2.35,'ST-01',7.7,'Bold',CLAY)
+    lbl(1.39,-3.20,'Fall',8.1,'Sans',CLAY)
+    shape([(.05,-2.62),(2.71,-2.62)],None,CLAY,.29,'LEVEL',False)
+    shape([(2.81,-2.62),(2.26,-2.88),(2.26,-2.36)],CLAY,CLAY,.22,'LEVEL')
     shape([(12.1,18.23),(13.1,17.82),(13.1,18.64)],CLAY,CLAY,.13,'ACCESS')
     shape([(13.1,18.23),(15.9,18.23)],None,CLAY,.39,'ACCESS',False)
     # Inward references are to the main external wall faces, not canopies.
@@ -273,13 +276,13 @@ def site():
     prose(305,65,'The outline fits the four lengths and 6.07 ares. Survey bearings, lane rights and levels remain unverified.',98,11.6,5.3)
     label(305,87,'HOUSE RECTANGLE TO PLOT EDGES    /    m',9.4,'Bold',CLAY)
     label(305,96,'    '.join(clearances),11.6,'Bold',SEA)
-    prose(305,105,'Shortest distances to assumed edges, excluding projections, carport and outbuildings. Check all setbacks locally.',98,11,5)
+    prose(305,105,'Main walls only. East loggia reaches within 1.82 m of the lane. Hold for survey and setback review. See the V04 alternative.',98,11,5)
     rule(187,130,405,130)
     for i,(title,body) in enumerate([
         ('From lane to foyer','Leave 1.40 m for the walk gate beside the fixed parcel drop. Its centre shifts 300 mm south of the main door axis. Check the inward gate swing, access levels and vehicle turns from the lane.'),
-        ('Water storage','The 3.50 × 5.00 m tank zone west of parking sits clear of both car paths. Keep both hatches accessible. Reserve 5,000 L for rainwater provisionally. Check total storage, separate uses, filtration, soil, support, overflow and drainage.'),
+        ('Water storage','The 3.50 × 5.00 m tank zone west of parking sits clear of both car paths. Keep both hatches accessible. Review the 5,000 L rain allowance against counted cover. V04 proposes 6,500 L. Separate domestic water and check soil, support and drainage.'),
         ('Pond and poultry garden',f'The run and pond share a garden path. The pond guard starts {s["site"]["pondGuard"][0]-run[2]:.2f} m east of the run. Keep the barriers independent and plan cleaning access. Direct poultry runoff away from the pond.'),
-        ('Boundary and drainage','The 2.286 m wall links both gates. Check the wall, foundations and lane visibility with the local team. The site reportedly falls east. The slope, retaining needs and outlet levels remain unverified.')]):
+        ('ST-01    /    Septic option','Reserve 2.80 × 1.50 m in the north lawn only if sewer service is unavailable. Verify wells within and beyond the plot, ground levels, foundations, servicing and effluent disposal before siting. The reported eastward fall is unmeasured.')]):
         x=187+115*(i%2);y=140+66*(i//2)
         label(x,y,title,15.2,'Title',INK)
         prose(x,y+10,body,102,11.55,5.5)
