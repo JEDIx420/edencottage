@@ -4,6 +4,7 @@ Metres from the original NW corner, x east and y south. R03 stays immutable.
 import json
 from math import sin, cos, pi, hypot, atan2
 from random import Random
+from vincy_air import WEST, add_louvres
 from vincy_site import boundary, screen
 from design import base, S, palette, objects, rooms, walls, plants, B, J, H, D, T, W, O, V, floor
 
@@ -15,7 +16,7 @@ palette.update(wall='F6EEDC', ivory='F1E9DA', ceiling='FFF9F0', limestone='C9BBA
                shale='8A7A66', clayTile='A95B38', cashmere='C9B9A3', mirror='C4CCC6', wood='BE8353', bamboo='C7A574', bambooDark='95845A', plaster='F5EDE1',
                basalt='585651', cream='FFF5DC', ochre='C8844B', olive='65755C', brass='AD874E',
                drape='AB9076', linen='E8DAC2', walnut='754934', teak='B47647', ash='AEABA0', paving='D2C5B3')
-S.update(revision='V04',depth=12.50,site=original['site'],solar=original['solar'],
+S.update(revision='V05',depth=12.50,site=original['site'],solar=original['solar'],
          materials={key:'#'+value for key,value in palette.items()})
 site=S['site']
 ft=.3048
@@ -110,8 +111,11 @@ outside=dict(t=.2,mat='plaster')
 # North-facing bench window below the master's own open loggia.
 H(0,.1,0,11.8,W(.78,3.04,.57),W(4.99,1.03,1.66,2.46),T(7.28,3.78),**outside)
 H(1,.1,0,11.8,T(1.08,2.81),W(5.41,.91,.86),W(7.26,3.87,.44),**outside)
-J(0,.1,.2,12.30,D(6.32,1,1),W(7.48,.73,1.52,2.52),W(10.22,.94,1.13),**outside)
-J(1,.1,.2,12.30,W(5.98,1.06,1.62,2.49),**outside)
+def west_air(i):
+    vent=WEST[i]
+    return dict(W(vent['start']-.2,vent['end']-vent['start'],vent['sill'],vent['head']),air=True)
+J(0,.1,.2,12.30,west_air(0),D(6.32,1,1),W(7.48,.73,1.52,2.52),W(10.22,.94,1.13),**outside)
+J(1,.1,.2,12.30,west_air(1),west_air(2),W(5.98,1.06,1.62,2.49),**outside)
 H(0,12.4,0,11.8,W(1.05,1.26,1.14),T(5.43,3.62),W(10.57,.86,1.65,2.46),**outside)
 H(1,12.4,0,11.8,W(1.28,2.90,.57),W(6.34,.93,1.62,2.46),T(8.24,1.84),W(10.57,.86,1.65,2.46),**outside)
 # East-facing porch is tucked under the upper floor. Door and gate stay on axis.
@@ -437,12 +441,21 @@ def built_in(l,x,y,length,west=False):
     def panel(name,mat,u,d,w,depth,z,h):
         if west:F(name,mat,l,x+two-d-depth,y+u,depth,w,h,z)
         else:F(name,mat,l,x+u,y+d,w,depth,h,z)
-    panel('Wardrobe','walnut',0,0,length,two,0,3.1)
+    if west:
+        duct,=[w for w in WEST if w['level']==l and y<w['start']<w['end']<y+length]
+        left,right=duct['start']-y,duct['end']-y
+        low,high=duct['sill'],duct['head']
+        panel('Wardrobe','walnut',0,0,length,two,0,low)
+        for start,end,z in ((0,left,low),(left,right,high),(right,length,low)):
+            panel('Loft carcass','walnut',start,0,end-start,two,z,3.1-z)
+    else:
+        panel('Wardrobe','walnut',0,0,length,two,0,3.1)
     count=round(length/.72)
     span=length/count
     for j in range(count):
         a=j*span
-        for z,h in ((0,2.35),(2.36,.74)):
+        loft=high if west and left<a+span/2<right else 2.36
+        for z,h in ((0,2.35),(loft,3.1-loft)):
             panel('Joinery','oak' if j%2 else 'teak',a+.004,-.009,span-.008,.01,z,h)
         u=a+(span-.056 if j%2==0 else .036)
         panel('Recessed pull','walnut',u,-.014,.024,.006,.74,1.03)
@@ -659,7 +672,7 @@ V(0,'Foyer',10.04,7.94,8.99,6.10,1.55,1.14)
 V(0,'Living',7.78,4.99,10.91,3.23,1.52,1.02)
 V(0,'North courtyard',7.01,-.98,11.31,-1.85,1.45,1.03)
 V(0,'Music nook',5.78,5.53,5.67,2.83,1.50,1.37)
-V(0,'Bedroom 1',3.82,4.15,.68,2.43,1.57,.94)
+V(0,'Bedroom 1',3.42,1.46,.18,3.57,1.57,1.55)
 V(0,'Fitted wardrobe',2.7,.88,2.55,4.74,1.52,1.30)
 V(0,'North window seat',2.94,2.61,2.16,.17,1.43,.93)
 V(0,'Bath 1',4.31,.69,6.01,1.28,1.48,.90)
@@ -679,10 +692,10 @@ V(0,'Pond court',6.22,22,5.93,27.8,1.13,-.28)
 V(1,'Family lounge',5.95,4.46,9.84,2.19,1.57,1.12)
 V(1,'East window',11.33,1.52,12.32,4.13,1.56,1.02)
 V(1,'Master bedroom',1.41,5.11,3.86,2.00,1.58,1.03)
-V(1,'Master storage',3.86,4.17,.98,2.52,1.58,1.31)
+V(1,'Master storage',3.86,4.17,.82,4.18,1.58,2.02)
 V(1,'Master balcony',.88,-.59,4.01,-1.24,1.56,1.04)
 V(1,'Master bath',1.77,5.51,1.67,7.41,1.49,.88)
-V(1,'Bedroom 3',5.28,10.88,2.86,9.17,1.58,1.03)
+V(1,'Bedroom 3',5.28,10.88,.82,10.35,1.58,1.99)
 V(1,'South window seat',4.48,10.12,2.71,12.32,1.49,.97)
 V(1,'Bath 3',5.64,10.35,7.26,10.98,1.48,.90)
 V(1,'Office / theatre',10.97,7.45,8.26,9.48,1.55,1.11)
@@ -719,7 +732,8 @@ V(1,'Home library',6.69,3.51,5.92,5.50,1.52,1.32)
 V(1,'Projector wall',9.15,2.56,5.19,1.99,1.49,1.43)
 V(1,'Work bays',9.89,11.43,8.29,9.12,1.48,1.12)
 
-# A room-side blackout treatment for every non-bathroom opening.
+add_louvres(S,B)
+# Blackout treatments clear the sealed, independently closable west vents.
 # Fit short blinds at sinks and above seats so fabric clears work surfaces.
 S['correspondence'].update({'East window':'East balcony','Office window':'Porch balcony'})
 S['curtains']=[]
@@ -728,7 +742,7 @@ for wall in walls:
     x,y=wall['a']
     horizontal=y==wall['b'][1]
     for op in wall['openings']:
-        if op['kind'] not in ('slider','window'):continue
+        if op['kind'] not in ('slider','window') or op.get('air'):continue
         mid=op['start']+op['w']/2
         u=x+mid if horizontal else x
         v=y if horizontal else y+mid

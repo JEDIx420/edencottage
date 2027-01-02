@@ -61,9 +61,9 @@ for f in [out/'Eden-Cottage.usdz',web/f'Engineering-{version}.zip',web/f'Plans-J
                 if n!='README.txt':
                     base=out if n.endswith('.json') else root/'house' if n.endswith('.md') else web
                     assert z.read(n)==(base/n).read_bytes(),n
-assert len(PdfReader(web/'Coordination-V03.pdf').pages)==5
-with ZipFile(web/'Engineering-V03.zip') as z:
-    assert {'Services-V03.dxf','Coordination-V03.pdf','kmbr-v03.md','services.json','kmbr-v03.json'}<=set(z.namelist())
+assert len(PdfReader(web/'Coordination-V04.pdf').pages)==5
+with ZipFile(web/'Engineering-V04.zip') as z:
+    assert {'Services-V04.dxf','Coordination-V04.pdf','kmbr-v04.md','services.json','kmbr-v04.json'}<=set(z.namelist())
 for directory in (out,web):
     for f in directory.rglob('*'):
         if f.is_file() and not f.name.endswith('.blend1'):

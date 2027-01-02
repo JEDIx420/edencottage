@@ -77,11 +77,11 @@ function start(){
       catalog?(showing.length>1?showing.length+' systems visible · Tap a line or point to identify it.':
         showing.length?current.note:'Select a service to trace it.'):showing.length?showing.length+' service layers on · Open Services to change.':'');
     $('routeNote').hidden=!$('routeNote').textContent;
-    $('hold').textContent=catalog?'Proposed V03 routes · No installation details.':'Study only · Frame and foundations pending.';
+    $('hold').textContent=catalog?'Proposed '+model.revision+' routes · No installation details.':'Study only · Frame and foundations pending.';
     const link=$('layers').querySelector('[data-study]');
-    link.dataset.study=catalog?'Coordination-V03.pdf':'index.html#materials';
+    link.dataset.study=catalog?'Coordination-'+model.revision+'.pdf':'index.html#materials';
     link.textContent=catalog?'Services & site PDF ↗':'Materials & quantities ↗';
-    link.href=new URL(catalog?'Coordination-V03.pdf':'index.html#materials',location.protocol==='file:'?'https://jedix420.github.io/edencottage/current/':new URL('current/',location.href)).href;
+    link.href=new URL(catalog?'Coordination-'+model.revision+'.pdf':'index.html#materials',location.protocol==='file:'?'https://jedix420.github.io/edencottage/current/':new URL('current/',location.href)).href;
     dirty=true;
   };
   let drawn=false,gateOpen=false,gatePosition=0;

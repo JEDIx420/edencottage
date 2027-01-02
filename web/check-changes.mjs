@@ -21,7 +21,7 @@ const roomAreas=file=>navigation(JSON.parse(read(file))).places
 const issued=roomAreas('vincy/accepted/scene.json'),proposed=roomAreas('vincy/scene.json');
 const temp=mkdtempSync(join(tmpdir(),'eden-comparison-'));
 const safari=process.argv.includes('--webkit');
-const browser=safari?await webkit.launch({executablePath:webkit.executablePath()}):
+const browser=safari?await webkit.launch({executablePath:process.env.WEBKIT_EXECUTABLE||webkit.executablePath()}):
   await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
 try{
   const page=await browser.newPage({viewport:{width:1160,height:755},reducedMotion:'reduce',offline:true,hasTouch:true});
@@ -44,7 +44,7 @@ try{
   await page.goto(url);
   await loc('cover').waitFor({state:'hidden',timeout:15000});
   assert(await loc('compareTools').isHidden());
-  assert.match(await page.textContent('#brand p'),/Concept V03/);
+  assert.match(await page.textContent('#brand p'),/Concept V04/);
   await reachable('#changes');
   await shot('changes-entry');
   await loc('rooms').click();
@@ -191,7 +191,7 @@ try{
     return Promise.all([135,435].map(x=>page.screenshot({clip:{x,y:200,width:230,height:180}})));
   };
   assert(await loc('compareTools').isHidden());
-  assert.match(await page.textContent('#brand p'),/Concept V03/);
+  assert.match(await page.textContent('#brand p'),/Concept V04/);
   await page.goto(fixtureUrl+'#exterior');
   const samples={initial:await capture()};
   await loc('changes').click();
@@ -209,13 +209,13 @@ try{
   samples.reloaded=await capture();
   for(const side of [0,1]){
     for(const state of ['initial','closed','reloaded']){
-      assert(samples[state][side].equals(samples.current[side]),'Expected current V03 for '+state);
+      assert(samples[state][side].equals(samples.current[side]),'Expected current V04 for '+state);
     }
     assert(!samples.current[side].equals(samples.vincy[side]),'Designs must differ on side '+side);
     assert(samples.split[side].equals(samples[side?'vincy':'current'][side]),'Wrong revision or changed camera on side '+side);
   }
   assert.deepEqual(errors,[]);
-  console.log('Verified current V03 on entry, closing and refresh, and correct pixels on both sides of an edited model.');
+  console.log('Verified current V04 on entry, closing and refresh, and correct pixels on both sides of an edited model.');
 }finally{
   await browser.close();
   rmSync(temp,{recursive:true,force:true});

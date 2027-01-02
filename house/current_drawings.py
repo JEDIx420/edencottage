@@ -1,4 +1,4 @@
-"""Regenerate the approved V03 courtyard release. Keep proposal and R03 exports independent."""
+"""Regenerate the approved V04 courtyard release. Keep proposal and R03 exports independent."""
 from math import cos, sin, radians
 import json
 import subprocess
@@ -14,7 +14,8 @@ TMP=ROOT/'tmp/pdfs/current'
 TMP.mkdir(parents=True,exist_ok=True)
 OUT.mkdir(parents=True,exist_ok=True)
 SCENE=json.loads((ROOT/'output/house/scene.json').read_text())
-assert SCENE['revision']=='V03', 'Use the promoted scene in output/house'
+assert SCENE['revision']=='V04', 'Use the promoted scene in output/house'
+assert SCENE==json.loads((ROOT/'vincy/accepted/scene.json').read_text())
 ISSUE=SCENE['revision']
 
 class CourtyardPlan(Plan):
@@ -47,14 +48,14 @@ class CourtyardPlan(Plan):
 
     def features(self):
         palette={
-            'Drying slab':'#E4EADF','Court foundation':MIST,'Drying screen':MUTED,
+            'Utility tread':'#ECE5D8','Court foundation':MIST,
             'Herb trough':'#A5BD90','Bamboo bed':'#A6C18C','Deck board':'#F2E4D4',
             'Deck':'#F0E2CE','Deck joint':TIMBER,'Limestone step':'#FAF7F0',
             'Court slab':MIST,'Court plinth':CLAY,'Courtyard post':INK,'Garden stone':'#F8F2E8',
             'Garden tread':'#E4E2D9','Porch tread':'#ECE5D8','Entry path':'#DDE1DB',
             'Approach stone':'#F1EEE6','Foyer inlay':'#F7EADA','Stone facing':'#A2B2A4',
             'Nook back':TIMBER,'Nook end':TIMBER,'North screen':CLAY,'Frame':INK,
-            'Loggia shutter':CLAY,'Loggia return':INK,'Office return':INK,'Teak brise soleil':CLAY,
+            'Window reveal':CLAY,'Teak brise soleil':CLAY,
             'Edge curb':MUTED,'Handrail':SEA,'Rail post':INK,'Pergola post':SOLAR,
             'Pot':'#CD9B7B','Planter':WHITE,'Garden bed':'#95AA80'}
         if self.level<=1:
@@ -75,9 +76,6 @@ class CourtyardPlan(Plan):
             length=y-self.scene['portals'][0]['span'][1]
             self.line([(x-length*cos(radians(i)),y-length*sin(radians(i))) for i in range(0,91,5)],'GATE',CLAY,.17)
             self.rect(x-length,y-.04,x,y+.04,'GATE',CLAY,.18,TIMBER)
-            for j in range(3):
-                u=-1.04+j*.33
-                self.line([(u,4.7),(u,9.18)],'OVER',MUTED,.14,dash=[1.5,.8])
         for j,o in enumerate(self.scene['plants']):
             x,y=o['x'],o['y']
             if not 0<=o['z']-self.scene['heights'][self.level]<1:continue
@@ -140,6 +138,13 @@ class CourtyardPlan(Plan):
     def overhead(self):
         if not self.level:
             super().overhead()
+            for o in self.objects:
+                if o['name']=='Clothes line':
+                    x,y,_=o['center']
+                    half=o['size'][0]*.5
+                    self.line([(x-half,y),(x+half,y)],'OVER',SEA,.12,dash=[.85,.65])
+                if o['name']=='Rack arm':
+                    self.line(footprint(o),'OVER',SEA,.13,None,True)
         if self.level==2:
             a,b,c,d=self.array
             for i,o in enumerate(self.modules,1):
@@ -152,11 +157,11 @@ class CourtyardPlan(Plan):
 
     def names(self):
         labels={
-            'Bedroom 1':(2.44,1.12),'Living':(8.56,4.97),'Foyer':(8.96,6.74),'Porch':(11.52,6.80),
-            'Utility':(1.49,6.81),'Dining':(8.94,11.34),'Kitchen':(2.09,10.43),
+            'Bedroom 1':(2.44,1.12),'Living':(8.56,4.97),'Foyer':(8.96,6.74),'Porch':(11.24,6.89),
+            'Utility':(1.73,7.08),'Dining':(8.94,11.34),'Kitchen':(2.09,10.43),
             'Music nook':(5.77,4.61),'Bath 1':(5.46,1.65),'Common WC':(10.99,11.32),
-            'Drying yard':(-.89,6.59),'Master bath':(1.41,6.81),'Bath 3':(6.69,11.16),'Master bedroom':(2.94,4.42),'Family lounge':(7.55,3.93),'Bedroom 3':(3.12,11.21),
-            'Office / theatre':(9.72,8.35),'Office WC':(10.99,11.32),'Stair pavilion':(7.34,7.09),
+            'Drying yard':(-.8,5.27),'Master bath':(1.41,6.81),'Bath 3':(6.69,11.16),'Master bedroom':(2.94,4.42),'Family lounge':(7.55,3.93),'Bedroom 3':(3.12,11.21),
+            'Office / theatre':(10.39,8.35),'Office WC':(10.99,11.32),'Stair pavilion':(7.34,7.09),
             'Roof garden':(9.75,4.33),'Sky lounge':(2.54,5.08),'Open terrace':(5.51,10.64)}
         if self.level==0:
             self.line([(14.56,7.48),(12.78,7.48),(10.45,7.47),(7.61,7.47),(7.61,5.3)],'ROUTE',CLAY,.28,dash=[1.8,.9])
@@ -166,12 +171,14 @@ class CourtyardPlan(Plan):
             self.note(14.37,5.49,'PARCEL BOX',7.7,color=MUTED)
         elif self.level==1:
             self.note(5.99,13.75,'CANOPY BELOW',7.8,color=MUTED)
+            for y in (2.93,7.15):
+                self.note(12.27,y,'FIXED GUARD',7.4,color=SEA,rot=90)
         elif self.level==2:
             self.note(9.31,9.64,'ORCHARD VIEW',7.4,color=MUTED,back=WHITE)
         for i,r in enumerate(self.rooms,1):
             nm=r['name'];x,y=labels.get(nm,r['label'])
-            rot=90 if nm in ('East balcony','Porch balcony','Drying yard','Stair pavilion') else 0
-            small=nm in ('Bath 1','Bath 3','Master bath','Common WC','Office WC','Porch balcony','Stair pavilion')
+            rot=90 if nm in ('Drying yard','Stair pavilion') else 0
+            small=nm in ('Bath 1','Bath 3','Master bath','Common WC','Office WC','Drying yard','Stair pavilion')
             self.note(x,y,f'{i:02}  {nm}',6.75 if 'WC' in nm else 7.5 if small else 9,'Bold',INK,rot,back=WHITE)
 
     def outside(self):
@@ -179,14 +186,15 @@ class CourtyardPlan(Plan):
         if self.level==0:
             self.dimensions([(0,0),(w,0)],-4.42)
             self.dimensions([(0,0),(4.475,0),(6.454,0),(w,0)],-3.86)
-            self.dimensions([(6.5,-3.16),(12.25,-3.16)],-3.43)
+            a,b,c,e=self.scene['site']['courts'][0]
+            self.dimensions([(a,b),(c,b)],-3.43)
             self.dimensions([(0,y) for y in (0,5.30855,8.5674,d)],-2.18,True)
             self.dimensions([(0,0),(0,d)],-2.82,True)
             self.dimensions([(w,y) for y in (0,5.95)],13.06,True)
             self.dimensions([(w,y) for y in (8.5,d)],13.47,True)
             self.dimensions([(w,3.37),(self.scene['road'][0][0],5.84)],1.58)
             self.dimensions([(u,d) for u in (0,4.5122,10.3058,w)],16.38)
-            self.dimensions([(12.25,-3.16),(12.25,0)],13.47,True)
+            self.dimensions([(c,b),(c,e)],13.47,True)
             self.dimensions([(10.66,d),(10.66,14.74539)],13.47,True)
         elif self.level==1:
             self.dimensions([(0,0),(w,0)],-3.09)
@@ -242,7 +250,7 @@ class CourtyardPlan(Plan):
             text(pdf,13+i*self.k,y-3,str(i)+(' m' if i==3 else ''),7.5,'Sans',INK,'mid')
         text(pdf,13,y-8,'PRINT AT 100%    /    CHECK SCALE BAR',8,'Bold',MUTED)
         for j,msg in enumerate([f"EDEN COTTAGE    /    A-10{self.level+1}    /    {TITLES[self.level].upper()}",
-                "V03   /   1:1 mm   /   NORTH UP   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION"]):
+                "V04   /   1:1 mm   /   NORTH UP   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION"]):
             self.m.add_text(msg, height=[190,125][j],dxfattribs=self.att('NOTES')).set_placement(
                 self.cad((0,self.d+5.24+j*.42)),align=TextEntityAlignment.MIDDLE_LEFT)
         def field(x,j,s):
@@ -278,7 +286,7 @@ class CourtyardPlan(Plan):
             text(pdf,x,y,msg,*args,align='right')
         path(pdf,[(282,10),(282,287)],HAIR,.23)
         label(292,15,'EDEN COTTAGE',13,'Bold',INK)
-        right(408,15,f'A-10{self.level+1}    /    V03',11,'Bold',CLAY)
+        right(408,15,f'A-10{self.level+1}    /    V04',11,'Bold',CLAY)
         label(292,23,'Thirumala, Thiruvananthapuram',10,'Sans',MUTED)
         hline(30,.24,INK)
         label(292,43,TITLES[self.level],29,'Title',INK)
@@ -347,12 +355,12 @@ class CourtyardPlan(Plan):
         label(292,236,'Door arcs show opening widths in mm. Door height is 2350 mm.',9,'Sans',MUTED)
         hline(242)
         notes=[
-            ['The northwest bay seat projects 550 mm beyond the wall.',
-             'The kitchen partition slides towards the utility.'],
+            ['The west steps lead to open ground. Dashed lines above',
+             'the laundry counter show the overhead drying rack.'],
             ['The south bay seat projects 550 mm beyond the wall.',
-             'Use the east door for the balcony above the porch.'],
-            ['Blue dashes show the overhead array. Keep the east exit,',
-             'planter drains and panel maintenance routes clear.'],
+             'Both east sliders have fixed guards. No east decks.'],
+            ['Check the 1330 mm guard height above the slab against',
+             'finished levels. Blue dashes show the overhead array.'],
         ][self.level]
         for k,msg in enumerate(notes):
             label(292,249+k*5.3,msg,9.5,'Sans',BODY)

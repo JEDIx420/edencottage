@@ -2,7 +2,7 @@
 
 **Thirumala, Thiruvananthapuram · 2 January 2027 · Concept review**
 
-**Use V04 for the setback discussion.** The accepted V03 walls fit the initial yard limits, but the projecting east balconies, deep roof edges and west drying enclosure present conflicts. The V04 proposal pulls them back. Only **68 mm** remains between the nearest fixed east work and a 3 m building line on the assumed boundary. A survey or road widening could use that margin.
+**V04 is the current design.** The east frame has been pulled back to the house, the front decks have been replaced with guarded openings and the west drying enclosure has been removed. V03 is shown only to explain the changes. Only **68 mm** remains between the nearest fixed east work and a 3 m building line on the assumed boundary. A survey or road widening could use that margin.
 
 This review assumes one private Group A1 dwelling with a home office and cinema, a separate covered car park and a small domestic flock. It does not establish entitlement to build. Obtain the Corporation’s road line, zoning confirmation and permit, and the licensed professionals’ coordinated plans before setting out work.
 
@@ -10,7 +10,7 @@ This review assumes one private Group A1 dwelling with a home office and cinema,
 
 All distances below are in metres. East is the entrance side. For an A1 house up to 10 m high, the [October 2025 KMBR, Rules 23–26 and Tables 3–5](https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf#page=26) distinguish the road clearance, minimum yard, average yard and permitted projections. Apply each relevant test.
 
-| Yard | Average / minimum in Table 4 | Main walls, both versions | V03 outer work | V04 outer work |
+| Yard | Average / minimum in Table 4 | Main walls, both versions | Previous V03 | Current V04 |
 |---|---:|---:|---:|---:|
 | East · front | 3.00 / 1.80 | 3.208 | 1.818 loggia | 3.068 court edge |
 | West · rear | 1.50 / 1.00 | 1.619 | 0.456 drying screen | 1.619 wall |
@@ -21,7 +21,7 @@ All distances below are in metres. East is the entrance side. For an A1 house up
 
 **How to read the table.** Distances run to the nearest point on each finite boundary segment of the reconstructed 607 m² parcel. The main wall envelope measures 11.80 × 12.50 m. Across the 12.50 m frontage, a strip measured to the outer faces of the fixed façade and porch gives 24.67 m² in V03 and 38.63 m² in V04, or **1.973 m and 3.090 m mean depth**. This comparison uses the outer bounds of the fins and excludes open steps, shades and detached works. Recalculate statutory averages from the complete approved footprint, classified projections and surveyed boundaries.
 
-| Detail | V03 | V04 proposal |
+| Detail | V03 | V04 current |
 |---|---:|---:|
 | East roof projection beyond main wall | 2.09 | 0.65 |
 | East roof edge to street | 1.118 | 2.558 |

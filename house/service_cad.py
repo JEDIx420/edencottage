@@ -8,8 +8,8 @@ from check_services import check
 from ezdxf import units
 from services import MODEL, OUT, ROOT, SITE, build
 
-TARGET = ROOT / "docs/current/Services-V03.dxf"
-APP = "EDEN_V03"
+TARGET = ROOT / "docs/current/Services-V04.dxf"
+APP = "EDEN_V04"
 # ACI colours stay distinguishable in light and dark CAD backgrounds.
 SYSTEMS = {
     "power": ("E-POWER", 30),
@@ -30,7 +30,7 @@ def mm(p):
 
 
 def tag(entity, kind, label, code=""):
-    entity.set_xdata(APP, [(1000, s) for s in [kind, label, code, "V03 coordination study"]])
+    entity.set_xdata(APP, [(1000, s) for s in [kind, label, code, "V04 coordination study"]])
     return entity
 
 
@@ -48,9 +48,9 @@ def wire(m, layer, label, bounds):
 
 def context(doc, data):
     m = doc.modelspace()
-    for name in ["A-SITE", "A-GROUND", "A-FIRST", "A-ROOF", "A-SLAB", "A-HEAD", "A-STAIRS", "A-TANK"]:
+    for name in ["A-SITE", "A-GROUND", "A-FIRST", "A-ROOF", "A-SLAB", "A-HEAD", "A-STAIRS", "A-FITTINGS", "A-TANK"]:
         layer = doc.layers.add(name, color=8 if name != "A-TANK" else 151, lineweight=13)
-        if name in ("A-FIRST", "A-ROOF", "A-SLAB", "A-HEAD", "A-STAIRS"):
+        if name in ("A-FIRST", "A-ROOF", "A-SLAB", "A-HEAD", "A-STAIRS", "A-FITTINGS"):
             layer.off()
     doc.layers.add(SEPTIC, color=24, lineweight=35)
 
@@ -60,19 +60,27 @@ def context(doc, data):
 
     loop(MODEL["plot"], "Concept boundary pending survey")
     loop(MODEL["road"], "East lane")
-    for key in ["run", "pondGuard", "coop", "vehicleGate", "landing"]:
+    for key in ["run", "pondGuard", "coop", "vehicleGate"]:
         a, b, c, d = SITE[key]
         loop([(a, b), (c, b), (c, d), (a, d)], key)
+    a, _, c, _ = SITE["pedestrianGate"]
+    b, d = SITE["walkGate"]
+    loop([(a, b), (c, b), (c, d), (a, d)], "Pedestrian opening excluding parcel panel")
     for o in MODEL["objects"]:
         if o["name"] == "Wall":
             layer = ("A-GROUND", "A-FIRST", "A-ROOF")[o["level"]]
-        elif o["name"] in ("Sill wall", "Header"):
+        elif o["name"] in ("Sill wall", "Header", "Window reveal", "Head trim"):
             layer = "A-HEAD"
         elif o["name"] in ("Floor slab", "Stair pavilion roof", "Carport roof"):
             layer = "A-SLAB"
         elif o["name"] in ("Half landing", "Stair tread"):
             layer = "A-STAIRS"
-        elif o["name"] in ("Gate pier", "Carport post"):
+        elif o["name"] in ("Utility tread", "Porch tread"):
+            layer = "A-GROUND"
+        elif o["name"] in ("Rack arm", "Rack drop", "Clothes line", "Handrail", "Safety glazing", "Rail post",
+                           "Gate cap", "Gate canopy", "Gate lining", "Gate motor", "Gate sensor", "Sconce"):
+            layer = "A-FITTINGS"
+        elif o["name"] in ("Gate pier", "Carport post", "Parcel panel", "Pedestrian gate", "Vehicle gate"):
             layer = "A-SITE"
         elif o["name"] in ("Buried tank", "Tank cover", "Tank hatch"):
             layer = "A-TANK"
@@ -172,7 +180,7 @@ def legend(doc, data):
     def rule(y):
         m.add_line((20500, y), (36500, y), dxfattribs={"layer": NOTE, "color": 8})
 
-    label(4230, "EDEN COTTAGE    /    V03", 530)
+    label(4230, "EDEN COTTAGE    /    V04", 530)
     label(3320, "BUILDING SERVICES    /    3D STUDY", 340)
     label(2350, "CONCEPT ONLY    /    PROFESSIONAL DESIGN REQUIRED", 235, c=10)
     rule(1730)
@@ -195,10 +203,10 @@ def legend(doc, data):
         label(y, str(len(net["routes"])), 215, 30500)
         label(y, str(len(net["nodes"])), 215, 34000)
     label(-7450, "P-SEPTIC    ST-01   /   Proposed north lawn reserve with two access lids", 220, c=24)
-    label(-8220, "A-*    Reference layers. Upper levels, slabs, heads and stairs initially off.")
+    label(-8220, "A-*    Upper levels, slabs, heads, stairs and fittings initially off.")
     label(-8770, "*-ID    Optional point labels. Isolate one system and orbit to inspect.")
     label(-9320, "Select marker blocks for labels, object references and point IDs.")
-    label(-9870, "3D polylines carry route names and IDs in EDEN_V03 extended data.")
+    label(-9870, "3D polylines carry route names and IDs in EDEN_V04 extended data.")
     rule(-10400)
     label(-11120, "03    OPEN COORDINATION ITEMS", 245)
     for i, s in enumerate(
@@ -208,7 +216,7 @@ def legend(doc, data):
             "Check public connections, pressure, filter, recharge, overflow and AC drainage.",
             "Confirm sewer availability, on-site and neighbouring wells, groundwater and truck access.",
             "No septic size or effluent route is approved. Obtain soil and sanitary design review.",
-            "Architectural wireframes reference V03 only. Replace the parcel outline with a site survey.",
+            "Architectural wireframes reference V04 only. Replace the parcel outline with a site survey.",
         ]
     ):
         label(-11890 - i * 550, s, 210)

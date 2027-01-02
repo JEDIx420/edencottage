@@ -15,7 +15,7 @@ if(!origin.pathname.endsWith('/')&&!origin.pathname.endsWith('.html'))origin.pat
 const root=fileURLToPath(new URL('../',import.meta.url));
 const files=join(root,'docs/current'),out=join(root,'tmp/house/library-tests');
 mkdirSync(out,{recursive:true});
-const expected=readdirSync(files).filter(f=>/\.(pdf|jpg|zip|ifc|dxf|glb|usdz)$/i.test(f)&&!['cover.jpg','Design-review-V03.pdf'].includes(f)).sort();
+const expected=readdirSync(files).filter(f=>/\.(pdf|jpg|zip|ifc|dxf|glb|usdz)$/i.test(f)&&!['cover.jpg','Design-review-V04.pdf'].includes(f)).sort();
 assert.equal(expected.length,25,'Expected 25 downloadable artifacts in docs/current');
 const sheets=expected.filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4));
 const first='Allow 150 mm clear at the entry.';
@@ -37,10 +37,10 @@ async function verifyDownloads(page){
   }
   assert.deepEqual([...unique.keys()].sort(),expected,'Downloads must cover every drawing and CAD artifact');
   const extra=await page.locator('#fileList [data-study]').evaluateAll(nodes=>nodes.map(a=>a.href));
-  const studyNames=['index.html','index.html#gallery','index.html#rules','Takeoff-V03.csv','Design-review-V03.pdf'];
+  const studyNames=['index.html','index.html#gallery','index.html#rules','Takeoff-V04.csv','Design-review-V04.pdf'];
   assert.deepEqual(extra.sort(),studyNames.map(name=>new URL('current/'+name,origin).href).sort());
-  for(const name of ['index.html','checks.html','Takeoff-V03.csv','Design-review-V03.pdf','Walls-V03.csv','Openings-V03.csv','Review.mp4']){
-    unique.set(name,new URL('current/'+name+'?v=V03',origin));
+  for(const name of ['index.html','checks.html','Takeoff-V04.csv','Design-review-V04.pdf','Walls-V04.csv','Openings-V04.csv','Review.mp4']){
+    unique.set(name,new URL('current/'+name+'?v=V04',origin));
   }
   let checked=0,bytes=0;
   for(const [file,url] of unique){

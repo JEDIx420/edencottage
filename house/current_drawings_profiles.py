@@ -19,13 +19,13 @@ out=root/'docs/current'
 tmp=root/'tmp/pdfs/current'
 tmp.mkdir(parents=True,exist_ok=True)
 s=json.loads((root/'output/house/scene.json').read_text())
-assert s['revision']=='V03'
+assert s['revision']=='V04'
 plot=s['plot']
 w,d=s['width'],s['depth']
 def landscape():
     return Canvas(str(tmp/'Sheets.pdf'),pagesize=(420*mm,297*mm),pageCompression=1)
 pdf=landscape()
-pdf.setTitle('Eden Cottage   /   V03')
+pdf.setTitle('Eden Cottage   /   V04')
 def label(x,y,msg,pt=11,face='Sans',c=BODY,align='left',ang=0):
     text(pdf,x,y,msg,pt,face,c,align,ang)
 def rule(x,y,X,Y,c=HAIR,th=.23,dash=None):
@@ -41,7 +41,7 @@ def prose(x,y,string,width,pt=12,l=6,face='Sans',color=BODY):
 def sheet(code,title,scale):
     rect(0,0,420,297,PAPER)
     label(15,13,'EDEN COTTAGE',14,'Bold',INK)
-    label(405,13,code+'     /     V03',11,'Bold',CLAY,'right')
+    label(405,13,code+'     /     V04',11,'Bold',CLAY,'right')
     rule(15,21,405,21)
     label(15,34,title,24,'Title',INK)
     label(405,35,scale,10,'Bold',MUTED,'right')
@@ -106,13 +106,13 @@ def entry_detail(lane):
     for x,y in [(8.25,axis),(11.13,axis+.09),(15.57,7.50)]:
         shape([(x,y),(x+.48,y-.18),(x+.48,y+.18)],CLAY,CLAY)
     lbl(9.0,5.87,'Foyer',9.6)
-    lbl(11.59,6.61,'Porch',9,CLAY)
+    lbl(11.24,6.61,'Porch',9,CLAY)
     lbl(13.55,5.53,'Parcel box',8.3)
     line([(13.55,5.83),(14.55,6.48)],lw=.16)
     lbl(16.84,5.53,'Lane',9.2)
     lbl(16.82,8.09,'1.40 m gate',9.4)
     lbl(9.03,8.43,'1.40 m door',9.4)
-    lbl(12.93,9.04,'3 rises',9.4)
+    lbl(12.46,9.04,'3 rises',9.4)
     for x in (11.8,lane):
         line([(x,9.55),(x,10.22)],MUTED,.16)
         line([(x-.11,10.17),(x+.11,9.95)],INK,.23)
@@ -149,7 +149,7 @@ def site():
         for i in range(0,360,60):
             shape([(x,y),(x+.83*rad*cos(radians(i)),y+.83*rad*sin(radians(i)))],None,'#81A07A',.12,'GROUND',False)
     for ob in s['objects']:
-        if ob['name'] in ('Entry path','Side path','Garden path','Patio','Drive apron','South sitting step','Garden tread','Porch tread'):
+        if ob['name'] in ('Entry path','Side path','Garden path','Patio','Drive apron','South sitting step','Garden tread','Porch tread','Utility tread'):
             shape(footprint(ob),'#E7E0D1','#A8A293',.118,'GROUND')
         if ob['name']=='Garden bench':
             shape(footprint(ob),'#BC855E','#926042',.1,'GROUND')
@@ -170,8 +170,10 @@ def site():
     shape(rectangle(3,5.87,6.72,8.37),MIST,MUTED,.2)
     shape(rectangle(.2,.2,4.4,5.22),MIST,MUTED,.12)
     shape(rectangle(6.745,.2,11.6,5.75),'#F9EEDC',MUTED,.12)
-    for bounds in s['site']['courts']:
-        shape(rectangle(*bounds),TIMBER,MUTED,.15)
+    # Draw the courtyard foundations only. The west strip is open ground.
+    for ob in s['objects']:
+        if ob['name'] in ('Court foundation','Court slab'):
+            shape(footprint(ob),TIMBER,MUTED,.15)
     shape(rectangle(.78,-.55,3.82,0),TILE,INK,.14)
     for ob in s['objects']:
         if ob['name'] in ('Gate pier','Parcel panel','Parcel box'):
@@ -188,8 +190,12 @@ def site():
                          dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
         m.add_linear_dim(elept((x1-.55,-y2)),elept((x1,-y2)),elept((x1,-y1)),
                          angle=90,dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
-    m.add_linear_dim(elept((w,-3.39)),elept((w,-4.2)),elept((lane,-5.38)),
-                     dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
+    court=Polygon(footprint(next(o for o in s['objects'] if o['name']=='Court foundation'))).bounds
+    # Dimension to the actual lane line. Keep the open steps and landing distinct.
+    for u,v,y0 in [(w,3.39,3.39),(court[2],-1.44,-1.44),
+                   (s['site']['landing'][2],8.5,10.08),(s['site']['entrySteps'][-1][0],8.5,9.25)]:
+        m.add_linear_dim(elept((u,-y0)),elept((u,-v)),elept((lane,-y0)),
+                         dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
     # Minimum distances from the house rectangle to *finite* plot segments.
     # On the oblique south edge the nearest point can be the lane-side vertex.
     clearances=[]
@@ -254,7 +260,7 @@ def site():
     lbl(px,py+.3,dimension_string(pond),7.5,'Sans',INK)
     lbl(7.32,23.75,'SOUTH GARDEN',8.2,'Bold',SEA)
     lbl(lane+1.64,18.21,'6.65 m gate',8.3,'Bold',CLAY,90)
-    txt('SITE',(5.9,-39.2),'EDEN COTTAGE   /   S-01   /   V03   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION',318)
+    txt('SITE',(5.9,-39.2),'EDEN COTTAGE   /   S-01   /   V04   /   CONCEPT ONLY   /   NOT FOR CONSTRUCTION',318)
     shape(rectangle(*SEPTIC),'#FAE9D9',CLAY,.28,'SEPTIC',True,[.95,.48])
     lbl(4.80,-2.35,'ST-01',7.7,'Bold',CLAY)
     lbl(1.39,-3.20,'Fall',8.1,'Sans',CLAY)
@@ -264,8 +270,9 @@ def site():
     shape([(13.1,18.23),(15.9,18.23)],None,CLAY,.39,'ACCESS',False)
     # Inward references are to the main external wall faces, not canopies.
     shape([(11.8,3.39),(lane,3.39)],None,CLAY,.24,'LEVEL',False)
-    lbl(13.39,2.82,'3.21',8.3,'Bold',CLAY)
-    lbl(-.71,6.65,'DRYING',7.6,'Bold',MUTED,90,False)
+    lbl(13.39,2.82,'3.21',8.3,'Bold',CLAY,cadlabel=False)
+    shape([(court[2],-1.44),(lane,-1.44)],None,CLAY,.24,'LEVEL',False)
+    lbl((court[2]+lane)/2,-2.03,f'{lane-court[2]:.2f}',8.3,'Bold',CLAY,cadlabel=False)
     label(24,58,'N',13,'Bold',INK,'mid')
     path(pdf,[(24,63),(20.8,77),(24,74),(27.2,77)],INK,.2,INK,True)
     for i in range(2):rect(16+i*12.5,261,12.5,1.2,INK if not i else HAIR)
@@ -276,11 +283,11 @@ def site():
     prose(305,65,'The outline fits the four lengths and 6.07 ares. Survey bearings, lane rights and levels remain unverified.',98,11.6,5.3)
     label(305,87,'HOUSE RECTANGLE TO PLOT EDGES    /    m',9.4,'Bold',CLAY)
     label(305,96,'    '.join(clearances),11.6,'Bold',SEA)
-    prose(305,105,'Main walls only. East loggia reaches within 1.82 m of the lane. Hold for survey and setback review. See the V04 alternative.',98,11,5)
+    prose(305,105,f'Main walls only. The north court foundation leaves {lane-court[2]:.3f} m to the assumed street edge. Confirm road line and all projections on survey.',98,11,5)
     rule(187,130,405,130)
     for i,(title,body) in enumerate([
         ('From lane to foyer','Leave 1.40 m for the walk gate beside the fixed parcel drop. Its centre shifts 300 mm south of the main door axis. Check the inward gate swing, access levels and vehicle turns from the lane.'),
-        ('Water storage','The 3.50 × 5.00 m tank zone west of parking sits clear of both car paths. Keep both hatches accessible. Review the 5,000 L rain allowance against counted cover. V04 proposes 6,500 L. Separate domestic water and check soil, support and drainage.'),
+        ('Water storage',f'The 3.50 × 5.00 m tank zone west of parking sits clear of both car paths. Keep both hatches accessible. Check the {s["site"]["rainReserveLitres"]:,} L rain allowance against final cover. Separate domestic water and check soil, support and drainage.'),
         ('Pond and poultry garden',f'The run and pond share a garden path. The pond guard starts {s["site"]["pondGuard"][0]-run[2]:.2f} m east of the run. Keep the barriers independent and plan cleaning access. Direct poultry runoff away from the pond.'),
         ('ST-01    /    Septic option','Reserve 2.80 × 1.50 m in the north lawn only if sewer service is unavailable. Verify wells within and beyond the plot, ground levels, foundations, servicing and effluent disposal before siting. The reported eastward fall is unmeasured.')]):
         x=187+115*(i%2);y=140+66*(i//2)
@@ -392,7 +399,7 @@ def draw(name,origin,scale,baseY,extent):
     for z,Z in [(0,3.3),(3.3,6.6),(6.6,9.51)]:
         m.add_linear_dim(elept((-2.32,z)),elept((0,z)),elept((0,Z)),angle=90,dimstyle='EC-MM',dxfattribs={'layer':name+'-LEVEL'}).render()
     m.add_linear_dim(elept((0,-1.4)),elept((0,0)),elept((extent,0)),dimstyle='EC-MM',dxfattribs={'layer':name+'-LEVEL'}).render()
-    txt(name,(extent/2,-2.09),('SECTION A-A' if name=='CUT' else name+' ELEVATION')+'  /  V03  /  NOT FOR CONSTRUCTION',236)
+    txt(name,(extent/2,-2.09),('SECTION A-A' if name=='CUT' else name+' ELEVATION')+'  /  V04  /  NOT FOR CONSTRUCTION',236)
     for x in [0,extent]:
         rule(*pt(x,-.68),*pt(x,-1.29),MUTED,.14)
         X,Y=pt(x,-1.16)
@@ -429,16 +436,16 @@ def frontage():
         m.add_linear_dim(elept((x,-1.08)),elept((u(b),-.45)),elept((u(a),-.45)),
                          dimstyle='EC-MM',dxfattribs={'layer':'SITE-LEVEL'}).render()
         txt('SITE',(x,-1.57),heading.upper(),175)
-    txt('SITE',(length/2,-2.3),'EAST BOUNDARY   /   V03   /   NOT FOR CONSTRUCTION',232)
+    txt('SITE',(length/2,-2.3),'EAST BOUNDARY   /   V04   /   NOT FOR CONSTRUCTION',232)
     prose(344,243,'Pier widths include the fixed parcel panel. Allow 1.40 m for entry. Check gate travel and vehicle turns.',61,10.8,5.4,'Sans',MUTED)
 def elevation(sheetid,names):
     east='EAST' in names
     sheet(sheetid,('North and east elevations' if east else 'Garden and west side'),'1:100 AT A3    /    LEVELS IN METRES    /    '+('HOUSE AND GATES' if east else 'HOUSE ONLY'))
     narr={
       'NORTH':('North    /    Living courtyard','A sliding opening links the living room to the bamboo courtyard. The projecting bedroom bay sits below the master balcony. The courtyard fence is omitted for clarity.'),
-      'EAST':('East    /    Recessed entrance','Three rises lead under the upper floor to the east door. The larger balcony serves the family lounge. The smaller balcony opens from the study over the porch.'),
-      'SOUTH':('South    /    Orchard','The screened walk connects the dining area with the garden. The office opens to a second balcony above the canopy. The upper bedroom bay faces the orchard.'),
-      'WEST':('West    /    Service side','The kitchen and utility share the west wall. A screened strip beyond the laundry gives space for drying. Check afternoon sun and rain exposure before detailing the openings.')}
+      'EAST':('East    /    Recessed entrance','Three rises lead to the inset porch. Fixed guards protect the upper sliders at the lounge and study. The 650 mm weather shades stop either side of the entry steps.'),
+      'SOUTH':('South    /    Orchard','The screened walk connects the dining area with the garden. The office opens to a south balcony above the canopy. The upper bedroom bay faces the orchard.'),
+      'WEST':('West    /    Service side','Open steps lead to an inward-swinging utility door. The drying rack hangs above the laundry counter. Check afternoon sun, rain exposure and drainage.')}
     for i,n in enumerate(names):
         x=15+i*200
         label(x,55,narr[n][0],15.5,'Title',INK)
@@ -478,7 +485,7 @@ def section():
     for i,(head,body) in enumerate([
         ('A continuous stair','From the east landing, take the south flight west. Turn at the half landing and return east along the north flight. Repeat the same route to the roof.'),
         ('Indicative dimensions','Each 3.30 m rise has 20 risers at 165 mm. Each flight has nine 280 mm treads. The flight width is about 1.19 m before rail detailing. The turning landing is 1.20 m deep.'),
-        ('Before construction','The model assumes a 450 mm plinth above a flat reference plane. A measured site section must set the actual plinth, access steps and drainage. Check beam depths, stair headroom, handrails and guarding with the design team.')]):
+        ('Before construction','The model assumes a 450 mm plinth above a flat reference plane. Confirm access steps and drainage against surveyed levels. Check stair headroom, handrails and the 1.33 m guards against finished walking surfaces.')]):
         y=[61,120,188][i]
         label(300,y,head,15.5,'Title',INK)
         prose(300,y+11,body,103,12,5.9)

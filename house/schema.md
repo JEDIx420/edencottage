@@ -16,6 +16,10 @@ Use metres relative to the northwest outside corner of the house at the ground-f
 - The courtyard stair runs west on the south flight and returns east on the north flight. The stair block starts at X 3.00 and Y 5.87. Each flight has ten rises and nine 280 mm treads.
 - The bay frame sill and wall cut sill are different. [Opening helpers](apertures.py) keep the CAD, IFC and measurement schedules consistent.
 
+## Working ventilation study
+
+The [V05 geometry](vincy_air.py) adds three west openings, each with an `air` flag to keep the blackout tracks off the vents. The `ventilation.west` records use absolute plan Y coordinates and sill and head heights above the local floor. The upper wardrobes are split into a lower block and three loft blocks around each air passage. The blades use `tilt` about X and `roll` about the viewer’s Z axis in degrees. The [airflow study](../web/airflow.mjs) takes its storage reference from the accepted V04 cabinets. Its curves show candidate pairs of openings. They do not predict wind pressure or air changes per hour.
+
 ## Site
 
 The `site` object carries the perimeter, gates, porch, courts, work areas and tank reservation. The fixed parcel panel takes 0.60 m of the 2.00 m pedestrian bay. The clear gate centre is 0.30 m south of the door centre. Walk tests check passage through the gate and door. Verify surveyed levels, clearances and accessibility independently.

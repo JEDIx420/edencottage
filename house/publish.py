@@ -141,8 +141,8 @@ In Plans.dxf the three origins are offset 20000 mm along X. Use written dimensio
 The site boundary and levels are assumed. Confirm actual bearings, levels, yards and street lines.
 For coordination, the IFC4 model and CSV schedules share wall and opening references.
 Wall envelope volumes are not orders for masonry or concrete. The joined values deduct overlaps.
-Review the V03 yard conflicts and compare the V04 proposal before making a permit application.
-The V03 services DXF has XYZ in millimetres, X east, Y north and Z up from the ground-floor NW origin.
+The V04 east yard has only 68 mm spare against a 3 m screen. Verify surveyed boundaries before filing.
+The V04 services DXF has XYZ in millimetres, X east, Y north and Z up from the ground-floor NW origin.
 Use the discipline layers to inspect each network in 3D. Do not flatten the network to infer inverts.
 ST-01 reserves a possible tank position only. Confirm sewer, wells, levels, access and disposal.
 See the site and building rules review, coordination diagrams and design review for outstanding checks.
@@ -154,18 +154,18 @@ https://jedix420.github.io/edencottage/current/checks.html
             for d,n in names:z.write(d/n,n)
         with zipfile.ZipFile(file) as z:assert z.testzip() is None
     eng=f'Engineering-{release}.zip'
-    pack(WEB/eng,[(WEB,n) for n in ['Eden-Cottage.pdf','Plans.pdf','Plans.dxf','Site-and-elevations.dxf','Eden-Cottage.ifc','Services-V03.dxf','Coordination-V03.pdf',review_file,*csv_files]]+
-         [(ROOT/'house','kmbr-v03.md'),(OUT,'services.json'),(OUT,'kmbr-v03.json')],True)
+    pack(WEB/eng,[(WEB,n) for n in ['Eden-Cottage.pdf','Plans.pdf','Plans.dxf','Site-and-elevations.dxf','Eden-Cottage.ifc','Services-V04.dxf','Coordination-V04.pdf',review_file,*csv_files]]+
+         [(ROOT/'house','kmbr-v04.md'),(OUT,'services.json'),(OUT,'kmbr-v04.json')],True)
     shutil.copyfile(WEB/eng,OUT.parent/('Eden-Cottage-'+eng))
     pack(WEB/f'Plans-JPEG-{release}.zip',[(WEB,n+'.jpg') for n in ['A-101','A-102','A-103']])
     subprocess.run(['npm','--prefix','web','run','build'],cwd=ROOT,check=True)
     family=[(OUT,n) for n in ['Eden-Cottage.pdf','Plans.pdf','index.html','Review.mp4','Flyby.mp4','Eden-Cottage.glb','Eden-Cottage.usdz']]
     family.extend((OUT,n+'.png') for n in photos)
     family.extend((OUT,'Elevations/'+n+'.png') for n in ['North','South','East','West'])
-    pack(OUT.parent/f'Eden-Cottage-Family-{release}.zip',family+[(WEB,review_file),(WEB,'Coordination-V03.pdf')])
+    pack(OUT.parent/f'Eden-Cottage-Family-{release}.zip',family+[(WEB,review_file),(WEB,'Coordination-V04.pdf')])
     print('Published local files for',release)
 if __name__=='__main__':
-    for tool in ['kmbr_v03','services','check_services','service_cad','coordination','lines']:
+    for tool in ['kmbr_v04','services','check_services','service_cad','coordination','lines']:
         subprocess.run([sys.executable,str(ROOT/'house'/(tool+'.py'))],cwd=ROOT,check=True)
     media()
     review()

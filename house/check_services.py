@@ -1,4 +1,4 @@
-"""Model-space quality checks for the V03 service overlay, independent of the browser."""
+"""Model-space quality checks for the V04 service overlay, independent of the browser."""
 
 import json
 from collections import defaultdict
@@ -6,6 +6,7 @@ from itertools import pairwise
 from math import dist
 
 import numpy as np
+from apertures import host_cut
 from services import MODEL, OUT, build
 
 
@@ -34,8 +35,9 @@ def openings():
         along_x = x != wall["b"][0]
         for hole in wall["openings"]:
             a, b = hole["start"], hole["start"] + hole["w"]
-            low = z + hole["sill"]
-            high = low + hole["h"]
+            height, sill = host_cut(MODEL, wall, hole)
+            low = z + sill
+            high = low + height
             yield (
                 hole["kind"],
                 (
@@ -93,6 +95,17 @@ def check(data):
         yield from openings()
         yield "Stair void", (3, 5.87, 0, 6.72, 8.37, 9.1)
         yield "Septic", data["septic"]["bounds"]
+        for name in [
+            "Rack arm", "Rack drop", "Clothes line", "Head trim", "Window reveal",
+            "Utility tread", "Safety glazing", "Handrail", "Rail post",
+        ]:
+            objects = [o for o in MODEL["objects"] if o["name"] == name]
+            assert objects, name
+            for obj in objects:
+                assert obj["kind"] == "box" and not obj.get("angle") and not obj.get("tilt")
+                yield name, tuple(
+                    c + sign * s / 2 for sign in (-1, 1) for c, s in zip(obj["center"], obj["size"])
+                )
         for name in ["Buried tank", "Tank cover", "Pond base"]:
             obj = next(o for o in MODEL["objects"] if o["name"] == name)
             lower = [c - s / 2 for c, s in zip(obj["center"], obj["size"])]
@@ -101,9 +114,14 @@ def check(data):
 
     components = {"power": 1, "cold": 1, "hot": 4, "waste": 1, "rain": 1, "ac": 2}
     assert set(components) == {s["id"] for s in data["systems"]}
+    anchors = {(o["name"], o["level"], tuple(o["center"])) for o in MODEL["objects"] if "center" in o}
+    zones = list(protected_regions())
     for net in data["systems"]:
         key = net["id"]
-        zones = list(protected_regions())
+        for node in net["nodes"]:
+            if anchor := node.get("anchor"):
+                ref = (anchor["name"], anchor["level"], tuple(anchor["center"]))
+                test(ref in anchors, key, "unknown scene anchor", ref)
         graph = defaultdict(set)
         for r in net["routes"]:
             points = r["points"]

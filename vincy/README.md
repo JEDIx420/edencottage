@@ -1,12 +1,14 @@
 # Vincy Design
 
-The [standard tour](https://jedix420.github.io/edencottage/) and [published drawings](https://jedix420.github.io/edencottage/#downloads) use Vincy’s accepted courtyard house, V03. The [Changes panel](https://jedix420.github.io/edencottage/#changes) stays available for the next proposal. [R03 and its comparison with V03](https://jedix420.github.io/edencottage/r03.html#changes) remain in the archive.
+The [standard tour](https://jedix420.github.io/edencottage/) and [published drawings](https://jedix420.github.io/edencottage/#downloads) use Vincy’s accepted courtyard house, V04. The [Changes panel](https://jedix420.github.io/edencottage/#changes) stays available for the next proposal. [R03 and its comparison with V03](https://jedix420.github.io/edencottage/r03.html#changes) remain in the archive.
 
-## V04 proposal
+## V05 ventilation proposal
 
-[Compare the frontage](https://jedix420.github.io/edencottage/#changes/exterior) and [check measured clearances](https://jedix420.github.io/edencottage/current/checks.html). This study replaces the two east decks with guarded openings, shortens roof and court edges, clears the west yard, revises the entrance, raises guards and increases the dedicated rainwater allowance. Confirm surveyed boundaries and levels, street status and all approvals. The [V03 service routes](https://jedix420.github.io/edencottage/#services) and north septic reservation are provisional. Reconcile them with the selected revision before issue.
+The [airflow plan](https://jedix420.github.io/edencottage/airflow/) compares opening pairs in eight rooms. Preview [Bedroom 1](https://jedix420.github.io/edencottage/#changes/vincy/walk/bedroom-1), [master storage](https://jedix420.github.io/edencottage/#changes/vincy/walk/master-storage) and [Bedroom 3](https://jedix420.github.io/edencottage/#changes/vincy/walk/bedroom-3). The proposed west openings keep 13.50 m of wardrobe frontage. Lined passages above two upstairs wardrobes use about 0.88 m³ of the 25.51 m³ gross storage envelope. Confirm actual clear opening area, rain protection, access, joinery and air movement in the furnished rooms with the design team.
 
-## Accepted layout · V03
+## Accepted layout · V04
+
+The latest [setback review](https://jedix420.github.io/edencottage/current/checks.html) compares V03 with V04. The two east decks have been replaced with guarded openings. The roof and court edges are shorter, the west yard is open, the entrance is recessed and guards are higher. The rainwater allowance is 6,500 L. Confirm surveyed boundaries and levels, street status and approvals. The [V04 service routes](https://jedix420.github.io/edencottage/#services) and north septic reservation remain provisional.
 
 The accepted model includes **3,176.2 sq ft** across two storeys, including the utility, walls and stairs. The 3,141.0 sq ft base is unchanged. Counting both bay projections to their outer edges adds 35.2 sq ft. Gross areas are 1,571.4 and 1,604.8 sq ft. Usable bedroom dimensions stop at the wardrobes and exclude the bay projections and bathrooms. The courtyards, porch, open balconies, carport, drying strip and roof stair enclosure stay separate. The roof stair enclosure is about 167 sq ft.
 
@@ -18,13 +20,13 @@ The accepted model includes **3,176.2 sq ft** across two storeys, including the 
 | [Living room](https://jedix420.github.io/edencottage/#walk/living) | A timber-framed sectional and chaise face a wall-mounted TV and floating console. Warm ivory walls, lighter ceilings, ivory marble-look porcelain and teak carry through the rooms. The reading seat opens north to the piano, four guitars, two ukuleles and amplifier. |
 | [Kitchen](https://jedix420.github.io/edencottage/#walk/kitchen-storage) | 12 × 14 ft inside. The 8½ ft working section has two 2 ft counters and a 4½ ft central aisle. Return drawers and a coffee counter use the corner by the laundry. Tall cabinets and upper storage close against the ceiling. The [glass partition](https://jedix420.github.io/edencottage/#walk/dining-slider) retracts beside the pantry and fridge. |
 | [Dining](https://jedix420.github.io/edencottage/#walk/crockery-storage) | Concealed cabinets and a recessed tea ledge use the back of the common WC wall. Over 6 ft separates the nearest table and cabinet edges. |
-| [Laundry](https://jedix420.github.io/edencottage/#walk/utility) | The 88.7 sq ft laundry keeps the two deep bays and folding counter. Doors separate the kitchen, laundry and 69.6 sq ft [drying yard](https://jedix420.github.io/edencottage/#walk/drying-yard). The yard extends along the tapered west side with overhead drying lines. |
+| [Laundry](https://jedix420.github.io/edencottage/#walk/utility) | The 88.7 sq ft laundry keeps the two deep bays and folding counter. Doors separate the kitchen, laundry and 58.8 sq ft [drying yard](https://jedix420.github.io/edencottage/#walk/drying-yard). Open steps lead down from the inward-opening west door. A ceiling rack sits above the folding counter. |
 | [Bedrooms](https://jedix420.github.io/edencottage/#rooms) | The master has 249.6 sq ft and a north balcony. The other two bedrooms have 200 sq ft each. Each [wardrobe](https://jedix420.github.io/edencottage/#walk/fitted-wardrobe) has mirrored centre doors. All three [study desks](https://jedix420.github.io/edencottage/#walk/ground-study) are 45 × 22 in with three raised drawers, clear space underneath and two shelves. |
 | [North](https://jedix420.github.io/edencottage/#walk/north-window-seat) and [south](https://jedix420.github.io/edencottage/#walk/south-window-seat) bays | Each bay projects about 22 in. Cushions are 21 in deep and 18½ in above finished floor level. Four drawers beneath each seat take bed linen. |
 | [Baths](https://jedix420.github.io/edencottage/#walk/bath-1) | Three 6 × 8 ft private shower rooms with screens, stone finishes and mirror lighting. Both stacked 4 × 6 ft [WCs](https://jedix420.github.io/edencottage/#walk/common-wc) have basins inside, outward doors and frosted south windows clear of east mirrors. |
 | [Family lounge](https://jedix420.github.io/edencottage/#walk/family-lounge) | The central divider and isolated sofa are gone. The window-side group faces a clear [projection wall](https://jedix420.github.io/edencottage/#walk/projector-wall). The [library](https://jedix420.github.io/edencottage/#walk/home-library) fits tight to the wall and ceiling with closed upper cabinets. |
-| [Office](https://jedix420.github.io/edencottage/#walk/office-theatre) | Two 5 ft bays with 40 in chair zones, divider, outlets, grommets and trays. North cabinets are 18 in deep. Cinema lowers a screen in front. A new east [porch balcony](https://jedix420.github.io/edencottage/#walk/porch-balcony) supplements the south balcony. The old planter and trailing foliage are removed. |
-| [Roof garden](https://jedix420.github.io/edencottage/#walk/roof-garden) | The round table and chairs between planted beds are removed. The separate solar lounge, ten modules, water storage, parking bays and garden stay in the proposal. |
+| [Office](https://jedix420.github.io/edencottage/#walk/office-theatre) | Two 5 ft bays with 40 in chair zones, divider, outlets, grommets and trays. North cabinets are 18 in deep. Cinema lowers a screen in front. A guarded [east slider](https://jedix420.github.io/edencottage/#walk/office-window) supplements the south balcony. |
+| [Roof garden](https://jedix420.github.io/edencottage/#walk/roof-garden) | The round table and chairs between planted beds are removed. The separate solar lounge, ten modules, water storage, parking bays and garden stay in the accepted design. |
 
 ### Validation and design limits
 
@@ -34,7 +36,7 @@ Confirm the boundaries, setbacks, compound height, vehicle sight lines, gate saf
 
 ## Review a proposal
 
-Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or computer. Use **Current** for the standard house, **Vincy Design** for the latest working model and **Split** to drag between them. The working V04 proposal shows the setback changes. Four pending items precede the 32 accepted V03 changes. The list links to the matching room, plan or view. As new items are added, pending edits appear first. Room measurements are in square feet. The interactive gate, cinema, room doors and curtains work in the regular tour and the comparison. Close with × or Escape to return to the accepted house.
+Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or computer. Use **Current** for the standard house, **Vincy Design** for the latest working model and **Split** to drag between them. The six pending V05 ventilation items appear above the 36 accepted decisions. The four latest V04 decisions take precedence over the earlier entries. The list links to the matching room, plan or view. As new items are added, pending edits appear first. Room measurements are in square feet. The interactive gate, cinema, room doors and curtains work in the regular tour and the comparison. Close with × or Escape to return to the accepted house.
 
 The pinned [R03 scene](r03/) is the historical input to the generator. Use the [R03 download archive](https://jedix420.github.io/edencottage/r03.html#downloads) for the previous sheets and any saved R03 pins. The original plan geometry and studies belong to that revision only.
 
@@ -52,6 +54,7 @@ The pinned [R03 scene](r03/) is the historical input to the generator. Use the [
 | Concern | Source |
 | --- | --- |
 | Vincy geometry, interiors, garden, area assumptions and cameras | [vincy.py](../house/vincy.py), [joinery](../house/vincy_fitout.py), [site](../house/vincy_site.py) and [shared furniture](../house/furnishings.py) |
+| Ventilation openings, joinery and diagram | [V05 louvres](../house/vincy_air.py), [plan generation](../web/airflow.mjs) and [review page](../web/airflow.html) |
 | R03 walls, openings, rooms, levels and preset cameras | [design.py](../house/design.py) |
 | R03 site, entries, furniture and detailing | [exterior.py](../house/exterior.py), [interior.py](../house/interior.py), [refine.py](../house/refine.py) |
 | Walk constraints, camera overrides and room map | [navigation.js](../web/navigation.js) |

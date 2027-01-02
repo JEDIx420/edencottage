@@ -129,12 +129,34 @@ for name,label in [('Half landing','Half landings'),('Stair pavilion roof','Pavi
                    ('Chicken run','Wire run footprint'),('Buried tank','Tank reservation')]:
     item('Other',label,'m2',sum(area(o) for o in select(name)),'Horizontal face of '+name+' model geometry. No build-ups, waste or capacity implied.')
 if courtyard:
-    for label,coords in zip(('North courtyard','South courtyard','Drying yard'),data['site']['courts']):
+    yard='Open west yard' if data['site'].get('utilitySteps') else 'Drying yard'
+    for label,coords in zip(('North courtyard','South courtyard',yard),data['site']['courts']):
         item('Outdoor',label,'m2',box(*coords).area,'Design zone to the plan outlines. Includes any planting or walkway within the boundary.')
     canopy,=select('Court canopy')
     item('Outdoor','South court canopy','m2',area(canopy),'Full plan of the roof over the southern court. The office balcony uses part of this surface.')
-    for label,coords in zip(('East','Master','Office south','Porch'),data['site']['balconies']):
-        item('Outdoor',label+' balcony','m2',box(*coords).area,'Plan zone. Overlaps slab or canopy area, do not add.')
+    balconies={tuple(room['rect']):room['name'] for room in data['rooms'] if room['name'].endswith(' balcony')}
+    assert set(balconies)==set(map(tuple,data['site']['balconies']))
+    for coords in data['site']['balconies']:
+        item('Outdoor',balconies[tuple(coords)],'m2',box(*coords).area,'Plan zone. Overlaps slab or canopy area, do not add.')
+    if data['site'].get('utilitySteps'):
+        for name,label in [('Porch tread','Entry steps'),('Utility tread','Utility steps')]:
+            treads=select(name)
+            parts=[s for s in model.by_type('IfcSlab') if s.Name==name]
+            assert len(parts)==len(treads)
+            a=sum(area(o) for o in treads)
+            near(a,sum(quantities(s)['NetArea'] for s in parts))
+            item('Outdoor',label,'m2',a,'Top faces including the upper landing. Excludes vertical risers and finishes.')
+        rack,=[e for e in model.by_type('IfcFurniture') if e.Name=='Utility drying rack']
+        arms,drops,lines=[len(select(n)) for n in ('Rack arm','Rack drop','Clothes line')]
+        assert arms+drops+lines==len(rack.Representation.Representations[0].Items)
+        item('Ground',rack.Name,'each',1,f'One ceiling assembly with {arms} arms, {drops} drops and {lines} lines.')
+        rails=select('Handrail')
+        heights={round(o['center'][2]+o['size'][2]/2-data['heights'][o['level']],3) for o in rails}
+        height,=heights
+        assert len(rails)==len(select('Safety glazing'))
+        item('Outdoor','Glazed guard runs','each',len(rails),f'One run per top rail. Top at {height:g} m above model slab. Verify heights after finishes.')
+        item('Site','Rainwater allowance','L',data['site']['rainReserveLitres'],
+             'Separate compartment within the tank reservation. Confirm required volume and usable capacity before sizing.')
     for label,gate in [('Pedestrian',data['site']['walkGate']),('Vehicle',data['site']['vehicleGate'][1::2])]:
         span=gate[1]-gate[0]
         el,=[e for e in model.by_type('IfcDoor') if e.Name==label+' gate']
@@ -166,7 +188,7 @@ covered=union_all(footprints)
 open_area=plot.difference(covered)
 # Exclude a broad compound strip, tank, pond guard, run and even gravel from potential pervious ground.
 hard=[plot.difference(plot.buffer(-.40))]+[box(*data['site'][k]) for k in ('tank','pondGuard','run')]
-for label in ['Entry path','Side path','Garden path','Garden flag','Drive apron','Patio','Porch tread',
+for label in ['Entry path','Side path','Garden path','Garden flag','Drive apron','Patio','Porch tread','Utility tread',
               'South sitting step','Garden tread','Stepping stone','Tank service pad','Garden bench']:
     hard.extend(rect(o) for o in select(label))
 if courtyard:

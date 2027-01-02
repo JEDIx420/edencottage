@@ -34,11 +34,14 @@ async function check(browser,name,phone){
   }
   const zoom=async()=>parseInt(await page.textContent('#zoom'));
   await goto('ground');
+  assert.equal(await page.locator('#files a[href*="Coordination-V04.pdf"]').count(),1);
+  assert.equal(await page.locator('#files a[href*="Engineering-V04.zip"]').count(),1);
   for(const id of views){
     if(phone)await page.selectOption('#list',{value:id});
     else await click('#index a[href="#'+id+'"]');
     await page.waitForFunction(id=>document.querySelector('a[aria-current]').hash==='#'+id,id);
     assert.equal(await zoom(),100);
+    assert.match(await page.title(),/Eden Cottage V04/);
     assert((await page.locator('#paper path').count())>10,id);
     const bbox=await page.locator('#paper').evaluate(el=>{
       const r=el.getBoundingClientRect(),b=el.getBBox(),m=el.getScreenCTM();
@@ -46,9 +49,11 @@ async function check(browser,name,phone){
     });
     assert(bbox.every(v=>v>=-1),id+' clipped '+bbox.join(' '));
     await screenshot(id);
-    assert.match(await page.getAttribute('#pdf','href'),/^\.\.\/current\/[AS]-\d+\.pdf\?v=V03-services$/);
-    assert.match(await page.getAttribute('#cad','href'),/\.dxf\?v=V03-services$/);
+    assert.match(await page.getAttribute('#pdf','href'),/^\.\.\/current\/[AS]-\d+\.pdf\?v=V04-services$/);
+    assert.match(await page.getAttribute('#cad','href'),/\.dxf\?v=V04-services$/);
     if(id==='site')assert.match(await page.textContent('#paper'),/ST-01/);
+    if(id==='ground')assert.match(await page.textContent('#paper'),/5390/);
+    if(id==='first')assert.equal((await page.textContent('#paper')).match(/FIXED GUARD/g)?.length,2);
   }
   await goto('ground');
   await click('#layers');
@@ -84,6 +89,7 @@ async function check(browser,name,phone){
     assert(!svg.includes('class="furniture"'));
     assert.match(svg,/width="420mm"/);
     assert.match(svg,/1:75 at A3/);
+    assert.match(svg,/Eden Cottage  \/  V04/);
     assert.equal(await page.evaluate(text=>new DOMParser().parseFromString(text,'image/svg+xml').querySelectorAll('parsererror').length,svg),0);
     await page.mouse.move(785,400);await page.mouse.wheel(0,-170);
     await page.waitForFunction(()=>document.querySelector('#zoom').textContent!=='100%');

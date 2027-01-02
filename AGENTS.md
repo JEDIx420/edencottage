@@ -1,6 +1,6 @@
 # Eden Cottage · current design and proposals
 
-The accepted house is Vincy’s courtyard design, currently V03. [Project notes](vincy/README.md) and [the change list](vincy/changes.json) explain the existing work. GitHub Pages serves `docs/` from `main`.
+The accepted house is Vincy’s courtyard design, currently V04. The V05 ventilation study is pending in Changes. [Project notes](vincy/README.md) and [the change list](vincy/changes.json) explain the existing work. GitHub Pages serves `docs/` from `main`.
 
 - Continue proposed design work on `vincy-design`. Start from the latest working model, including all earlier edits. Keep the regular tour, its room areas and X-ray, and the coordinated downloads tied to `vincy/accepted/`. The original `vincy/r03/` is historical and remains an input to the generator.
 - Respond to a requested change with the working model, a short public item in `vincy/changes.json` and a working tour destination. Publish and verify the tested comparison via `main` in the same task. Closing Changes must return to the accepted design. Test at phone width.

@@ -262,12 +262,12 @@ $('vector').onclick=()=>{
   drawing.append(...copy.children);copy.append(drawing);
   const stamp=document.createElementNS('http://www.w3.org/2000/svg','text');
   stamp.setAttribute('x',12);stamp.setAttribute('y',291);stamp.setAttribute('font-size',3.5);
-  stamp.textContent='Eden Cottage  /  V03  /  '+item.code+'  /  '+item.title+'  /  1:'+item.scale+' at A3'+
+  stamp.textContent='Eden Cottage  /  V04  /  '+item.code+'  /  '+item.title+'  /  1:'+item.scale+' at A3'+
     ($('north').hidden?'':'  /  North up')+(item.id==='site'?'  /  ST-01 septic option':'')+'  /  Concept only  /  Verify dimensions on site';
   copy.append(stamp);
   const href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
   const link=document.createElement('a');
-  link.href=href;link.download='V03-'+item.code+'-'+item.id+'.svg';
+  link.href=href;link.download='V04-'+item.code+'-'+item.id+'.svg';
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(href),60000);closeMenu();
 };
@@ -291,7 +291,7 @@ function openDrawing(){
   item=drawings.find(d=>d.id===(aliases[key]||key))||drawings[1];
   closeMenu();pointerMap.clear();drag=null;
   const {id,title,code}=item;
-  document.title=title+' · '+code+' · Eden Cottage V03';
+  document.title=title+' · '+code+' · Eden Cottage V04';
   $('list').value=id;
   for(const link of $('index').querySelectorAll('a')){
     if(link.hash==='#'+id)link.setAttribute('aria-current','page');
@@ -303,8 +303,8 @@ function openDrawing(){
   $('reserve').hidden=id!=='site';
   $('north').hidden=!['site','ground','first','roof','entry'].includes(id);
   $('downloadTitle').textContent=code+' · '+title;
-  $('pdf').href='../current/'+code+'.pdf?v=V03-services';
-  $('cad').href='../current/'+(code.startsWith('A-1')?'Plans':'Site-and-elevations')+'.dxf?v=V03-services';
+  $('pdf').href='../current/'+code+'.pdf?v=V04-services';
+  $('cad').href='../current/'+(code.startsWith('A-1')?'Plans':'Site-and-elevations')+'.dxf?v=V04-services';
   const source=$('drawing-'+id).content.firstElementChild.cloneNode(true);
   for(const a of source.attributes)paper.setAttribute(a.name,a.value);
   paper.replaceChildren(...source.children);
@@ -312,7 +312,7 @@ function openDrawing(){
     const stroke=Number(line.getAttribute('stroke-width'));
     line.style.strokeWidth='max('+stroke+'px, var('+(stroke<.12?'--fine':'--pen')+'))';
   }
-  paper.setAttribute('aria-label',title+' · '+code+' · V03 concept drawing');
+  paper.setAttribute('aria-label',title+' · '+code+' · V04 concept drawing');
   for(const layer of layers)$(layer).parentElement.hidden=!item.layers.includes(layer);
   visibility();clearMeasure();fit();
 }

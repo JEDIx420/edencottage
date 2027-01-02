@@ -30,5 +30,9 @@
   {"title":"Office storage and cinema","detail":"The north wall has floor-to-ceiling storage 18 in deep. Choose Cinema in Rooms to lower the screen over the cabinet fronts.","view":"walk/office-cabinets"},
   {"title":"New balcony over the porch","detail":"A sliding door replaces the east office window. The planter has been removed. The existing south balcony still looks toward the carport.","view":"walk/porch-balcony"},
   {"title":"Blackout curtains","detail":"Try Close curtains to preview the window coverings. Short blinds clear the bay seats and work surfaces. Bathroom windows stay uncovered.","view":"walk/master-storage"},
-  {"title":"Open roof garden","detail":"The round table and chairs have been removed from between the planted beds. The separate shaded lounge and all ten solar modules remain.","view":"walk/roof-garden"}
+  {"title":"Open roof garden","detail":"The round table and chairs have been removed from between the planted beds. The separate shaded lounge and all ten solar modules remain.","view":"walk/roof-garden"},
+  {"title":"V04 · East setback","detail":"Keep the sliders behind fixed guards. Bring both projecting east balconies and the frame back to the wall, shorten the roof and recess the landing. Confirm the official road line before approval.","view":"exterior"},
+  {"title":"V04 · Open west yard","detail":"Replace the screened slab with open steps to the utility. The security door swings inwards and a ceiling rack sits over the folding counter.","view":"walk/utility"},
+  {"title":"V04 · Garden and terrace edges","detail":"Shorten the north court, pull the gate fittings in from the lane and raise the edge guards on the roof and remaining balconies. Verify all clear heights after finishes.","view":"roof"},
+  {"title":"V04 · Rain reserve","detail":"Allow 6,500 L for rainwater in a dedicated compartment beside the carport. Confirm the statutory area, net volume and groundwater conditions before sizing.","view":"walk/tank-access"}
 ]

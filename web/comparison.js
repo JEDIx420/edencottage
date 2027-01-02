@@ -87,6 +87,12 @@ export function comparison({changes,approved,revision,distinct,suspend,goTo,dest
   }
   if(changes.length){
     heading('Proposed for review'+(distinct?' · '+__VINCY__.model.revision:''));
+    if(__AIRFLOW__){
+      const airflow=document.createElement('a');
+      airflow.href=location.protocol==='file:'?'https://jedix420.github.io/edencottage/airflow/':'./airflow/';
+      airflow.textContent='Review airflow and storage ↗';
+      airflow.target='_blank';airflow.rel='noopener';entries.append(airflow);
+    }
     for(const change of changes)add(change,'vincy');
   }else if(!distinct)heading('No pending edits. Both views show '+revision+'.');
   const archive=document.createElement('a');
@@ -94,8 +100,11 @@ export function comparison({changes,approved,revision,distinct,suspend,goTo,dest
   archive.textContent='Compare R03 with V03 ↗';
   archive.target='_blank';archive.rel='noopener';entries.append(archive);
   if(approved.length){
-    heading('Accepted in the current design');
-    for(const change of approved)add(change,'current');
+    const latest=approved.filter(c=>c.title.startsWith(revision+' ·'));
+    heading('Accepted in '+revision);
+    for(const change of latest)add(change,'current');
+    if(latest.length)heading('Earlier decisions · later changes take precedence');
+    for(const change of approved)if(!latest.includes(change))add(change,'current');
   }
   document.addEventListener('pointerdown',e=>{
     if(list.open&&!list.contains(e.target))list.open=false;

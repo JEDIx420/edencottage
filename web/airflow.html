@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f6ef">
+<title>Cross-ventilation · @@WORK@@ proposal · Eden Cottage</title>
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,@@FONT@@);font-weight:200 800}
+@font-face{font-family:Garamond;src:url(data:font/woff2;base64,@@SERIF@@);font-weight:600}
+*{box-sizing:border-box;touch-action:manipulation}
+:root{--ink:#153a32;--muted:#526960;--teal:#007b75;--orange:#a74e24;--line:#dadfd6}
+body{margin:0;background:#f7f6ef;color:var(--ink);font:550 15px/1.6 Manrope,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+button,select{font:730 14px Manrope;color:inherit;border:0;background:none;min-height:44px;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #de8946;outline-offset:2px}
+header,main{width:min(1100px,94%);margin:auto}
+header,.bar,.tools,.legend,.big{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+header a,.cta{text-decoration:none;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}
+header a:first-child{font:600 25px Garamond}
+main{padding:30px 0 50px}
+.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,70px)}
+small,.eyebrow{display:block;font:800 11px/1.4 Manrope;letter-spacing:.14em;color:var(--orange);text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1,h2{font:600 clamp(36px,4vw,56px)/1.05 Garamond;letter-spacing:-.025em}
+h1{margin:6px 0 24px}
+h2{font-size:38px;margin:7px 0 12px}
+h3{font-size:16px;margin:20px 0 4px}
+figure{margin:0;background:white;border:1px solid var(--line);border-radius:20px;padding:16px;align-self:start}
+.tools{gap:0;background:#eef1ec;border-radius:12px;padding:3px}
+.tools button{padding:0 15px;border-radius:10px}
+.tools [aria-pressed=true],.cta{background:var(--ink);color:white}
+#reverse{color:var(--teal);padding:0 5px}
+#map{width:100%;display:block;margin:8px auto;user-select:none}
+.wall{stroke:#24463e}.cut{stroke:white}.glass{stroke:#76a39d}
+.furniture{fill:#f7f6ef;stroke:#c9cec2;stroke-width:1.3}
+.cabinet{stroke:#a3662e;fill:url(#hatch)}.sleeve{fill:#d5f1ec;stroke:var(--teal);stroke-width:1.5;stroke-dasharray:3 3}
+[data-route]{opacity:.43}.pair{stroke:var(--teal)}
+.air{stroke:var(--teal);stroke-width:3.5;fill:none;stroke-dasharray:9 6;marker-end:url(#tip)}
+[data-route].chosen{opacity:1}.chosen .air{stroke-width:5;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+@media(prefers-reduced-motion:reduce){.chosen .air{animation:none}}
+.reverse,[data-level="1"],.flipped .air:not(.reverse),.up [data-level="0"]{display:none}
+.flipped .reverse,.up [data-level="1"]{display:inline}
+[data-id]{cursor:pointer}.hit{fill:transparent}
+[data-id] g rect{fill:#fff;stroke:#afc4ba;stroke-width:1.4}
+[data-id] text,text{font:800 18px Manrope;fill:var(--ink);text-anchor:middle}
+[data-id].chosen g rect,[data-id]:hover g rect{fill:var(--ink);stroke:var(--ink)}
+[data-id].chosen text,[data-id]:hover text{fill:white}
+.legend{font-size:12px;justify-content:center;gap:20px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:19px;height:10px;margin-right:6px;background:repeating-linear-gradient(135deg,#f4dcc0 0 4px,#aa7239 4px 5px);border:1px solid #a3662e}
+.legend span:first-child:before{height:0;vertical-align:middle;border:0;border-top:3px dashed var(--teal)}
+aside{padding:4px 0}
+select{display:block;background:white;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-bottom:22px;font-size:16px}
+#route{color:var(--teal)}#impact{margin:14px 0;font-size:14px;font-weight:750}
+.cta{width:fit-content;padding:12px 20px;border-radius:10px}
+.note{font-size:13px;color:var(--muted);margin-top:15px}
+.summary{border-top:1px solid var(--line);margin-top:26px;padding-top:23px}
+.big{font-weight:750}.big strong{font:600 42px/1 Garamond;letter-spacing:-.03em}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 0}th:first-child{text-align:left}
+thead{color:var(--muted);font-size:12px}
+.review{margin-top:36px;background:#e9eee6;padding:26px;border-radius:15px}
+.review h2{margin:0}.review p{font-size:14px}
+@media(max-width:800px){
+ header,main{max-width:540px;width:92%}header{padding:10px 0}header a:first-child{font-size:21px}header a{font-size:13px}
+ main{padding-top:18px}.layout{display:block}h1{margin:4px 0 14px}h2{font-size:33px}
+ figure{padding:9px;border-radius:14px}#map{margin:4px auto}.tools button{padding:0 10px}button,.legend{font-size:12px}.legend{gap:10px}
+ aside{padding-top:16px}select{margin-bottom:14px}.review{padding:18px}.cta{justify-content:center;width:100%}
+}
+@media(max-width:360px){.tools button{padding:0 6px}.legend{font-size:11px}header svg{display:none}}
+</style>
+</head>
+<body>
+<header>
+<a href="../"><svg width="32" height="34" viewBox="0 0 42 44" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 38V16L22 4v34H2ZM9 38V20L29 8v30H9ZM16 38V24l20-12v26H16Z"/></svg>Eden Cottage</a>
+<a href="../#changes/vincy">← Back to Changes</a>
+</header>
+<main>
+<div class="eyebrow">@@WORK@@ proposal &nbsp; / &nbsp; @@BASE@@ remains current</div>
+<h1>Cross-ventilation</h1>
+<div class="layout">
+<figure>
+<div class="bar">
+<div class="tools" aria-label="Floor" role="group"><button id="ground" aria-pressed="true">Ground floor</button><button id="first" aria-pressed="false">First floor</button></div>
+<button id="reverse" aria-pressed="false">⇄ Reverse flow</button>
+</div>
+<svg id="map" viewBox="-42 -42 556 584" aria-label="North-up plan. Choose a labelled room or use the room selector." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="8" height="8" fill="#f5ddc0"/><path d="M0 0V8" stroke="#a3662e" stroke-width="2"/></pattern>
+<marker id="tip" viewBox="0 0 12 12" markerWidth="4.8" markerHeight="4.8" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12L3 6Z" fill="#007b75"/></marker>
+</defs>
+<g transform="translate(492 -17)"><text>N</text><path d="M0 6L-9 31L0 26L9 31Z" fill="#153a32"/></g>
+@@PLAN@@
+</svg>
+<figcaption class="legend"><span>Possible airflow</span><span>Fitted wardrobe</span></figcaption>
+</figure>
+<aside>
+<select id="room" aria-label="Choose a room"></select>
+<div aria-live="polite">
+<small id="route"></small>
+<h2 id="title"></h2>
+<p id="text"></p>
+<p id="impact"></p>
+</div>
+<a id="tour" class="cta">See this room in 3D &nbsp; ↗</a>
+<p class="note">Tap a room to follow its openings. The arrows illustrate a possible path. Actual flow depends on wind, pressure and the clear area of each opening.</p>
+<div class="summary">
+<div class="big"><strong>@@PCT@@%</strong> of gross wardrobe volume kept</div>
+<table>
+<thead><tr><th>Bedroom</th><th>Hanging run</th><th>Volume lost</th></tr></thead>
+<tbody>@@ROWS@@</tbody>
+<tfoot><tr><th>Total</th><th>@@RUN@@ m</th><th>@@LOST@@ m³</th></tr></tfoot>
+</table>
+<p class="note">The full hanging width stays. The two upper passages use part of the original @@TOTAL@@ m³ cupboard envelope. Estimates use outside dimensions before linings and fittings.</p>
+</div>
+</aside>
+</div>
+<section class="review">
+<h2>Before deciding</h2>
+<div class="layout">
+<div><h3>Keep the cupboards dry</h3><p>Separate each passage from storage with a sealed liner. Ask the architect to check driving rain, outward drainage, insect screens, privacy and child-safe closures. Allow access for cleaning.</p></div>
+<div><h3>Test with the doors closed</h3><p>Have the design team verify airflow with screens and curtains fitted, including at bed height. Close the vents during AC use. Give the utility and wet rooms independent exhaust to outdoors.</p></div>
+</div>
+<p class="note">Design guidance on adjacent openings · <a href="https://www.beeindia.gov.in/WriteReadData/L45218/0405504518282114.pdf#page=124" target="_blank" rel="noopener">BEE Eco-Niwas Samhita 2024, pp. 123–124 ↗</a></p>
+</section>
+</main>
+<script>
+const rooms=@@ROOMS@@;
+const el=id=>document.getElementById(id);
+const faces={N:'North',E:'East',S:'South',W:'West'};
+let current=rooms[0],flip=false;
+function show(room){
+  current=room;
+  el('map').classList.toggle('up',!!room.level);
+  el('map').classList.toggle('flipped',flip);
+  el('ground').setAttribute('aria-pressed',!room.level);
+  el('first').setAttribute('aria-pressed',!!room.level);
+  el('reverse').setAttribute('aria-pressed',flip);
+  el('room').value=room.id;
+  el('title').textContent=room.name;
+  el('text').textContent=room.text;
+  el('route').textContent=faces[room.faces[+flip]]+' → '+faces[room.faces[+!flip]]+'  ·  '+(room.level?'First':'Ground')+' floor';
+  el('impact').textContent=room.storage;
+  el('tour').href='../#changes/vincy/walk/'+room.id;
+  document.querySelectorAll('[data-id],[data-route]').forEach(node=>node.classList.toggle('chosen',(node.dataset.id||node.dataset.route)===room.id));
+}
+for(const room of rooms){
+  el('room').add(new Option(room.name+' · '+(room.level?'First':'Ground'),room.id));
+  document.querySelector('[data-id="'+room.id+'"]').onclick=()=>show(room);
+}
+el('room').onchange=()=>show(rooms.find(r=>r.id===el('room').value));
+el('first').onclick=()=>show(rooms.find(r=>r.level===1));
+el('ground').onclick=()=>show(rooms[0]);
+el('reverse').onclick=()=>{flip=!flip;show(current)};
+show(rooms.find(r=>r.id===location.hash.slice(1))||rooms[0]);
+</script>
+</body>
+</html>

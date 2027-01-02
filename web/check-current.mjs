@@ -13,7 +13,7 @@ const base=process.argv[2]||new URL('../docs/index.html',import.meta.url).href;
 try{
   await page.goto(base+'#walk/master-bedroom');
   await page.locator('#cover').waitFor({state:'hidden'});
-  assert.match(await page.textContent('#brand p'),/Concept V03/);
+  assert.match(await page.textContent('#brand p'),/Concept V04/);
   assert.equal(await page.textContent('#where'),'Master bedroom');
   await page.setViewportSize({width:390,height:844});
   await page.click('#curtains');await page.click('#changes');

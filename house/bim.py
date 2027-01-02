@@ -252,8 +252,16 @@ def walls():
             if np.linalg.norm(shift)>0:
                 fill.Description=(f'Projected bay. Frame sill {s*1000:g} mm, '
                                   f'masonry sill {cut_sill*1000:g} mm.')
-            if kind=='door' and level==0 and vertical and x>S['width']/2:
+            if kind=='door' and level==0 and vertical and x>S['width']/2 and (
+                    not courtyard or np.isclose(y+(a+b)/2,S['site']['entryAxis'])):
                 fill.Name=f'{tag} | Main entrance on east lane'
+            if revision=='V04' and vertical:
+                if kind=='door' and level==0 and np.isclose(x,t/2):
+                    fill.Name=f'{tag} | Utility to west yard'
+                    fill.Description='Inward swing to the laundry. Open steps on the yard side.'
+                if kind=='slider' and level==1 and np.isclose(x,S['width']-t/2):
+                    fill.Name=f'{tag} | Guarded east slider'
+                    fill.Description='Fixed external guard. No balcony beyond this opening.'
             fill.OverallWidth,fill.OverallHeight=float(1000*width),float(1000*h)
             if kind=='door':
                 left=(op['hinge']=='start')!=reverse
@@ -316,6 +324,9 @@ def envelope():
         'Portal pier':('IfcColumn','PILASTER'), 'Portal head':('IfcBeam','LINTEL'),
         'Screen pier':('IfcColumn','PILASTER'), 'Screen head':('IfcBeam','LINTEL'),
         'Entrance hood':('IfcSlab','ROOF'),
+        'Utility tread':('IfcSlab','LANDING'),
+        'Porch downlight':('IfcLightFixture','POINTSOURCE'),
+        'Step light':('IfcLightFixture','DIRECTIONSOURCE'),
         'Canopy downlight':('IfcLightFixture','POINTSOURCE'),
         'Canopy light':('IfcLightFixture','DIRECTIONSOURCE'),
         'Portal trim':('IfcCovering','CLADDING'),
@@ -341,8 +352,11 @@ def envelope():
         cat,name=o['category'],o['name']
         if name in ('Reveal','Transom'):
             continue
-        if name in ('Bay box','Bay cheek','Window backing','Recess lining'):
+        if name in ('Bay box','Bay cheek','Window backing','Recess lining','Window reveal','Head trim'):
             groups[(o['level'],'IfcCovering','CLADDING',name)].append(o)
+            continue
+        if name in ('Rack arm','Rack drop','Clothes line') and S['site'].get('utilitySteps'):
+            groups[(o['level'],'IfcFurniture','NOTDEFINED','Utility drying rack')].append(o)
             continue
         if name in ('Vent rail','Fixed pane rail'):
             groups[(o['level'],'IfcMember','MULLION',name)].append(o)
@@ -358,7 +372,7 @@ def envelope():
         if cat=='solar':
             groups[(2,'IfcMember','NOTDEFINED',name)].append(o)
             continue
-        if name in omitted or (cat not in ('slab','roof','rail','detail','canopy') and name!='Court jali'):
+        if name in omitted or (cat not in ('slab','roof','rail','detail','canopy') and name not in ('Court jali','Porch downlight')):
             continue
         level=min(2,o['level'])
         if name in special:
@@ -391,6 +405,9 @@ def site_elements():
         'Privacy panel': ('IfcPlate','SHEET'),
         'Gate canopy': ('IfcSlab','ROOF'),
         'Gate lining': ('IfcCovering','CEILING'),
+        'Sconce': ('IfcLightFixture','DIRECTIONSOURCE'),
+        'Wall light': ('IfcLightFixture','DIRECTIONSOURCE'),
+        'Entry spot': ('IfcLightFixture','DIRECTIONSOURCE'),
         'Compound cap': ('IfcCovering', 'CLADDING'),
         'Compound plinth': ('IfcBuildingElementProxy', 'ELEMENT'),
         'Compound sill': ('IfcCovering', 'CLADDING'),
@@ -488,6 +505,8 @@ def site_elements():
         if name == 'Buried tank':
             obj.Name = 'Underground water tank | Space allowance'
             obj.Description = 'Indicative envelope only. Capacity, installation and construction to be designed.'
+            if S['site'].get('rainReserveLitres'):
+                obj.Description += f" Include a separate {S['site']['rainReserveLitres']:,} L rainwater allowance within this envelope. Verify usable volume."
         elif name == 'Pond':
             obj.Description = 'Indicative pond footprint and finishes. Liner and services not designed.'
         elif name == 'Coop':
@@ -508,6 +527,13 @@ def validate(path):
     assert len([w for w in all_walls if w.Tag.startswith(prefix)])==len(S['walls'])
     assert any(w.Tag.startswith('BOUNDARY-') for w in all_walls)
     assert len([d for d in saved.by_type('IfcDoor') if d.PredefinedType=='GATE'])==2
+    if revision=='V04':
+        for label,count in [('Main entrance on east lane',1),('Utility to west yard',1),('Guarded east slider',2)]:
+            assert sum(d.Name.endswith(label) for d in saved.by_type('IfcDoor'))==count
+        assert sum(s.Name=='Utility tread' for s in saved.by_type('IfcSlab'))==len(S['site']['utilitySteps'])
+        rack,=[s for s in saved.by_type('IfcFurniture') if s.Name=='Utility drying rack']
+        assert len(rack.Representation.Representations[0].Items)==11
+        assert not any(s.Name in ('Drying slab','Loggia return') for s in saved.by_type('IfcElement'))
     assert len(saved.by_type('IfcTank'))==1
     panels=saved.by_type('IfcSolarDevice')
     assert len(panels)==sum(o['name']=='PV module' for o in S['objects'])

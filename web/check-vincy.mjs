@@ -52,15 +52,40 @@ assert.equal(cabinets.length,3);
 for(const [i,name] of ['Bedroom 1','Master bedroom','Bedroom 3'].entries()){
   const {center:[x,y,z],size:[w,d,h],level}=cabinets[i];
   const [a,b,c,e]=rooms[name].rect;
-  near(h,3.1);near(z-h/2,house.heights[level]);
+  near(h,i&&house.ventilation?2.36:3.1);near(z-h/2,house.heights[level]);
   if(!i){near(x-w/2,a);near(x+w/2,c);near(y-d/2,e)}
   else{near(x+w/2,a);near(y-d/2,b);near(y+d/2,e)}
+}
+if(house.ventilation){
+  const accepted=read('accepted/scene.json'),{west,run,depth,height}=house.ventilation;
+  const volume=parts=>parts.reduce((sum,{size:[x,y,z]})=>sum+x*y*z,0);
+  const original=accepted.objects.filter(o=>o.name==='Wardrobe');
+  near(volume(original),run*depth*height);
+  const loss=west.filter(w=>w.level).reduce((sum,w)=>sum+(w.end-w.start)*(w.head-w.sill)*depth,0);
+  near(volume([...cabinets,...objects('Loft carcass')]),volume(original)-loss);
+  assert(loss/volume(original)<.035);
+  assert.deepEqual(cabinets.map(o=>o.size.slice(0,2)),original.map(o=>o.size.slice(0,2)));
+  for(const name of ['Kitchen counter','Pantry cabinet','Window seat','Study desk','Office cabinet'])
+    assert.deepEqual(objects(name),accepted.objects.filter(o=>o.name===name),name);
+  assert.equal(objects('Vent rail').length,7);
+  for(const {level,start,end,sill,head} of west){
+    const wall=house.walls.find(w=>w.level===level&&w.a[0]===.1&&w.b[0]===.1&&w.openings.some(o=>o.air));
+    const opening=wall.openings.find(o=>o.air&&Math.abs(o.start+wall.a[1]-start)<.001);
+    near(opening.w,end-start);near(opening.sill,sill);near(opening.h,head-sill);
+    assert(objects('Pivot louvre').some(o=>o.level===level&&o.center[0]===.1&&o.center[1]>start&&o.center[1]<end));
+    for(const o of house.objects.filter(o=>o.level===level&&o.center&&o.category!=='window')){
+      const [x,y,z]=o.center,[w,d,h]=o.size;
+      if(x-w/2>(level?.84:.22)||x+w/2<0||y-d/2>=end-.001||y+d/2<=start+.001)continue;
+      assert(z-h/2>=head+level*3.3-.001||z+h/2<=sill+level*3.3+.001,'Vent blocked by '+o.name);
+    }
+  }
+  console.log('Three clear west air paths. Wardrobe volume retained '+((1-loss/volume(original))*100).toFixed(2)+'%.');
 }
 assert.equal(objects('Window seat').length,2);
 for(const name of ['Chair','Reading bench','Sofa','Bamboo fence','Coffee table'])
   assert(!objects(name).some(o=>within(o,rooms['South courtyard'])));
 assert.equal(objects('Garden stone').length,27);
-assert.equal(house.curtains.length,house.walls.flatMap(w=>w.openings).filter(o=>['window','slider'].includes(o.kind)).length-5);
+assert.equal(house.curtains.length,house.walls.flatMap(w=>w.openings).filter(o=>['window','slider'].includes(o.kind)&&!o.air).length-5);
 for(const {x,y,level} of house.curtains)for(const name of ['Bath 1','Bath 3','Master bath','Office WC','Common WC'])
   assert(!within({center:[x,y],level},rooms[name]),name);
 assert.equal(objects('Blackout track').length,house.curtains.length);

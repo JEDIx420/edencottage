@@ -5,6 +5,7 @@ from itertools import product
 from pathlib import Path
 import bpy
 from mathutils import Euler, Vector
+from mathutils.kdtree import KDTree
 
 base=Path(__file__).resolve().parents[1]
 folder=base/'output/house'
@@ -40,9 +41,39 @@ def check_native_model():
     print('Verified Blender revision',data['revision'],'and',len(data['objects']),'source transforms.')
 
 
+def check_mobile_parts(meshes):
+    """Catch outdated trim, steps and slabs even when the site extents agree."""
+    # Mobile export can rename objects and insert parent transforms. Match
+    # world positions and measure the boxes in the source part's own axes.
+    centers=KDTree(len(meshes))
+    for i,obj in enumerate(meshes):
+        centers.insert(obj.matrix_world.translation,i)
+    centers.balance()
+    used=set()
+    for part in sorted(data['objects'],key=lambda p: p['kind']!='box'):
+        x,y,z=part.get('center',(0,0,part.get('z')))
+        origin=Vector((x,-y,z))
+        for _,idx,_ in centers.find_range(origin,.0001):
+            if idx in used:
+                continue
+            if part['kind']=='box':
+                axes=Euler((radians(part.get('tilt',0)),0,-radians(part.get('angle',0))))
+                local=axes.to_matrix().transposed()
+                obj=meshes[idx]
+                corners=[local @ (obj.matrix_world @ Vector(c)-origin) for c in obj.bound_box]
+                if any(abs(abs(value)*2-size)>.0002 for c in corners for value,size in zip(c,part['size'])):
+                    continue
+            used.add(idx)
+            break
+        else:
+            raise AssertionError(('Missing or changed mobile part',part['name'],x,y,z))
+    print('Verified',len(used),'mobile placements including oriented box dimensions.')
+
+
 def extents():
     bpy.context.view_layer.update()
     meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
+    check_mobile_parts(meshes)
     bounds=[o.matrix_world @ Vector(point) for o in meshes for point in o.bound_box]
     limits=Vector(max(channel)-min(channel) for channel in zip(*bounds))
     # Validate placement, dimensions and slope against the shared scene in both

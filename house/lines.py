@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
 OUT = ROOT / 'docs/lines'
 assert SCENE == json.loads((ROOT / 'vincy/accepted/scene.json').read_text())
-assert SCENE['revision'] == 'V03', 'Review sheet scales and crops for the new release.'
+assert SCENE['revision'] == 'V04', 'Review sheet scales and crops for the new release.'
 
 
 def num(value):
@@ -48,7 +48,7 @@ class Trace:
 
 
 class VectorCanvas:
-    """Small adapter for the ReportLab methods used by the V03 sheets."""
+    """Small adapter for the ReportLab methods used by the V04 sheets."""
     def __init__(self, profile_ground=None):
         self.objects = []
         self.profile_ground = profile_ground

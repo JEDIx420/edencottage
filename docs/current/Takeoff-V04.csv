@@ -15,8 +15,8 @@ Q13,Roof,Window openings,each,2,Frame envelopes total 4.242 m2. See Openings CSV
 Q14,Roof,Hinged doors,each,1,Frame envelopes total 2.491 m2. See Openings CSV for wall cuts and sill levels.
 Q15,Ground,Floor slab plan,m2,144.3125,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
 Q16,Ground,Floor slab envelope,m3,28.8625,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
-Q17,First,Floor slab plan,m2,155.0254,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
-Q18,First,Floor slab envelope,m3,31.00508,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
+Q17,First,Floor slab plan,m2,145.16,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
+Q18,First,Floor slab envelope,m3,29.032,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
 Q19,Roof,Floor slab plan,m2,138.2,Includes any modelled balcony slab. Subtracts voids. Excludes pavilion cap and half landings.
 Q20,Roof,Floor slab envelope,m3,27.64,Geometric 200 mm placeholder. Not an approved thickness or a concrete order.
 Q21,Other,Half landings,m2,6.0,"Horizontal face of Half landing model geometry. No build-ups, waste or capacity implied."
@@ -27,21 +27,24 @@ Q25,Other,Roof planting surface,m2,2.4472,"Horizontal face of Garden bed model g
 Q26,Other,Pond surface,m2,7.2,"Horizontal face of Pond model geometry. No build-ups, waste or capacity implied."
 Q27,Other,Wire run footprint,m2,20,"Horizontal face of Chicken run model geometry. No build-ups, waste or capacity implied."
 Q28,Other,Tank reservation,m2,17.5,"Horizontal face of Buried tank model geometry. No build-ups, waste or capacity implied."
-Q29,Outdoor,North courtyard,m2,18.17,Design zone to the plan outlines. Includes any planting or walkway within the boundary.
+Q29,Outdoor,North courtyard,m2,17.0324,Design zone to the plan outlines. Includes any planting or walkway within the boundary.
 Q30,Outdoor,South courtyard,m2,14.864482,Design zone to the plan outlines. Includes any planting or walkway within the boundary.
-Q31,Outdoor,Drying yard,m2,6.4665,Design zone to the plan outlines. Includes any planting or walkway within the boundary.
+Q31,Outdoor,Open west yard,m2,5.4606,Design zone to the plan outlines. Includes any planting or walkway within the boundary.
 Q32,Outdoor,South court canopy,m2,16.350268,Full plan of the roof over the southern court. The office balcony uses part of this surface.
-Q33,Outdoor,East balcony,m2,6.4852,"Plan zone. Overlaps slab or canopy area, do not add."
-Q34,Outdoor,Master balcony,m2,6.3954,"Plan zone. Overlaps slab or canopy area, do not add."
-Q35,Outdoor,Office south balcony,m2,4.4176,"Plan zone. Overlaps slab or canopy area, do not add."
-Q36,Outdoor,Porch balcony,m2,2.6596,"Plan zone. Overlaps slab or canopy area, do not add."
-Q37,Site,Pedestrian gate,m,1.4,Nominal width only. Excludes parcel panel. Verify finished clear openings.
-Q38,Site,Vehicle gate,m,6.65,Nominal width only. Excludes parcel panel. Verify finished clear openings.
-Q39,Stair,Treads,each,36,Four flights. The landing or upper slab completes each tenth rise.
-Q40,Site,Compound panels,m,97.60514,Sum of axis lengths excluding gate gaps. Piers and returns require detailing.
-Q41,Solar,PV modules,each,10,"500 W each at STC, reference size only. Excludes mounting, wiring and inverter."
-Q42,Solar,PV face area,m2,22.23774,Module planes without gaps. Projected area differs.
-Q43,Solar,PV bare modules,kg,280,"Reference module mass only. Excludes mounting, loads and ballast."
-Q44,Bathrooms,WC,each,5,"Fixture count from the scene. No plumbing lengths, fittings or service routes."
-Q45,Bathrooms,Shower tray,each,3,"Fixture count from the scene. No plumbing lengths, fittings or service routes."
-Q46,Bathrooms,Washbasin,each,5,"Fixture count from the scene. No plumbing lengths, fittings or service routes."
+Q33,Outdoor,Master balcony,m2,6.3954,"Plan zone. Overlaps slab or canopy area, do not add."
+Q34,Outdoor,Office balcony,m2,4.4176,"Plan zone. Overlaps slab or canopy area, do not add."
+Q35,Outdoor,Entry steps,m2,5.304,Top faces including the upper landing. Excludes vertical risers and finishes.
+Q36,Outdoor,Utility steps,m2,1.539,Top faces including the upper landing. Excludes vertical risers and finishes.
+Q37,Ground,Utility drying rack,each,1,"One ceiling assembly with 2 arms, 4 drops and 5 lines."
+Q38,Outdoor,Glazed guard runs,each,13,One run per top rail. Top at 1.33 m above model slab. Verify heights after finishes.
+Q39,Site,Rainwater allowance,L,6500,Separate compartment within the tank reservation. Confirm required volume and usable capacity before sizing.
+Q40,Site,Pedestrian gate,m,1.4,Nominal width only. Excludes parcel panel. Verify finished clear openings.
+Q41,Site,Vehicle gate,m,6.65,Nominal width only. Excludes parcel panel. Verify finished clear openings.
+Q42,Stair,Treads,each,36,Four flights. The landing or upper slab completes each tenth rise.
+Q43,Site,Compound panels,m,97.60514,Sum of axis lengths excluding gate gaps. Piers and returns require detailing.
+Q44,Solar,PV modules,each,10,"500 W each at STC, reference size only. Excludes mounting, wiring and inverter."
+Q45,Solar,PV face area,m2,22.23774,Module planes without gaps. Projected area differs.
+Q46,Solar,PV bare modules,kg,280,"Reference module mass only. Excludes mounting, loads and ballast."
+Q47,Bathrooms,WC,each,5,"Fixture count from the scene. No plumbing lengths, fittings or service routes."
+Q48,Bathrooms,Shower tray,each,3,"Fixture count from the scene. No plumbing lengths, fittings or service routes."
+Q49,Bathrooms,Washbasin,each,5,"Fixture count from the scene. No plumbing lengths, fittings or service routes."

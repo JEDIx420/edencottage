@@ -1,4 +1,4 @@
-"""Reproduce the dimensional screening in kmbr-v03.md from the two review scenes.
+"""Reproduce the dimensional screening in kmbr-v04.md from the two review scenes.
 
 Distances are in plan. A finite plot segment is used for each named side, including
 the oblique southern line. These are screening measurements, never permit figures.
@@ -18,7 +18,7 @@ else:
     from site_options import SEPTIC, LIDS
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'output/house/kmbr-v03.json'
+OUT = ROOT / 'output/house/kmbr-v04.json'
 RULES = 'https://lsgd.kerala.gov.in/wp-content/uploads/lsgd_orders_pdf/gz20251029_39867.pdf'
 BASE = 'https://noc.fire.kerala.gov.in/assets/uploads/KMBR-2019.pdf'
 SOURCES = [
@@ -190,19 +190,19 @@ def rounded(v):
 
 
 def main():
+    previous = view('vincy/v03/scene.json')
     accepted = view('vincy/accepted/scene.json')
-    proposed = view('vincy/scene.json')
-    if (accepted['revision'],proposed['revision'])!=('V03','V04'):
+    if (previous['revision'],accepted['revision'])!=('V03','V04'):
         raise ValueError('Review the dimension assumptions and report for the new design issue.')
-    assert accepted['wallMin'] == proposed['wallMin']
-    s = proposed['site']
+    assert previous['wallMin'] == accepted['wallMin']
+    s = accepted['site']
     assert s['fixedEastMin']>=3 and s['frontMeanStudy']>=3 and s['standingWest']>=1.5
     assert s['entryStepOverlap']<.0001 and s['utilityOverlap']<.0001 and s['utilityWest']>.5
     assert s['eastShadeExtension']<=.75 and s['guardAboveSlab']>=1.2
     assert s['rainAllowance']>=s['rainLitresStudy']
-    assert min(proposed['septic']['boundary'].values())>1.2
+    assert min(accepted['septic']['boundary'].values())>1.2
     report = dict(basis='Preliminary A1 screening · 2 January 2027 · survey, local rules and approval pending',
-                  units='m, m², L',**accepted,proposal=proposed,
+                  units='m, m², L',**accepted,previous=previous,
                   sources=[dict(title=k,url=v) for k,v in SOURCES])
     OUT.write_text(json.dumps(rounded(report),indent=2,ensure_ascii=False)+'\n')
     print('Verified V03 and V04 model dimensions and wrote',OUT.relative_to(ROOT))

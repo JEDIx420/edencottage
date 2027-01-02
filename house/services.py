@@ -1,4 +1,4 @@
-"""V03 service corridors. Coordinates in metres, X east, Y south, Z up from GF.
+"""V04 service corridors. Coordinates in metres, X east, Y south, Z up from GF.
 
 This is an independent overlay on the accepted house. Crossings represent service
 zones, not penetrations or installation details. No dimensions are conduit/pipe
@@ -23,11 +23,13 @@ MODEL = json.loads((ROOT / "vincy/accepted/scene.json").read_text())
 OUT = ROOT / "output/house/services.json"
 SITE = MODEL["site"]
 assert (MODEL["revision"], MODEL["width"], MODEL["depth"], MODEL["heights"]) == (
-    "V03",
+    "V04",
     11.8,
     12.5,
     [0, 3.3, 6.6],
 ), "Coordinate revised house before issuing services"
+assert MODEL == json.loads((OUT.parent / "scene.json").read_text())
+assert SITE["rainReserveLitres"] == 6500
 
 # Keep construction-dependent assumptions in the data even when exported alone.
 REFERENCES = [
@@ -403,8 +405,15 @@ def electric():
         x, y, z = obj["center"]
         kind = "switch" if obj["name"] == "Call switch" else "light"
         e.route(obj["name"], (14.8, y, 1.76), (x, y, 1.76), e.node(obj["name"], kind, (x, y, z), obj))
-    e.route("Entry stair lighting", (13.96, 7.225, -1.09), (13.96, 7.225, -0.78), (12.553, 7.225, -0.78))
-    for i, obj in enumerate(objects("Step light"), 1):
+    # The V04 landing moves west by 620 mm. The service trunk must reach the
+    # innermost light, including the 3 mm offset from each tread edge.
+    lights = sorted(objects("Step light"), key=lambda obj: obj["center"][0])
+    first_x, mid_y, _ = lights[0]["center"]
+    for obj, (edge, level) in zip(lights, SITE["entrySteps"], strict=True):
+        x, y, z = obj["center"]
+        assert abs(x-edge-obj["size"][0]/2)<1e-5 and z<level and y==mid_y
+    e.route("Entry stair lighting", (13.96, mid_y, -1.09), (13.96, mid_y, -0.78), (first_x, mid_y, -0.78))
+    for i, obj in enumerate(lights, 1):
         x, y, z = obj["center"]
         e.route("Step light", (x, y, -0.78), e.node(f"Step light {i}", "light", (x, y, z), obj))
     for i, obj in enumerate(objects("North lamp"), 1):
@@ -677,11 +686,11 @@ def rain():
     r = Network(
         "rain",
         "Rainwater",
-        "Selected roof drains to filtered, isolated rain storage. Check recharge and overflow.",
+        "Filtered roof capture to an isolated 6,500 L reserve. Verify net capacity and recharge.",
     )
     filter_point = r.node("Filter and first flush review", "hub", (0.79, 13.95, -0.86))
     tank = get("Buried tank")
-    store = r.node("Rain reserve only", "hub", (0.79, 15.5, -1.08), tank)
+    store = r.node("Rain reserve only | 6,500 L allowance", "hub", (0.79, 15.5, -1.08), tank)
     r.route("Filtered capture", filter_point, store)
     for name, head, drop, foot, join in [
         ("West roof", (0.33, 2.35, 6.62), (-0.31, 2.35, 6.57), (-0.31, 2.35, -0.49), (-0.31, 13.95, -0.66)),

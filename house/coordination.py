@@ -14,17 +14,17 @@ ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'docs/current'
 def load(name):
     return json.loads((ROOT/'output/house'/name).read_text())
-study=load('kmbr-v03.json')
+study=load('kmbr-v04.json')
 net=load('services.json')
 model=load('scene.json')
-assert study['revision']==net['revision']==model['revision']=='V03'
+assert study['revision']==net['revision']==model['revision']=='V04'
 assert tuple(net['septic']['bounds'][0:2]+net['septic']['bounds'][3:5])==SEPTIC
 systems={s['id']:s for s in net['systems']}
 colors=dict(power='#AD6504',cold='#1459C4',hot='#CF244C',waste='#753CB1',rain='#007865',ac='#027C9D')
 site=model['site']
 def setback_figure():
     from shapely.ops import unary_union
-    from kmbr_v03 import footprint as bounds
+    from kmbr_v04 import footprint as bounds
     east=model['plot'][1][0]
     west=LineString([model['plot'][0],model['plot'][3]])
     limit=west.offset_curve(-1.5)
@@ -39,14 +39,14 @@ def setback_figure():
         exterior=unary_union([box(*s['site']['landing']),box(0,0,s['width'],s['depth'])]+[
             bounds(o) for o in s['objects'] if o['name'] in fixed and 'center' in o])
         return shape(exterior,'#a0beb0')+shape(exterior.intersection(box(east-3,-6,16,15)),'#b2482e')+shape(exterior.intersection(west.buffer(1.5)),'#b2482e')
-    updated=json.loads((ROOT/'vincy/scene.json').read_text())
-    before,after=study['site'],study['proposal']['site']
-    assert updated['revision']==study['proposal']['revision']
+    previous=json.loads((ROOT/'vincy/v03/scene.json').read_text())
+    before,after=study['previous']['site'],study['site']
+    assert previous['revision']==study['previous']['revision']=='V03'
     return f'''<section class="test">
-    <div class="plate"><svg viewBox="-3 -6.4 22 21.5" role="img" aria-label="Northern part of the site facing the east lane. Switch between V03 and the setback proposal.">
+    <div class="plate"><svg viewBox="-3 -6.4 22 21.5" role="img" aria-label="Northern part of the site facing the east lane. Switch between the previous V03 and current V04.">
     <path d="M{pts(model['plot'])}Z" fill="#eef3eb" stroke="#597a70" stroke-width=".06"/>
     <rect x="{east}" y="-5.81" width="3.6" height="23" fill="#deddd6"/>
-    <g id="before" visibility="hidden">{drawing(model)}</g><g id="after">{drawing(updated)}</g>
+    <g id="before" visibility="hidden">{drawing(previous)}</g><g id="after">{drawing(model)}</g>
     <path d="M{pts(limit.coords)}" stroke="#b2482e" stroke-dasharray=".3 .14" fill="none" stroke-width=".06"/>
     <path d="M{east-3},-5.4V15" stroke="#b2482e" stroke-dasharray=".3 .14" stroke-width=".09"/>
     <rect x="0" y="0" width="11.8" height="12.5" fill="#fdfcf8" stroke="#244c41" stroke-width=".08"/>
@@ -59,16 +59,16 @@ def setback_figure():
     <path d="M{east-3},-3h3" stroke="#a04125" stroke-width=".06"/>
     </svg></div>
     <div class="compare"><b>Fixed work at the house</b>
-    <div class="options"><button aria-pressed="false" id="show3">V03</button><button aria-pressed="true" id="show4">V04 proposal</button></div>
+    <div class="options"><button aria-pressed="false" id="show3">Previous V03</button><button aria-pressed="true" id="show4">V04 current</button></div>
     <output id="reading" aria-live="polite" data-before="{before['fixedEastMin']:.3f} m east · {before['standingWest']:.3f} m west">{after['fixedEastMin']:.3f} m east · {after['standingWest']:.3f} m west</output>
     <p>Compare the east frame and west drying strip at the same scale. Dashed lines mark 3 m from the lane and 1.5 m from the rear edge. Red shows fixed work inside these screening strips.</p>
     <small>North end only. Shades, uncovered steps, the boundary wall and detached structures need separate checks.</small></div>
     </section>'''
 
 def page():
-    md=(ROOT/'house/kmbr-v03.md').read_text()
+    md=(ROOT/'house/kmbr-v04.md').read_text()
     body=markdown.markdown(md,extensions=['tables','sane_lists']).replace('<table>','<div class="table" tabindex="0"><table>').replace('</table>','</table></div>')
-    body=body.replace('<h2>1 ·', '<div class="actions"><a href="../#changes/exterior">Compare V03 and V04</a><a href="../#septic">Find ST-01 in 3D</a><a href="Coordination-V03.pdf">Coordination PDF</a></div><h2>1 ·')
+    body=body.replace('<h2>1 ·', '<div class="actions"><a href="../#exterior">Explore V04</a><a href="../#septic">Find ST-01 in 3D</a><a href="Coordination-V04.pdf">Coordination PDF</a></div><h2>1 ·')
     body=body.replace('<h2>1 ·',setback_figure()+'<h2>1 ·')
     cards=''
     for s in systems.values():
@@ -79,8 +79,8 @@ def page():
     (WEB/'checks.html').write_text(html)
 
 def issue():
-    c=Canvas(str(WEB/'Coordination-V03.pdf'),pagesize=(420*mm,297*mm),pageCompression=1)
-    c.setTitle('Eden Cottage | V03 services and V04 setback study')
+    c=Canvas(str(WEB/'Coordination-V04.pdf'),pagesize=(420*mm,297*mm),pageCompression=1)
+    c.setTitle('Eden Cottage | V04 services and setbacks')
     c.setAuthor('Eden Cottage')
     def label(x,y,s,pt=11,face='Sans',col=INK,align='left'):
         text(c,x,y,s,pt,face,col,align)
@@ -99,7 +99,7 @@ def issue():
         c.bookmarkPage(code);c.addOutlineEntry(code+'   '+title,code)
         fill(0,0,420,297,PAPER)
         label(15,13,'EDEN COTTAGE     /     PROFESSIONAL REVIEW',11,'Bold')
-        label(405,13,code+'      /      V03    +    V04 STUDY',11,'Bold',CLAY,'right')
+        label(405,13,code+'      /      V04    /    CONCEPT',11,'Bold',CLAY,'right')
         rule(15,21,405,21)
         label(15,33,title,23,'Title')
         label(405,33,scale,10,'Bold',MUTED,'right')
@@ -133,13 +133,13 @@ def issue():
     fill(18,251,38,252.2,INK);fill(38,251,58,252.2,HAIR)
     label(18,257,'0',9);label(58,257,'10 m',9,'Sans',INK,'right')
     rule(180,57,180,262)
-    label(190,58,'Which edges need to move?',16,'Title')
-    for x,t in zip([190,278,345],['Check','V03 accepted','V04 proposal']):label(x,71,t,10,'Bold',MUTED)
-    for i,(a,b) in enumerate(zip(study['checks'],study['proposal']['checks'])):
+    label(190,58,'Measured V04 clearances',16,'Title')
+    for x,t in zip([190,278,345],['Check','Current V04','Review status']):label(x,71,t,10,'Bold',MUTED)
+    for i,a in enumerate(study['checks']):
         y=82+i*10
         rule(190,y-5,405,y-5)
-        label(190,y,a['label'],11,'Bold');label(278,y,a['actual'],11,'Sans',CLAY);label(345,y,b['actual'],11,'Bold',SEA)
-    note(190,146,'Preliminary A1 screen under KMBR Rules 23 and 26. East mean depth improves from 1.973 to 3.090 m. The closest V04 fixed work clears a 3 m line by only 68 mm. Confirm road classification, widening, levels, shade and step treatment before freezing the layout.',211)
+        label(190,y,a['label'],11,'Bold');label(278,y,a['actual'],11,'Sans',INK);label(345,y,a['status'],11,'Bold',CLAY if a['status']=='Hold' else SEA)
+    note(190,146,'Preliminary A1 screen under KMBR Rules 23 and 26. The east mean depth is 3.090 m. The closest V04 fixed work clears a 3 m line by only 68 mm. Confirm road classification, widening, levels, shade and step treatment before freezing the layout.',211)
     label(190,175,'ST-01    /    North lawn option',16,'Title')
     y=186
     for msg in [

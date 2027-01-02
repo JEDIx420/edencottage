@@ -1,7 +1,7 @@
 {
   "basis": "Preliminary A1 screening · 2 January 2027 · survey, local rules and approval pending",
   "units": "m, m², L",
-  "revision": "V03",
+  "revision": "V04",
   "wallMin": {
     "north": 4.24451,
     "east": 3.20754,
@@ -11,25 +11,25 @@
   "site": {
     "plotArea": 606.99978,
     "laneWidth": 3.6,
-    "fixedEastMin": 1.81754,
-    "frontMeanStudy": 1.97349,
-    "frontStripArea": 24.66865,
-    "standingEast": 1.81754,
-    "standingWest": 0.45616,
-    "eastRoof": 1.11754,
-    "eastShadeExtension": 2.09,
-    "westRoof": 0.98991,
-    "eastCourt": 2.70754,
+    "fixedEastMin": 3.06754,
+    "frontMeanStudy": 3.09039,
+    "frontStripArea": 38.62982,
+    "standingEast": 3.07254,
+    "standingWest": 1.61919,
+    "eastRoof": 2.55754,
+    "eastShadeExtension": 0.65,
+    "westRoof": 1.08974,
+    "eastCourt": 3.06754,
     "northCourt": 1.70074,
     "northBalcony": 2.66409,
     "southCanopy": 12.08282,
-    "landing": 2.45754,
-    "steps": 1.75754,
-    "entryStepOverlap": 1.785,
-    "dryingWest": 0.45616,
-    "utilityWest": null,
+    "landing": 3.07754,
+    "steps": 2.37754,
+    "entryStepOverlap": 0.0,
+    "dryingWest": null,
+    "utilityWest": 0.76637,
     "utilityOverlap": 0.0,
-    "gateMargin": 0.00454,
+    "gateMargin": 0.05754,
     "gateWidth": 6.65,
     "parkingGaps": {
       "north": 19.77041,
@@ -44,12 +44,12 @@
     "poultryPond": 1.616,
     "waterBoundary": 1.14585,
     "waterDepth": 2.35,
-    "coverStudy": 233.9419,
-    "coverageStudyPercent": 38.54069,
-    "openAreaStudy": 373.05788,
-    "unassignedSurfaceStudy": 225.18747,
-    "rainLitresStudy": 5849,
-    "rainAllowance": 5000,
+    "coverStudy": 219.4529,
+    "coverageStudyPercent": 36.1537,
+    "openAreaStudy": 387.54688,
+    "unassignedSurfaceStudy": 243.33448,
+    "rainLitresStudy": 5487,
+    "rainAllowance": 6500,
     "mainGross": 295.0795,
     "stairGross": 15.544,
     "houseRatioStudy": 0.48613,
@@ -57,7 +57,7 @@
     "capHeight": 9.96,
     "pvHeight": 9.9224,
     "pvKW": 5.0,
-    "guardAboveSlab": 1.16,
+    "guardAboveSlab": 1.33,
     "stair": {
       "tread": 0.28,
       "width": 1.19,
@@ -106,23 +106,23 @@
     {
       "label": "East frontage",
       "rule": "23, 26 · Tables 3–4",
-      "actual": "1.818 m to fixed work",
+      "actual": "3.068 m to fixed work",
       "action": "Check the surveyed road line, average yard and classification of the porch and gate.",
-      "status": "Revise"
+      "status": "Verify"
     },
     {
       "label": "East weather shade",
       "rule": "23, 26 · Table 5",
-      "actual": "2.09 m beyond wall",
+      "actual": "0.65 m beyond wall",
       "action": "Check all roof edges and keep the lower treads open to the sky.",
-      "status": "Revise"
+      "status": "Verify"
     },
     {
       "label": "West rear",
       "rule": "26 · Table 4",
-      "actual": "0.456 m to fixed work",
+      "actual": "1.619 m to fixed work",
       "action": "Protect the open rear yard at the laundry. Confirm uncovered step treatment.",
-      "status": "Revise"
+      "status": "Verify"
     },
     {
       "label": "North reserve",
@@ -134,20 +134,20 @@
     {
       "label": "Rain storage",
       "rule": "76",
-      "actual": "5,000 L reserved",
+      "actual": "6,500 L reserved",
       "action": "Measure net dedicated storage and recalculate 25 L/m² on the sanctioned covered area.",
-      "status": "Revise"
+      "status": "Verify"
     },
     {
       "label": "Guarding",
       "rule": "39A benchmark, 48",
-      "actual": "1.16 m above slab",
+      "actual": "1.33 m above slab",
       "action": "Verify from finished walking surfaces, with safe glazing, posts and non-climbable detailing.",
-      "status": "Review"
+      "status": "Verify"
     }
   ],
-  "proposal": {
-    "revision": "V04",
+  "previous": {
+    "revision": "V03",
     "wallMin": {
       "north": 4.24451,
       "east": 3.20754,
@@ -157,25 +157,25 @@
     "site": {
       "plotArea": 606.99978,
       "laneWidth": 3.6,
-      "fixedEastMin": 3.06754,
-      "frontMeanStudy": 3.09039,
-      "frontStripArea": 38.62982,
-      "standingEast": 3.07254,
-      "standingWest": 1.61919,
-      "eastRoof": 2.55754,
-      "eastShadeExtension": 0.65,
-      "westRoof": 1.08974,
-      "eastCourt": 3.06754,
+      "fixedEastMin": 1.81754,
+      "frontMeanStudy": 1.97349,
+      "frontStripArea": 24.66865,
+      "standingEast": 1.81754,
+      "standingWest": 0.45616,
+      "eastRoof": 1.11754,
+      "eastShadeExtension": 2.09,
+      "westRoof": 0.98991,
+      "eastCourt": 2.70754,
       "northCourt": 1.70074,
       "northBalcony": 2.66409,
       "southCanopy": 12.08282,
-      "landing": 3.07754,
-      "steps": 2.37754,
-      "entryStepOverlap": 0.0,
-      "dryingWest": null,
-      "utilityWest": 0.76637,
+      "landing": 2.45754,
+      "steps": 1.75754,
+      "entryStepOverlap": 1.785,
+      "dryingWest": 0.45616,
+      "utilityWest": null,
       "utilityOverlap": 0.0,
-      "gateMargin": 0.05754,
+      "gateMargin": 0.00454,
       "gateWidth": 6.65,
       "parkingGaps": {
         "north": 19.77041,
@@ -190,12 +190,12 @@
       "poultryPond": 1.616,
       "waterBoundary": 1.14585,
       "waterDepth": 2.35,
-      "coverStudy": 219.4529,
-      "coverageStudyPercent": 36.1537,
-      "openAreaStudy": 387.54688,
-      "unassignedSurfaceStudy": 243.33448,
-      "rainLitresStudy": 5487,
-      "rainAllowance": 6500,
+      "coverStudy": 233.9419,
+      "coverageStudyPercent": 38.54069,
+      "openAreaStudy": 373.05788,
+      "unassignedSurfaceStudy": 225.18747,
+      "rainLitresStudy": 5849,
+      "rainAllowance": 5000,
       "mainGross": 295.0795,
       "stairGross": 15.544,
       "houseRatioStudy": 0.48613,
@@ -203,7 +203,7 @@
       "capHeight": 9.96,
       "pvHeight": 9.9224,
       "pvKW": 5.0,
-      "guardAboveSlab": 1.33,
+      "guardAboveSlab": 1.16,
       "stair": {
         "tread": 0.28,
         "width": 1.19,
@@ -252,23 +252,23 @@
       {
         "label": "East frontage",
         "rule": "23, 26 · Tables 3–4",
-        "actual": "3.068 m to fixed work",
+        "actual": "1.818 m to fixed work",
         "action": "Check the surveyed road line, average yard and classification of the porch and gate.",
-        "status": "Verify"
+        "status": "Revise"
       },
       {
         "label": "East weather shade",
         "rule": "23, 26 · Table 5",
-        "actual": "0.65 m beyond wall",
+        "actual": "2.09 m beyond wall",
         "action": "Check all roof edges and keep the lower treads open to the sky.",
-        "status": "Verify"
+        "status": "Revise"
       },
       {
         "label": "West rear",
         "rule": "26 · Table 4",
-        "actual": "1.619 m to fixed work",
+        "actual": "0.456 m to fixed work",
         "action": "Protect the open rear yard at the laundry. Confirm uncovered step treatment.",
-        "status": "Verify"
+        "status": "Revise"
       },
       {
         "label": "North reserve",
@@ -280,16 +280,16 @@
       {
         "label": "Rain storage",
         "rule": "76",
-        "actual": "6,500 L reserved",
+        "actual": "5,000 L reserved",
         "action": "Measure net dedicated storage and recalculate 25 L/m² on the sanctioned covered area.",
-        "status": "Verify"
+        "status": "Revise"
       },
       {
         "label": "Guarding",
         "rule": "39A benchmark, 48",
-        "actual": "1.33 m above slab",
+        "actual": "1.16 m above slab",
         "action": "Verify from finished walking surfaces, with safe glazing, posts and non-climbable detailing.",
-        "status": "Verify"
+        "status": "Review"
       }
     ]
   },

@@ -7,7 +7,7 @@ const sheets = new Map([
   ['A-202','South and west elevations'], ['A-301','Stair and roof section']
 ]);
 const sets = [
-  ['Coordination-V03.pdf','Services & site checks','Utility diagrams and septic option · PDF'],
+  ['Coordination-'+__REVISION__+'.pdf','Services & site checks','Utility diagrams and septic option · PDF'],
   ['Plans.pdf','Floor plans only','Ground, first and roof · A3 at 1:75'],
   ['Plans-JPEG-'+__REVISION__+'.zip','Floor plans as JPEGs','Three full sheets · 240 dpi'],
   ['Engineering-'+__REVISION__+'.zip','Engineering pack','PDFs, DXFs, IFC, CSV schedules and scale guide']
@@ -15,7 +15,7 @@ const sets = [
 const editable = [
   ['Plans.dxf','Floor plans','Three levels · 1:1 in millimetres'],
   ['Site-and-elevations.dxf','Site, elevations and section','Four elevations · 1:1 in millimetres'],
-  ['Services-V03.dxf','3D service routes','Separate layers · Concept only · millimetres'],
+  ['Services-'+__REVISION__+'.dxf','3D service routes','Separate layers · Concept only · millimetres'],
   ['Eden-Cottage.ifc','Building model','IFC4 · House and carport'],
   ['Eden-Cottage.glb','Furnished 3D model','GLB · Desktop and Android'],
   ['Eden-Cottage.usdz','Apple Quick Look','USDZ · iPhone, iPad and Mac']

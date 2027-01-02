@@ -21,6 +21,7 @@ function shape(o){
   else if(minimum>.051&&o.mat!=='glass'&&(furniture||o.category==='slab'||o.category==='detail'))
     g=new RoundedBoxGeometry(w,h,d,1,Math.min(minimum*(furniture?.14:.055),furniture?.047:.014));
   else g=new T.BoxGeometry(w,h,d);
+  if(o.roll)g.rotateZ(rad*o.roll);
   return g.rotateX(rad*(o.tilt||0)).rotateY(-rad*(o.angle||0)).translate(x,z,y);
 }
 

@@ -24,17 +24,17 @@ button[aria-pressed=true]{background:#1a463b;color:white}
 </style></head><body><header><nav><a href="../">← Tour</a><a href="../lines/#site">Site plan</a><a href="#systems">Services</a><a href="../#downloads">Downloads</a></nav></header>
 <main>@@BODY@@
 <h2 id="systems">Trace the service routes</h2>
-<p>Choose a system to see its route through the V03 house. In X-ray, select a floor to isolate it. Tap a line or marker to identify it. The V04 proposal changes exterior details and still needs a separate services review.</p>
+<p>Choose a system to see its route through the V04 house. In X-ray, select a floor to isolate it. Tap a line or marker to identify it. Proposed changes in the Vincy comparison are separate from these V04 routes.</p>
 <div class="cards">@@CARDS@@</div>
-<div class="actions"><a href="Services-V03.dxf" download>3D services DXF ↓</a><a href="Coordination-V03.pdf">Coordination PDF</a><a href="../#feedback">Send feedback</a></div>
+<div class="actions"><a href="Services-V04.dxf" download>3D services DXF ↓</a><a href="Coordination-V04.pdf">Coordination PDF</a><a href="../#feedback">Send feedback</a></div>
 <details open><summary>What the routes assume</summary><ul>@@NOTES@@</ul></details><details><summary>Further references</summary><ul>@@REFS@@</ul></details>
 </main><script>
-const el=id=>document.getElementById(id),result=el('reading'),proposal=result.textContent;
+const el=id=>document.getElementById(id),result=el('reading'),current=result.textContent;
 for(const id of ['show3','show4'])el(id).onclick=()=>{
   const after=id==='show4';
   for(const key of ['show3','show4'])el(key).setAttribute('aria-pressed',id===key);
   el('before').setAttribute('visibility',after?'hidden':'visible');
   el('after').setAttribute('visibility',after?'visible':'hidden');
-  result.textContent=after?proposal:result.dataset.before;
+  result.textContent=after?current:result.dataset.before;
 };
 </script></body></html>
