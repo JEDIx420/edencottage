@@ -146,6 +146,22 @@ for(const leaf of objects('Door leaf')){
     }
   }
 }
+// Sweep all corners of the pedestrian gate and its hardware past the parcel panel,
+// porch stairs and hinge pier. The pull rotates past the pier on its garden side.
+const frontStep=Math.max(...objects('Porch tread').map(o=>o.center[0]+o.size[0]/2));
+const [latch,post]=house.site.walkGate;
+const {pivot:[px,py],turn:direction}=house.portals[0];
+assert(Number.isFinite(frontStep)&&objects('Pedestrian gate').every(o=>o.hinge===0));
+for(const part of house.objects.filter(o=>o.hinge===0)){
+  for(let angle=0;angle<=90;angle+=1){
+    const a=direction*angle*Math.PI/180;
+    for(const i of [-.5,.5])for(const j of [-.5,.5]){
+      const dx=part.center[0]+i*part.size[0]-px,dy=part.center[1]+j*part.size[1]-py;
+      const x=px+dx*Math.cos(a)+dy*Math.sin(a),y=py-dx*Math.sin(a)+dy*Math.cos(a);
+      assert(x>frontStep&&y>latch&&(y<post||x<14.65),part.name+' obstructed at '+angle+'°');
+    }
+  }
+}
 const [gx,ga,gb,travel]=house.site.motorGate;
 assert(ga-travel>house.site.pedestrianGate[3]&&gb+travel<house.site.compoundAxis[2][1]);
 for(const panel of objects('Vehicle gate')){

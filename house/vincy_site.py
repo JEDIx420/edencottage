@@ -93,15 +93,18 @@ def boundary():
     part('Call switch','brass',14.83,6.48,1.191,14.85,6.53,1.235)
     site['walkGate']=[6.82,8.22]
     k=len(objects)
-    part('Pedestrian gate','metal',14.52,6.842,-.397,14.604,8.19,top-.15)
+    # Set the hinge by the street face so the inward swing clears the bottom porch tread.
+    hinge_x,hinge_y=14.66,8.16
+    part('Pedestrian gate','metal',hinge_x-.04,6.842,-.397,hinge_x+.044,hinge_y,top-.15)
     for j in (1,2,5,6):
         y=6.886
         z=-.385+j*.244
-        part('Pedestrian gate','teak',14.512,y,z,14.624,8.15,z+.225)
-    part('Gate pull','black',14.623,6.98,.023,14.701,7.023,1.28)
-    part('Gate lever','brass',14.477,6.94,.57,14.52,7.105,.606)
+        part('Pedestrian gate','teak',hinge_x-.048,y,z,hinge_x+.064,hinge_y-.04,z+.225)
+    part('Gate pull','black',hinge_x+.063,6.98,.023,hinge_x+.141,7.023,1.28)
+    part('Gate lever','brass',hinge_x-.083,6.94,.57,hinge_x-.04,7.105,.606)
     for o in objects[k:]:o['hinge']=0
-    S['portals']=[dict(level=0,pivot=[14.56,8.19],turn=1,span=[14.56,6.84,14.56,8.19],name='Pedestrian gate')]
+    S['portals']=[dict(level=0,pivot=[hinge_x,hinge_y],turn=1,
+                       span=[hinge_x,6.842,hinge_x,hinge_y],name='Pedestrian gate')]
     # Two opposed leaves retract inside the long east wall, beyond the gate posts.
     _,a,_,b=site['vehicleGate']
     mid=(a+b)/2

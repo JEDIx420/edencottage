@@ -576,9 +576,9 @@ for i in range(2):
         F('Pantry front','oak',0,3+.324*i,9.30,.315,.036,h,z)
     F('Pull bar','bronze',0,3.272+.074*i,9.336,.022,.034,.83,.82)
 for j in range(2):
-    F('Spice shelf','teak',0,.23,8.68,.77,.295,.04,1.52+j*.43)
+    F('Spice shelf','teak',0,.64,8.68,.514,.295,.04,1.52+j*.43)
     for i in range(3):
-        x=.36+i*.23
+        x=.729+i*.165
         roundel('Spice jar',['cream','olive','ochre'][i],0,x,8.83,.14,.14,.164,1.56+j*.43)
         roundel('Jar lid','oak',0,x,8.83,.143,.14,.03,1.724+j*.43)
 for i in range(3):
