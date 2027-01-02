@@ -4,36 +4,47 @@ Metres from the original NW corner, x east and y south. R03 stays immutable.
 import json
 from math import sin, cos, pi, hypot, atan2
 from random import Random
+from vincy_site import boundary, screen
 from design import base, S, palette, objects, rooms, walls, plants, B, J, H, D, T, W, O, V, floor
 
 dest = base/'vincy'
 original = json.loads((dest/'r03/scene.json').read_text())
 exec((base/'house/furnishings.py').read_text())
 rng = Random(53)
-palette.update(wood='BE8353', bamboo='C7A574', bambooDark='95845A', plaster='F5EDE1',
+palette.update(wall='F6EEDC', ivory='F1E9DA', ceiling='FFF9F0', limestone='C9BBA7',
+               shale='8A7A66', clayTile='A95B38', cashmere='C9B9A3', mirror='C4CCC6', wood='BE8353', bamboo='C7A574', bambooDark='95845A', plaster='F5EDE1',
                basalt='585651', cream='FFF5DC', ochre='C8844B', olive='65755C', brass='AD874E',
                drape='AB9076', linen='E8DAC2', walnut='754934', teak='B47647', ash='AEABA0', paving='D2C5B3')
-S.update(revision='V02',depth=12.50,site=original['site'],solar=original['solar'],
+S.update(revision='V03',depth=12.50,site=original['site'],solar=original['solar'],
          materials={key:'#'+value for key,value in palette.items()})
 site=S['site']
+ft=.3048
+court_west,court_east=4.04,10.66
+court_end=12.5+160*ft**2/(court_east-court_west)
+yard_north,yard_south=4.55,9.34
 site.update(landing=[10.55,5.95,12.55,8.50],entrySteps=[[12.55,0],[12.9,-.15],[13.25,-.30]],
-            courts=[[6.5,-3.16,12.25,0],[0,12.5,11.8,15.0],[-1.42,5.39,0,8.49]])
+            courts=[[6.5,-3.16,12.25,0],[court_west,12.5,court_east,court_end],[-1.35,yard_north,0,yard_south]])
 # Enclosed floor plates, measured to outer faces. Include stair and utility once per floor.
 # The entry is recessed 1.25 m. The balconies, two courts, external drying strip,
 # detached canopy and stair head at roof level are separate from the two-storey total.
 S['areas']={'ground':11.8*12.5-1.25*2.55,'first':11.8*12.5,'roofStair':5.36*2.9}
+# Include the two projecting bay boxes in a conservative gross estimate.
+S['areas']['bays']=(3.04+2.90)*.55
+S['areas']['ground']+=3.04*.55
+S['areas']['first']+=2.90*.55
 S['areas']['main']=S['areas']['ground']+S['areas']['first']
 assert 3000 < S['areas']['main']/.3048**2 < 3200
 # Reuse the surveyed outline, compound, carport, buried tank, pond, garden and PV rack.
 for part in original['objects']:
     n,l=part['name'],part['level']
     if ((l==-1 and n not in ('Patio','Entry path')) or part['category'] in ('canopy','solar')
-        or (l==2 and n in ('Pergola post','Planter','Garden bed','Pot','Cafe table','Chair',
+        or (l==2 and n in ('Pergola post','Planter','Garden bed','Pot',
                            'Sofa','Coffee table','Deck','Deck joint','Book','Vase','Lookout bench'))):
         objects.append(part)
+boundary()
 for plant in original['plants']:
     x,y,z=plant['x'],plant['y'],plant['z']
-    if (z>6 or (z<0 and (y>15 or y<-3.4 or (x<-.4 and not 5.3<y<8.9)
+    if (z>6 or (z<0 and (y>15 or y<-3.4 or (x<-.4 and not 4.48<y<9.48)
                          or (x>12.4 and (y<5.25 or y>9.3)) or (y<0 and x<5.65)))):
         if plant['kind']=='palm' and x<0:
             # Keep the canopy above the first-floor windows.
@@ -44,7 +55,7 @@ for plant in original['plants']:
                 plant.update(x=-1.75,y=-3.36,h=8.8)
             else:plant['y']=10.71
         if plant['kind']=='palm' and x>12 and y>12:
-            plant['y']=14.08
+            plant['y']=14.11;plant['x']=13.47;plant['h']=5.83
         plants.append(plant)
 
 def plant(x,y,z,h,k='tropical'):
@@ -68,7 +79,6 @@ def opening(s,w):
 
 # Set the clear dimensions before building partitions. Fitted bedroom storage
 # is outside each scheduled floor area. Work in feet only at this input boundary.
-ft=.3048
 two=2*ft
 north=5.72
 sy=north+.15
@@ -83,7 +93,7 @@ kitchen_north=12.30-12*ft
 kitchen_east=.20+14*ft
 wc_x,wc_y=11.60-4*ft,12.30-6*ft
 st=S['stair']=dict(x=3,y=sy,width=2.5,run=2.52,landing=1.2,treads=9,alongX=True,returnNorth=True)
-site['balconies']=[[11.8,.30,13.04,5.53],[.20,-1.53,4.38,0],[7.91,12.50,10.42,14.26]]
+site['balconies']=[[11.8,.30,13.04,5.53],[.20,-1.53,4.38,0],[7.91,12.50,10.42,14.26],[11.80,5.90,13.02,8.08]]
 
 floor(0,0,0,10.55,12.50)
 for a,b in [(0,5.95),(8.50,12.5)]:floor(0,10.55,a,11.8,b)
@@ -102,15 +112,15 @@ H(0,.1,0,11.8,W(.78,3.04,.57),W(4.99,1.03,1.66,2.46),T(7.28,3.78),**outside)
 H(1,.1,0,11.8,T(1.08,2.81),W(5.41,.91,.86),W(7.26,3.87,.44),**outside)
 J(0,.1,.2,12.30,D(6.32,1,-1),W(7.48,.73,1.52,2.52),W(10.22,.94,1.13),**outside)
 J(1,.1,.2,12.30,W(5.98,1.06,1.62,2.49),**outside)
-H(0,12.4,0,11.8,W(1.05,1.26,1.14),T(5.43,3.62),**outside)
-H(1,12.4,0,11.8,W(1.33,3.48,.57),W(6.34,.93,1.62,2.46),T(8.24,1.84),**outside)
+H(0,12.4,0,11.8,W(1.05,1.26,1.14),T(5.43,3.62),W(10.57,.86,1.65,2.46),**outside)
+H(1,12.4,0,11.8,W(1.28,2.90,.57),W(6.34,.93,1.62,2.46),T(8.24,1.84),W(10.57,.86,1.65,2.46),**outside)
 # East-facing porch is tucked under the upper floor. Door and gate stay on axis.
 J(0,11.70,.2,5.75,W(.79,3.62,.4),**outside)
 H(0,5.85,10.35,11.8,W(.41,.78,.9),**outside)
 J(0,10.45,5.95,8.5,D(.57,1.4,-1),**outside)
 H(0,8.60,10.35,11.8,**outside)
-J(0,11.70,8.7,12.3,W(.21,1.12,.66),W(2.19,.97,1.65,2.46),**outside)
-J(1,11.70,.2,12.30,T(.87,3.71),W(6.09,1.53,.75),W(8.58,1.3,.72),W(10.69,.97,1.65,2.46),**outside)
+J(0,11.70,8.7,12.3,W(.21,1.12,.66),**outside)
+J(1,11.70,.2,12.30,T(.87,3.71),T(6.22,1.45),W(8.58,1.3,.72),**outside)
 
 # The bedroom wardrobe fills the whole south wall. Its new backing wall
 # gives the laundry a deeper north end for separate large-appliance bays.
@@ -155,7 +165,7 @@ J(1,bed3_east+.075,south,12.30,D(.11,.99,-1),D(1.56,.88,1))
 J(1,bed3_east+.225+6*ft,12.3-8*ft,12.3)
 H(1,12.30-8*ft-.075,bed3_east+.15,7.975)
 H(1,sy-.075,7.90,11.60)
-J(1,7.975,sy,12.30,D(.55,1.02,1))
+J(1,7.975,sy,12.30,D(.71,1.02,1))
 # West turn. Ascend on the south, return on the north to shelter the reader.
 
 for l in (0,1):
@@ -249,7 +259,7 @@ rail(1,7.91,12.50,7.91,14.26)
 rail(1,10.42,12.50,10.42,14.26)
 pot(8.23,13.97,3.30,1,.39)
 pot(10.13,13.97,3.30,1,.32)
-for j in range(2):
+for j in range(3):
     x,y,u,v=site['balconies'][j+1]
     trim('Balcony finish','paving',1,x+.05,y+.02,3.30,u-.05,v-.02,3.319)
 eave(1,11.78,-.78,13.18,12.96,3.09)
@@ -277,16 +287,16 @@ for wall in walls:
     if wall['level']!=1:continue
     x,y=wall['a']
     for slot in wall['openings']:
-        if slot['kind']!='window' or slot['sill']>=1.10:continue
+        if slot['kind']!='window' or slot['sill']>=1.10 or slot['sill']==.57:continue
         a=slot['start']
         if wall['a'][1]==wall['b'][1]:
             trim('Fixed pane rail','metal',1,x+a,y-.038,4.39,x+a+slot['w'],y+.038,4.426)
         else:
             trim('Fixed pane rail','metal',1,x-.038,y+a,4.39,x+.038,y+a+slot['w'],4.426)
 # A darker entrance base and fine battens against the north light.
-for a,b in [(.05,.97),(4.61,5.82),(8.53,8.91),(10.03,10.89),(11.86,12.49)]:
+for a,b in [(.05,.97),(4.61,5.82),(8.53,8.91),(10.03,12.49)]:
     trim('Stone facing','basalt',0,11.79,a,-.05,11.89,b,2.9)
-for a,b,h,t in [(8.91,10.03,.66,2.65),(10.89,11.86,1.65,2.46)]:
+for a,b,h,t in [(8.91,10.03,.66,2.65)]:
     trim('Stone facing','basalt',0,11.79,a,-.05,11.89,b,h)
     trim('Stone facing','basalt',0,11.79,a,t,11.89,b,2.9)
 for i in range(12):
@@ -298,16 +308,11 @@ for l in (0,1):
 for x in (7.18,11.25):
     trim('North lantern','brass',0,x-.045,-.102,.92,x+.045,-.01,1.79)
     trim('North lamp','glow',0,x-.023,-.113,1.02,x+.023,-.1,1.68)
-# A planted edge below the timber screen softens the stone base.
-trim('Sill planter','basalt',1,12.19,8.12,3.19,12.85,12.18,3.47)
-for j in range(13):
-    plant(12.72,8.27+j*.31,3.44,.29+.21*rng.random())
-for i in range(9):
-    y=8.34+i*.44
-    for j in range(4+i%4):
-        roundel('Trailing leaf','green' if j%2 else 'olive',1,12.89,y+.031*sin(j),.085,.117,.128,.18-.074*j,'ball')
-for y in (.72,5.1,7.6):
-    pot(12.35,y,3.33,1,.40,.22)
+# Second office balcony over the front porch. The south balcony stays.
+floor(1,11.8,5.88,13.07,8.10)
+rail(1,13.02,5.90,13.02,8.08)
+for y in [5.90,8.08]:rail(1,11.8,y,13.02,y)
+for y in (.72,5.1):pot(12.35,y,3.33,1,.40,.22)
 for (x,y,L) in [(8.61,3.43,0),(8.68,3.65,1),(2.45,2.11,0),(2.45,2.11,1),(2.83,10.31,1),(9.79,7.08,1)]:
     roundel('Fan spindle','bronze',L,x,y,.05,.05,.27,2.825)
     roundel('Motor','walnut',L,x,y,.218,.218,.11,2.731)
@@ -330,16 +335,26 @@ for y in [6.42,7.22,8.02]:roundel('Porch downlight','glow',0,11.76,y,.1,.1,.019,
 pot(12.22,8.12,0,0,.5)
 pot(10.91,8.27,0,0,.32,.16)
 for i in range(5):plant(12.61+i*.16,5.74,-.43,.6+.3*rng.random())
-# Level north pocket court, a gently curved stepping path and actual bamboo fence.
+# Bamboo walk with a continuous timber strip and pale slabs over river gravel.
 trim('Court foundation','gravel',0,6.46,-3.22,-.458,12.30,0,-.056)
-trim('Timber threshold','wood',0,6.73,-.79,-.069,11.69,0,-.014)
-for i in range(6):
-    y=-.75+.13*i
-    trim('Threshold seam','walnut',0,6.74,y,-.014,11.67,y+.009,-.012)
-for i in range(11):
-    x=6.91+i*.46
-    y=-1.70+.34*sin(.81*i)
-    B('River stone','paving',0,'detail',x-.205,y-.47,-.073,x+.205,y+.47,-.031,angle=6*sin(i),kind='cyl')
+for i in range(9):
+    y=-1.15+i*.128
+    trim('Deck board','teak' if i%3 else 'oak',0,6.56,y,-.062,12.21,y+.121,-.015)
+for i in range(7):
+    x=6.61+i*.793
+    trim('Limestone step','ivory',0,x,-2.23,-.072,x+.712,-1.21,-.025)
+for i in range(145):
+    x=rng.uniform(6.6,12.13)
+    y=rng.choice([-2.38,-2.46,-1.184])+rng.uniform(-.05,.05)
+    roundel('River gravel',rng.choice(['ash','stone','ivory']),0,x,y,.08,.074,.045,-.055,'ball')
+trim('Bamboo bed','limestone',0,6.48,-3.12,-.058,12.25,-2.52,.143)
+for j in range(13):
+    for k in range(3):
+        x=6.6+.443*j+.102*k
+        y=-2.99+rng.random()*.31
+        h=rng.uniform(2.52,4.02)
+        B('Green bamboo','olive',0,'site',x-.018,y-.018,.126,x+.018,y+.018,h,kind='cyl')
+        for z in (h-.46,h-1.25,h-1.92):plant(x,y,z,.80,'bamboo')
 for i in range(79):
     x=6.46+i*.074
     top=1.88+rng.uniform(-.07,.13)
@@ -354,38 +369,43 @@ for i in range(21):
 for i in range(60):
     x=rng.uniform(6.69,12.05); y=rng.uniform(-2.81,-2.55)
     roundel('Pebble','ash' if i%2 else 'ivory',0,x,y,.17,.13,.073,-.068,'ball')
-sofa(0,11.44,-2.32,.61,1.40,'E','fabric',-.042)
+# Keep a small ledge at the end of the walk, clear of the sliding doors.
+F('Garden ledge','teak',0,11.63,-2.35,.47,1.48,.12,.31)
+for y in (-2.23,-1.02):F('Ledge support','limestone',0,11.70,y,.33,.11,.36,-.034)
 pot(6.94,-.43,-.022,0,.53)
-for x,y in [(7.24,-2.76),(9.48,-2.76),(11.71,-2.76),(6.93,14.69),(9.79,14.69)]:
-    roundel('Garden lamp','metal',0,x,y,.084,.084,.48,-.075)
-    roundel('Lantern','glow',0,x,y,.09,.09,.124,.405)
-# South court is outdoors beneath a continuation of the first-floor slab,
-# with access to the garden alongside the west edge of the carport.
-trim('Court slab','gravel',0,0,12.50,-.46,11.8,14.98,-.055)
-trim('Court canopy','plaster',1,4.54,12.48,3.04,10.55,14.37,3.30)
-trim('Canopy soffit','wood',1,4.64,12.49,2.986,10.45,14.27,3.04)
-for i in range(10):
-    y=12.58+i*.166
-    trim('Soffit joint','walnut',1,4.66,y,2.98,10.44,y+.011,2.986)
-for x in (4.75,10.33):
-    trim('Courtyard post','bronze',0,x-.051,14.06,-.026,x+.051,14.17,3.04)
-for x in (5.2,6.5,7.8,9.1,10.1): roundel('Canopy light','glow',1,x,14.01,.08,.08,.014,-.33)
-# A full width granite walk. Keep the gap by the west carport edge for steps
-# descending to the existing garden path, well clear of both tank hatches.
-for i in range(16):
-    x=.03+i*.735
-    for j in range(2):
-        y=12.56+j*.865
-        trim('Garden stone','paving' if (i+j)%5 else 'ivory',0,x,y,-.055,x+.701,y+.823,-.018)
+for x in (7.24,9.48,11.71):
+    roundel('Garden lamp','metal',0,x,-2.58,.084,.084,.40,.14)
+    roundel('Lantern','glow',0,x,-2.58,.09,.09,.124,.54)
+
+# A 160 sq ft outdoor room between dining and the carport, open at the west end.
+trim('Court slab','gravel',0,court_west,12.50,-.46,court_east,court_end,-.055)
+trim('Court canopy','plaster',1,3.95,12.48,3.04,10.79,court_end+.125,3.30)
+trim('Canopy soffit','wood',1,4.02,12.49,2.986,10.72,court_end+.068,3.04)
+for i in range(13):
+    y=12.58+i*.17
+    trim('Soffit joint','walnut',1,4.04,y,2.98,10.71,y+.011,2.986)
+for x in (5.18,10.56):
+    trim('Courtyard post','bronze',0,x-.051,court_end-.14,-.026,x+.051,court_end,3.04)
+for x in (5.2,6.5,7.8,9.1,10.1):roundel('Canopy light','glow',1,x,14.01,.08,.08,.014,-.33)
+for i in range(9):
+    for j in range(3):
+        x=court_west+.023+.731*i
+        y=12.525+j*.735
+        trim('Garden stone','paving' if (i+j)%4 else 'ivory',0,x,y,-.056,x+.712,y+.706,-.021)
+# Masonry upstand, terracotta jali and a ventilating head screen.
+trim('Court plinth','limestone',0,5.12,court_end-.16,-.46,court_east,court_end,.66)
+screen(5.19,court_end-.085,0,5.38,.66,2.18,'Court jali','clayTile',0)
+for j in range(17):
+    x=5.17+j*.335
+    trim('Vent fin','bronze',0,x,court_end-.118,2.16,x+.025,court_end-.052,2.99)
+trim('Screen rail','metal',0,5.135,court_end-.145,2.175,10.62,court_end-.021,2.235)
+trim('Herb trough','limestone',0,5.29,court_end-.53,-.027,10.39,court_end-.18,.23)
+for i in range(18):plant(5.43+i*.283,court_end-.346,.22,rng.uniform(.36,.74))
 for i in range(3):
-    trim('Garden tread','ash',0,3.84,14.33+i*.38,-.46,4.97,14.71+i*.38,-.045-i*.143)
-for a,b in [(.03,3.77),(5.06,11.76)]:
-    trim('Garden border','basalt',0,a,14.36,-.46,b,14.96,.018)
-    for i in range(round((b-a)/.36)):
-        plant(a+.16+.36*i,14.65,.01,.33+rng.random()*.46,'grass' if i%3 else 'tropical')
-    for j in range(36):
-        x=rng.uniform(a+.08,b-.08);y=rng.uniform(14.45,14.9)
-        roundel('Pebble','ash' if j%2 else 'sand',0,x,y,.14,.13,.061,.012,'ball')
+    y=court_end+i*.36
+    trim('Garden tread','ash',0,3.92,y,-.455,5.10,y+.36,-.045-i*.143)
+for i in range(11):plant(.2+.334*i,13.25,-.445,rng.uniform(.35,.86))
+
 # Live bamboo follows the diagonal southern boundary. Keep pond and run clear.
 p,q=site['compoundAxis'][2:4]
 for i in range(16):
@@ -401,15 +421,16 @@ for i in range(16):
             B('Culm joint','bambooDark',-1,'site',u-.03,v-.03,z,u+.03,v+.03,z+.024,kind='cyl')
         for z in (h-.36,h-1.18,h-2.06):plant(u,v,z,.89,'bamboo')
 
-# West, open air and accessed only through the laundry.
-trim('Drying slab','tile',0,-1.42,laundry,-.465,0,ey,-.041)
-for y in [laundry,ey]:trim('Drying screen','ash',0,-1.42,y-.04,-.44,0,y+.04,1.16)
-for i in range(24):
-    trim('Drying louvre','teak',0,-1.42,laundry+i*.128,-.46,-1.345,laundry+.063+i*.128,1.72,-18)
-for y in [laundry+.18,ey-.18]:
-    trim('Drying post','metal',0,-1.24,y,-.04,-1.2,y+.046,2.14)
-    trim('Drying rail','metal',0,-1.28,y,2.13,-.31,y+.046,2.16)
-for i in range(5):trim('Clothes line','ash',0,-1.22+i*.207,laundry+.18,2.14,-1.212+i*.207,ey-.17,2.15)
+# Extend the drying run along the tapered west side. Keep the door sweep
+# under the line rack and leave a clear standing area in front of the lock.
+trim('Drying slab','tile',0,-1.35,yard_north,-.465,0,yard_south,-.041)
+for y in [yard_north,yard_south]:trim('Drying screen','ash',0,-1.35,y-.04,-.44,0,y+.04,1.85)
+for i in range(37):
+    trim('Drying louvre','teak',0,-1.35,yard_north+i*.129,-.46,-1.285,yard_north+.064+i*.129,1.94,-18)
+for y in [yard_north+.18,yard_south-.18]:
+    trim('Drying post','metal',0,-1.22,y,-.04,-1.18,y+.046,2.43)
+    trim('Drying rail','metal',0,-1.24,y,2.41,-.23,y+.046,2.46)
+for i in range(5):trim('Clothes line','ash',0,-1.20+i*.219,yard_north+.18,2.43,-1.19+i*.219,yard_south-.17,2.443)
 
 # Furniture, fixtures and fitted storage.
 def bedroom(l,x,y):
@@ -436,17 +457,17 @@ def built_in(l,x,y,length,west=False):
         u=a+(span-.056 if j%2==0 else .036)
         panel('Recessed pull','walnut',u,-.014,.024,.006,.74,1.03)
         panel('Inlay','brass',u,-.016,.008,.004,.79,.93)
-def window_seat(l,x,y,w,back):
-    F('Window seat','teak',l,x,y,w,.57,.34)
-    F('Window seat','linen',l,x,y,w,.57,.119,.34)
-    for i in range(4):
-        F('Seat drawer','oak',l,x+.012+i*w/4,y+(.567 if back else -.015),w/4-.024,.018,.26,.043)
-    for i,m in enumerate(['olive','ochre','sage']):
-        u=x+(.25 if not i else w-.26-(i-1)*.41)
-        roundel('Cushion',m,l,u,y+(.15 if back else .42),.46,.23,.39,.46,'ball')
+    # A flush mirrored sliding panel with a slim warm brass surround.
+    a=(count//2-1)*span+.032
+    panel('Mirror frame','brass',a,-.023,span*2-.064,.011,.055,2.23)
+    panel('Wardrobe mirror','mirror',a+.022,-.028,span*2-.108,.006,.077,2.186)
+    panel('Mirror divider','brass',a+span-.036,-.031,.009,.005,.066,2.205)
+
+# Shared dimensions and furniture primitives are defined above.
+exec((base/'house/vincy_fitout.py').read_text())
 bedroom(0,.25,1.92)
 built_in(0,.2,ward,4.20)
-window_seat(0,.8,.22,3.00,True)
+bay(0,.78,3.04)
 built_in(1,.2,.2,north-.2,True)
 bed(1,master_east-2.13,1.43,True)
 F('Bed art','teak',1,master_east-.03,1.60,.03,1.46,.83,1.38)
@@ -461,7 +482,7 @@ for o in objects[start:]:
     c,d=o['center'],o['size']
     c[0],c[1]=3.97-c[1],south+c[0]
     d[0],d[1]=d[1],d[0]
-window_seat(1,1.39,11.71,3.36,False)
+bay(1,1.28,2.90)
 
 # Rotate standard fixtures to the east wall, keeping the usable aisle
 # continuous between the bedroom threshold and shower.
@@ -491,7 +512,7 @@ for l in (0,1):
     F('Washbasin','marble',l,11.276,10.67,.32,.48,.046,.79)
     roundel('Washbasin','pearl',l,11.432,10.91,.241,.363,.088,.836)
     F('Washbasin','bronze',l,11.554,10.88,.023,.031,.19,.839)
-    F('Mirror','glass',l,11.565,10.65,.026,.505,.85,1.10)
+    F('Mirror','mirror',l,11.565,10.65,.026,.505,.85,1.10)
     F('Towel bar','bronze',l,wc_x+.01,10.78,.05,.42,.042,1.12)
 # Ventilated locker, bench with a shoe drawer, key shelf and umbrella pot.
 trim('Foyer inlay','paving',0,8.02,5.95,.003,10.35,8.48,.012)
@@ -509,27 +530,7 @@ F('Cupboard','wood',0,8.62,6.03,1.14,.37,.44,2)
 for x in [8.87,9.2,9.53]:roundel('Coat peg','brass',0,x,6.09,.052,.068,.08,1.68)
 roundel('Umbrella stand','bronze',0,10.07,8.117,.32,.32,.54)
 for x in [10.02,10.13]:roundel('Umbrella','olive',0,x,8.106,.06,.09,.71,.07)
-# Preserve the music spot beside the living room, uncrowded route to north doors.
-for o in original['objects']:
-    if o['name'] in ('Guitar','Guitar strings','Piano','Piano keys','Piano bench'):
-        o['center'][0]+=.07
-        o['center'][1]=4.93-o['center'][1]
-        objects.append(o)
-for l in (0,1):
-    F('Rug','sand',l,8.23,1.14,2.89,3.56,.02)
-    sofa(l,10.52,1.72,.86,2.62,'E','linen')
-    sofa(l,8.71,4.15,1.80,.84,'S','sage')
-    low(l,9.49,2.92,.02)
-    F('Low console','wood',l,6.79,1.03,.35,2.10,.46)
-    F('Media wall','walnut',l,6.75,.92,.072,2.38,2.47)
-    F('Living display','night',l,6.82,1.20,.071,1.77,1.02,.85)
-    F('Living display','screen',l,6.892,1.24,.01,1.69,.94,.89)
-    pot(11.12,.71,l*3.30,l,.4)
-sofa(1,5.26,.82,1.34,.80,'N','linen')
-F('Library','teak',1,5.22,5.30,1.25,.4,2.19)
-for i in range(5):
-    for j in range(11):
-        F('Books',rng.choice(['cream','walnut','sage','blue','sand']),1,5.29+j*.105,5.235,.09,.18,rng.uniform(.19,.32),.18+i*.39)
+living_and_music()
 F('Reading bench','linen',1,12.06,3.57,.48,1.23,.47)
 # 14 by 12 ft clear. Two 24-inch worktops flank a 54-inch clear aisle.
 # The short return leaves a separate path to the utility and appliance bank.
@@ -619,18 +620,10 @@ for x in [6.01,6.71,7.41]:
         roundel('Tumbler','glass',0,x+.153,v+.07,.069,.069,.136,.793)
     pendant(0,x,10.73)
 # South east office. The northern end doubles as a media room.
-F('Projector screen','night',1,8.51,5.88,2.42,.046,1.33,.75)
-F('Projector screen','screen',1,8.59,5.93,2.26,.013,1.19,.82)
-F('AV unit','teak',1,8.56,5.94,2.34,.299,.38)
-sofa(1,8.67,7.43,1.51,.76,'S','blue')
-F('Projector','pearl',1,9.55,7.91,.296,.284,.16,2.7)
-F('Work desk','wood',1,8.09,8.94,.68,2.16,.066,.74)
-for y in [9.01,10.95]:F('Work desk','walnut',1,8.12,y,.60,.081,.74)
-F('Monitor','metal',1,8.28,9.96,.082,.108,.211,.8)
-F('Monitor','metal',1,8.27,9.53,.048,.99,.578,.967)
-F('Monitor','blue',1,8.318,9.56,.011,.927,.52,.992)
-F('Keyboard','night',1,8.54,9.76,.142,.496,.02,.811)
-chair(1,9.14,10.01,'E')
+workstations()
+storage()
+bath_finishes()
+door_hardware()
 
 def R(level,name,x,y,u,v,lx=None,ly=None,area=None):
     rooms.append(dict(level=level,name=name,rect=[x,y,u,v],
@@ -642,7 +635,7 @@ R(0,'Bath 1',4.55,.2,4.55+6*ft,.2+8*ft)
 R(0,'Living',6.745,.2,11.6,5.75)
 R(0,'Music nook',4.55,.35+8*ft,6.745,north)
 R(0,'Foyer',8.03,5.95,10.35,8.50)
-R(0,'Dining',kitchen_east+.09,south,9.98,12.30,6.72,10.52)
+R(0,'Dining',kitchen_east+.09,south,9.98,12.30,6.72,10.52,(9.98-kitchen_east-.09)*(12.3-south)-.18*1.92)
 R(0,'Kitchen',.2,kitchen_north,kitchen_east,12.3)
 R(0,'Utility',.2,laundry,2.85,kitchen_north-.15)
 R(0,'Common WC',wc_x,wc_y,11.60,12.30)
@@ -651,7 +644,7 @@ R(0,'Porch',10.55,5.95,12.55,8.50)
 R(1,'Master bedroom',.2+two,.2,master_east,north)
 R(1,'Master bath',.2,sy,.2+8*ft,sy+6*ft)
 R(1,'Family lounge',master_east+.15,.2,11.60,north,9.04,2.78)
-for name,extent in zip(['East balcony','Master balcony','Office balcony'],site['balconies']):R(1,name,*extent)
+for name,extent in zip(['East balcony','Master balcony','Office balcony','Porch balcony'],site['balconies']):R(1,name,*extent)
 R(1,'Bedroom 3',.2+two,south,bed3_east,12.30)
 R(1,'Bath 3',bed3_east+.15,12.30-8*ft,bed3_east+.15+6*ft,12.30)
 R(1,'Office / theatre',8.05,sy,11.6,12.30,9.41,7.21,3.55*(12.3-sy)-(11.75-wc_x)*(12.45-wc_y))
@@ -669,49 +662,73 @@ S['correspondence']={'Master bedroom':'Bedroom 2','Master bath':'Bath 2','Bath 3
     'Fitted wardrobe':'Bedroom 1','North window seat':'Bedroom 1','South window seat':'Bedroom 3',
     'Dining slider':'Dining','Bamboo garden':'Pond','Master storage':'Bedroom 2'}
 for v in original['views']:
-    if v['name']=='Tank access':v['eye']=[4.39,14.10,1.47]
+    if v['name']=='Tank access':v['eye']=[4.47,14.46,1.47]
     if v['name'] in ('East gate','Covered parking','Tank access','Pond'):S['views'].append(v)
 V(0,'Front door',13.94,7.22,10.52,7.19,1.15,1.27)
 V(0,'Porch',12.04,8.09,10.63,6.66,1.54,1.06)
 V(0,'Foyer',10.04,7.94,8.99,6.10,1.55,1.14)
-V(0,'Living',7.75,5.13,9.47,1.28,1.52,1.02)
-V(0,'North courtyard',7.01,-1.13,11.31,-1.92,1.46,.87)
-V(0,'Music nook',6.29,5.17,5.67,3.04,1.50,.9)
-V(0,'Bedroom 1',3.94,4.07,.68,2.43,1.57,.94)
-V(0,'Fitted wardrobe',3.67,1.03,2.37,4.74,1.52,1.30)
-V(0,'North window seat',3.69,2.69,2.16,.52,1.43,.93)
+V(0,'Living',7.78,4.99,10.91,3.23,1.52,1.02)
+V(0,'North courtyard',7.01,-.98,11.31,-1.85,1.45,1.03)
+V(0,'Music nook',5.78,5.53,5.67,2.83,1.50,1.37)
+V(0,'Bedroom 1',3.82,4.15,.68,2.43,1.57,.94)
+V(0,'Fitted wardrobe',2.7,.88,2.55,4.74,1.52,1.30)
+V(0,'North window seat',2.94,2.61,2.16,.17,1.43,.93)
 V(0,'Bath 1',4.31,.69,6.01,1.28,1.48,.90)
-V(0,'Dining',8.66,8.91,6.36,11.26,1.58,1.03)
+V(0,'Dining',8.89,9.03,6.36,11.26,1.58,1.03)
 V(0,'Reading nook',6.48,4.12,5.59,6.43,1.48,.83)
 V(0,'Common WC',10.74,10.03,11.28,11.35,1.48,.83)
 V(0,'Kitchen',4.02,10.73,1.21,11.02,1.57,1.11)
 V(0,'Kitchen appliances',2.39,9.18,3.45,11.86,1.57,1.16)
 V(0,'Pantry',2.23,11.21,3.76,9.15,1.53,1.23)
 V(0,'Dining slider',6.37,9.00,4.51,10.71,1.54,1.17)
-V(0,'Utility',1.82,8.13,1.15,6.01,1.54,1.02)
-V(0,'Drying yard',-.77,6.31,-.63,8.26,1.52,1.45)
-V(0,'South courtyard',.72,13.04,8.79,13.73,1.46,.68)
+V(0,'Utility',1.79,8.09,1.15,6.01,1.54,1.02)
+V(0,'Drying yard',-.79,4.94,-.30,7.05,1.52,1.31)
+V(0,'South courtyard',4.58,12.96,8.32,14.34,1.47,1.08)
 V(0,'Bamboo garden',11.70,24.88,10.84,28.42,1.13,1.53)
 V(0,'Chicken run',3.26,24.57,3.38,27.56,1.13,-.15)
 V(0,'Pond court',6.22,22,5.93,27.8,1.13,-.28)
-V(1,'Family lounge',7.72,5.14,9.91,1.90,1.57,1.12)
+V(1,'Family lounge',5.95,4.46,9.84,2.19,1.57,1.12)
 V(1,'East balcony',12.45,1.52,12.32,4.13,1.56,1.02)
 V(1,'Master bedroom',1.41,5.11,3.86,2.00,1.58,1.03)
-V(1,'Master storage',4.45,4.81,.98,2.52,1.58,1.31)
+V(1,'Master storage',3.86,4.17,.98,2.52,1.58,1.31)
 V(1,'Master balcony',.88,-.59,4.01,-1.24,1.56,1.04)
 V(1,'Master bath',1.77,5.51,1.67,7.41,1.49,.88)
-V(1,'Bedroom 3',5.15,11.47,2.86,9.17,1.58,1.03)
-V(1,'South window seat',4.95,10.26,3.37,12.15,1.49,.97)
+V(1,'Bedroom 3',5.28,10.88,2.86,9.17,1.58,1.03)
+V(1,'South window seat',4.48,10.12,2.71,12.32,1.49,.97)
 V(1,'Bath 3',5.64,10.35,7.26,10.98,1.48,.90)
-V(1,'Office / theatre',10.75,8.93,8.74,10.74,1.55,1.11)
-V(1,'Cinema',10.78,8.12,9.55,5.89,1.54,1.32)
+V(1,'Office / theatre',10.97,7.45,8.26,9.48,1.55,1.11)
+V(1,'Cinema',9.99,9.05,9.72,6.32,1.54,1.32)
 V(1,'Office WC',10.74,10.03,11.28,11.35,1.48,.83)
 V(1,'Office balcony',9.79,12.91,7.99,16.92,1.53,.30)
-V(1,'Orchard view',2.66,11.36,3.19,22.29,1.55,-.28)
+V(1,'Orchard view',2.66,11.57,3.19,22.29,1.55,-.28)
 V(2,'Terrace',4.18,11.76,8.76,8.8,1.55,1.11)
 V(2,'Stair pavilion',7.50,7.94,4.23,6.23,1.54,-.2)
 V(2,'Sky lounge',3.53,5.01,1.67,2.09,1.58,1.05)
 V(2,'Roof garden',8.78,5.50,10.46,2.99,1.58,1.12)
+
+S['correspondence'].update({
+    'Office cabinets':'Office / theatre','Security door':'Utility','Parcel delivery':'East gate','Vehicle gate':'Covered parking','Courtyard screen':'Garden seat',
+    'Crockery storage':'Dining','Utility doors':'Utility','Kitchen storage':'Kitchen',
+    'Living console':'Living','Porch balcony':'Office / theatre','Home library':'Family lounge',
+    'Ground study':'Bedroom 1','Main study':'Bedroom 2','South study':'Bedroom 3',
+    'Work bays':'Office / theatre','Projector wall':'Family lounge','Private doors':'Bedroom 1'})
+V(1,'Office cabinets',10.16,9.89,9.72,6.27,1.51,1.42)
+V(0,'Security door',1.96,7.63,.17,6.95,1.53,1.23)
+V(0,'Parcel delivery',16.77,6.94,14.71,6.64,1.07,.72)
+V(0,'Vehicle gate',18.11,18.23,14.51,18.23,1.15,.69)
+V(0,'Courtyard screen',7.44,12.87,7.45,14.64,1.54,1.18)
+V(0,'Living console',10.06,2.37,6.79,2.13,1.46,1.19)
+V(0,'Crockery storage',8.31,9.49,10.1,11.40,1.52,1.33)
+V(0,'Utility doors',2.74,9.83,1.51,8.56,1.52,1.22)
+V(0,'Kitchen storage',2.40,10.85,.56,9.02,1.53,1.68)
+V(0,'Private doors',2.52,1.01,4.44,.84,1.53,1.21)
+V(0,'Ground study',2.62,3.35,4.36,2.16,1.42,1.12)
+V(1,'Main study',2.21,3.63,3.13,5.61,1.46,1.10)
+V(1,'South study',4.44,10.35,4.95,12.23,1.40,1.09)
+V(1,'Porch balcony',12.13,7.66,14.26,6.41,1.52,1.11)
+V(1,'Home library',6.69,3.51,5.92,5.50,1.52,1.32)
+V(1,'Projector wall',9.15,2.56,5.19,1.99,1.49,1.43)
+V(1,'Work bays',9.89,11.43,8.29,9.12,1.48,1.12)
 
 # A room-side blackout treatment for every non-bathroom opening.
 # Fit short blinds at sinks and above seats so fabric clears work surfaces.
@@ -731,6 +748,7 @@ for wall in walls:
         short=op['sill']>=1 or (op['sill']==.57) or l==2
         # Protect the curtain pocket from the door tracks and cooker.
         shift=.142 if short else .196
+        if op['sill']==.57:shift=-.55
         if horizontal:v+=shift if y<1 or (l==2 and y<sy) else -shift
         else:u+=shift if x<5 else -shift
         bottom=op['sill']-.018 if short else .035

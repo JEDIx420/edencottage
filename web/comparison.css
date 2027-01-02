@@ -3,14 +3,14 @@
 #compareTools .bar{pointer-events:auto}
 #compareTools button{white-space:nowrap;padding:0 15px}
 #compareTools #endCompare{padding:0}
-#sameDesign,#revisions summary,#compareTools #curtains{
+#sameDesign,#revisions summary,#compareTools :is(#curtains,#gatePreview){
   margin:0;border-radius:22px;padding:8px 14px;color:var(--paper);background:#142e29eb;
   font-size:12px;line-height:1.4;box-shadow:0 2px 9px #17231c20;text-align:center;
 }
 #compareOptions{position:relative;display:flex;align-items:center;gap:7px;pointer-events:auto}
-#compareTools #curtains{min-height:38px;background:#fffaf3f5;color:#183a31;font-weight:650;cursor:pointer}
-#compareTools #curtains:hover{background:#eadbc6}
-#compareTools #curtains:focus-visible{outline:2px solid #bd774a}
+#compareTools :is(#curtains,#gatePreview){min-height:38px;background:#fffaf3f5;color:#183a31;font-weight:650;cursor:pointer}
+#compareTools :is(#curtains,#gatePreview):hover{background:#eadbc6}
+#compareTools :is(#curtains,#gatePreview):focus-visible{outline:2px solid #bd774a}
 #revisions summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:38px}
 #revisions summary::-webkit-details-marker{display:none}
 #revisions:not([open]) summary i{transform:rotate(180deg)}
@@ -67,7 +67,7 @@
   #compareTools .bar{padding:4px;border-radius:16px}
   #compareTools button{min-height:36px;min-width:36px;gap:5px;padding:0 12px;font-size:12px;border-radius:12px}
   #compareTools #revisionList button{padding:11px}
-  #sameDesign,#revisions summary,#compareTools #curtains{font-size:11px;padding:7px 11px}
+  #sameDesign,#revisions summary,#compareTools :is(#curtains,#gatePreview){font-size:11px;padding:7px 11px}
   .comparing #layers{top:calc(var(--top) + 100px);max-height:calc(100dvh - var(--top) - var(--bottom) - 224px);overflow:auto}
   .comparing #north{top:calc(var(--top) + 99px)}
   #revisionList{max-height:calc(100dvh - var(--top) - var(--bottom) - 113px)}

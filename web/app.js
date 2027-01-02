@@ -55,7 +55,14 @@ function start(){
     for(const el of all('[data-layer]'))el.setAttribute('aria-pressed',!hiddenLayers.has(el.dataset.layer));
     $('offsetNote').hidden=hiddenLayers.has('offset');
   };
-  let drawn=false;
+  let drawn=false,gateOpen=false,gatePosition=0;
+  const gate=$('gatePreview');
+  const gateView=()=>nav!==issued&&walking&&player?.preset?.name==='Vehicle gate'&&!xray;
+  gate.onclick=()=>{
+    gateOpen=!gateOpen;
+    gate.textContent=gateOpen?'Close gate':'Open gate';
+    dirty=true;
+  };
   const curtains=$('curtains');
   curtains.onclick=()=>{
     drawn=!drawn;
@@ -433,7 +440,7 @@ function start(){
           renderer.render(inspect(level,hiddenLayers),cam);
         }else{
           // Update shadows immediately before each revision is drawn.
-          display(level,walking,drawn&&data!==model,player);
+          display(level,walking,drawn&&data!==model,player,gatePosition);
           scene.fog.density=walking?haze:haze*(1-.82*T.MathUtils.smoothstep(orbit.pitch,1.24,1.56));
           renderer.render(scene,cam);
         }
@@ -446,7 +453,12 @@ function start(){
     cam.lookAt(point);
   }
   function render(){
-    curtains.hidden=nav===issued||xray||!proposal?.model.curtains?.length;
+    gate.hidden=!gateView();
+    if(gate.hidden&&gateOpen){
+      gateOpen=false;gatePosition=0;
+      gate.textContent='Open gate';
+    }
+    curtains.hidden=nav===issued||xray||!gate.hidden||!proposal?.model.curtains?.length;
     if(walking){
       cam.fov=cam.aspect<.95?86:70;
       walkCamera(player);
@@ -503,6 +515,11 @@ function start(){
         }else if(!reduced){player.yaw+=.08*dt;dirty=true;}
       }
       move(dt);
+      if(gatePosition!==Number(gateOpen)){
+        const dir=gateOpen?1:-1;
+        gatePosition=reduced?Number(gateOpen):clamp(gatePosition+dir*dt*.62,0,1);
+        dirty=true;
+      }
       const blend=reduced?1:1-Math.exp(-13*dt);
       if(!walking){
         for(const k of Object.keys(goal)){

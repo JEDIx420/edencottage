@@ -1,3 +1,4 @@
+import {entrances,roomMirrors} from './fittings.js';
 import {blackoutCurtains} from './curtains.js';
 import {createFlock} from './flock.js';
 import * as T from 'three';
@@ -62,7 +63,7 @@ function noiseTexture(){
 function finish(o){
   const s=o.mat.toLowerCase();
   if(s==='glow')return 5;
-  if(o.name==='Floor slab')return 2;
+  if(o.name==='Floor slab')return s==='porcelain'?7:2;
   if((o.group==='Sofa'||o.group==='Bed'||o.group==='Rug')&&s!=='walnut'&&s!=='teak')return 6;
   if(/teak|oak|walnut|timber|wood|veneer|bamboo/.test(s))return 1;
   if(/tile|porcelain|floor|pav|marble/.test(s))return 2;
@@ -97,6 +98,15 @@ function surface(volume,noise){
         k+=.26*noiseAt(vec2(grain*160.,uv.y*4.))+.16*noiseAt(vec2(74.*grain,2.*uv.y));
       } else if(style==2.){
         if(n.y>.86)k+=.036*noiseAt(floor(uv/.9)+.5)-.15*joint(uv/.9)+.018*noiseAt(uv*3.);
+      } else if(style==7.){
+        if(n.y<-.85){
+          diffuseColor.rgb=vec3(1.,.946,.863);
+          k*=.08;
+        }else{
+          vec2 grain=uv+floor(uv/1.2)*.61;
+          float line=grain.x+grain.y*.61+.22*noiseAt(grain*2.)+.034*noiseAt(grain*14.);
+          k=.015*noiseAt(grain*7.)-.029*exp(-42.*abs(sin(6.*line)))-.101*joint(uv/1.2);
+        }
       } else if(style==3.){
         k+=.26*noiseAt(uv*83.)+.2*noiseAt(uv*3.)+.12*noiseAt(uv*.72);
       } else if(style==4.){
@@ -178,9 +188,14 @@ export function assemble(renderer,scene,model){
     if(o.name==='Chicken')continue;
     field.capture(o);
     const wire=['Run mesh','Overhead mesh'].includes(o.name);
-    const door=o.category==='door'||o.name==='Vehicle gate',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost')+'-'+wire+'-'+(o.slide||0);
-    if(!bins.has(key))bins.set(key,{level:o.level,door,pane,wire,slide:o.slide||0,frost:o.mat==='frost',geos:[]});
+    const portal=model.portals?.[o.hinge],motor=o.motor||0;
+    const door=!portal&&!motor&&(o.category==='door'||o.name==='Vehicle gate');
+    const retractable=!!model.portals&&o.name==='Projector screen';
+    const pane=o.mat==='glass'||o.mat==='frost';
+    const key=[o.level,door,pane,o.mat==='frost',wire,o.slide||0,o.hinge,motor,retractable].join('-');
+    if(!bins.has(key))bins.set(key,{level:o.level,door,pane,wire,portal,motor,retractable,slide:o.slide||0,frost:o.mat==='frost',geos:[]});
     let g=shape(o);
+    if(portal)g.translate(-portal.pivot[0],0,-portal.pivot[1]);
     if(g.index)g=g.toNonIndexed();
     g.deleteAttribute('uv');
     const n=g.attributes.position.count,colour=new T.Color(model.materials[o.mat]||'#dddddd');
@@ -192,11 +207,12 @@ export function assemble(renderer,scene,model){
   }
   const satin=new T.MeshLambertMaterial({color:0xe0e9e3,opacity:.76,transparent:true,depthWrite:false});
   const meshWire=new T.MeshBasicMaterial({color:0x29322e,transparent:true,opacity:.235,depthWrite:false});
-  for(const {level,door,pane,wire,slide,frost,geos} of bins.values()){
+  for(const {level,door,pane,wire,slide,portal,motor,retractable,frost,geos} of bins.values()){
     const mesh=new T.Mesh(mergeGeometries(geos),wire?meshWire:frost?satin:pane?glass:solid);
     mesh.castShadow=mesh.receiveShadow=!pane;
+    if(portal)mesh.position.set(portal.pivot[0],0,portal.pivot[1]);
     scene.add(mesh);
-    meshes.push({mesh,level,door,slide});
+    meshes.push({mesh,level,door,slide,portal,motor,retractable});
   }
   bins.clear();
   const cx=model.width/2,cz=model.depth/2;
@@ -233,9 +249,12 @@ export function assemble(renderer,scene,model){
   renderer.shadowMap.autoUpdate=false;
   renderer.toneMapping=T.NeutralToneMapping;
   const setCurtains=blackoutCurtains(scene,model);
+  const doors=entrances(model,meshes),mirrors=roomMirrors(scene,model);
   const moving=meshes.filter(part=>part.slide);
   let current,previous;
-  function display(floor,walk,drawn=false,player){
+  function display(floor,walk,drawn=false,player,preview=0){
+    if(doors(walk,player,preview))renderer.shadowMap.needsUpdate=true;
+    mirrors(walk,player);
     if(moving.length){
       const [x,a,b]=model.site.diningSlider;
       const distance=walk&&player.level===0?
@@ -248,11 +267,12 @@ export function assemble(renderer,scene,model){
       }
     }
     const cut=walk||floor===-1?3:floor;
-    const key=[cut,walk,drawn].join('_');
+    const cinema=walk&&player.preset?.name==='Cinema';
+    const key=[cut,walk,drawn,cinema].join('_');
     if(current===key)return;
     current=key;
     setCurtains(cut,drawn);
-    for(const {mesh,level,door} of meshes)mesh.visible=level<=cut&&!(walk&&door);
+    for(const {mesh,level,door,retractable} of meshes)mesh.visible=level<=cut&&!(walk&&door)&&(!retractable||cinema);
     plants.landscape.forEach((group,floor)=>group.visible=floor<=cut);
     plants.border.visible=cut===3;
     field.bake(cut);

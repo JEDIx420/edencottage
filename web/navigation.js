@@ -35,17 +35,20 @@ export function navigation(model){
   rect(0,...site.run);
   rect(0,5.43,22.32,7.63,22.81);
   rect(0,5.46,15.48,5.60,20.93);
-  for (const [lo,hi] of [[ring[1][1],6.60],[7.84,site.vehicleGate[1]],[site.vehicleGate[3],ring[2][1]]])
+  for (const [lo,hi] of [[ring[1][1],site.walkGate?.[0]??6.60],[site.walkGate?.[1]??7.84,site.vehicleGate[1]],[site.vehicleGate[3],ring[2][1]]])
     rect(0,14.53,lo,14.98,hi);
   const blocks=new Set(['Wardrobe','Fridge','Library','Tea table','Piano','Piano bench','Lookout bench','Shower screen','Pergola post','Carport post',
     'Sofa','Coffee table','Bed','Kitchen counter','Dining table','Chair','Low console','Window seat','Work desk',
     'Washbasin','Washer','Utility counter','AV unit','Reading bench','Cafe table','WC','Nightstand','Planter']);
   if(courts){
-    for(const n of ['Entry storage','Oven tower','Cleaning press','Dryer','Folding counter','Media wall','Pantry cabinet','Fixed glass','Drying screen','Drying louvre','Courtyard post','Laundry sink','Bed art'])blocks.add(n);
+    for(const n of ['Entry storage','Oven tower','Cleaning press','Dryer','Folding counter','Media wall','Pantry cabinet','Fixed glass','Drying screen','Drying louvre','Courtyard post','Laundry sink','Bed art','Amplifier','Crockery storage',
+      'Crockery front','Desk chair','Office storage','Study desk','Drawer body','Appliance garage',
+      'Extra worktop','Garden ledge','Herb trough','Court plinth','Bamboo bed'])blocks.add(n);
     rect(0,6.43,-3.19,12.32,-3.10);
     rect(0,4.55,left,end,mid);
-    rect(0,.03,14.36,3.77,14.96);
-    rect(0,5.06,14.36,11.76,14.96);
+    rect(0,14.20,6.23,14.98,6.82);
+    rect(0,14.05,14.45,14.38,14.79);
+    rect(0,14.05,21.66,14.38,22.0);
     rect(1,13.02,.27,13.06,5.56);
   }
   for(const o of model.objects){
@@ -93,7 +96,8 @@ export function navigation(model){
       if(x>model.width&&y>=site.landing[1]&&y<=site.landing[3]){
         for(const [edge,h] of site.entrySteps)if(x<=edge)return h;
       }
-      if(y>14.33&&y<15.47&&x>=3.84&&x<=4.97)return -.045-.143*Math.floor((y-14.33)/.38);
+      const edge=courts[1][3];
+      if(y>edge&&y<edge+1.08&&x>=3.92&&x<=5.10)return -.045-.143*Math.floor((y-edge)/.36);
       if(courts.some(box=>inside(x,y,box)))return -.035;
       return site.grade;
     }

@@ -140,6 +140,21 @@ try{
   await verifyAreas();
   await loc('endCompare').tap();
   assert.equal(new URL(page.url()).hash,'#walk/bedroom-2');
+  await page.goto(url+'#changes/vincy/walk/vehicle-gate');
+  await loc('gatePreview').waitFor({state:'visible'});
+  await reachable('#gatePreview');
+  assert(await loc('curtains').isHidden());
+  const gateImage=()=>page.screenshot({clip:{x:50,y:254,width:280,height:296}});
+  const closedGate=await gateImage();
+  await loc('gatePreview').tap();
+  await page.waitForFunction(()=>document.getElementById('gatePreview').textContent==='Close gate');
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  assert(!closedGate.equals(await gateImage()),'Gate did not slide open');
+  await loc('gatePreview').tap();
+  await page.goto(url+'#changes/vincy/walk/office-theatre');
+  await loc('gatePreview').waitFor({state:'hidden'});
+  await reachable('#curtains');
+  await loc('endCompare').tap();
   console.log('Checked '+issued.length+' R03 and '+proposed.length+' Vincy room areas and matched room switching.');
   console.log('Desktop and phone controls, divider, deep links, layers and room continuity passed.');
 
