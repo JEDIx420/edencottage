@@ -28,11 +28,13 @@ The issued house measures 11.80 × 11.50 m. Floor datums are 0, 3.30 and 6.60 m.
 
 ## Turn feedback into a revision
 
-1. Identify the room, level, viewing direction and requested change. Separate explicit dimensions from estimates or visual references. Keep the parts of R03 that the request leaves unchanged. For a UI request, identify the screen and phone or desktop behaviour.
+1. Build on the latest Vincy Design proposal on `vincy-design`. Identify the room, level, viewing direction and requested change. Preserve earlier revisions unless the new feedback supersedes them. Use photos as visual references and distinguish explicit dimensions from estimates. If a photo could imply several different changes, clarify the intent before changing that part of the design. For a UI request, identify the screen and phone or desktop behaviour.
 2. This repository is public. Keep original property photos, private messages, personal details, returned drawings and inbox records out of Git. Use the reference privately and describe the resulting design decision in your own words. A note saved on the tour stays in that browser until explicitly submitted. The Changes list does not read the Netlify inbox or import chat messages.
 3. For layout and finishes, edit the authoritative Python model and regenerate the working export. For interface changes, edit the viewer sources. Never write a proposal into the [pinned R03 files](r03/). Keep unissued work distinct from the R03 drawings in Downloads.
 4. Add a short public description to [changes.json](changes.json) when the corresponding change is visible. Each item has a `title` for the area, a `detail` explaining what changed from R03 and a `view` to open. Use `ground`, `first`, `roof`, `site`, `exterior`, `xray`, `offsets` or a destination such as `walk/office-theatre`. Enter the part after `#changes/`. The build validates destinations. Keep this list accurate for the latest proposal.
-5. Review both sides at the affected destination, from adjacent rooms and in plan. Check paths, door swings, sightlines, labels, quantities and drawings as applicable. Rebuild the hosted and offline HTML together. Keep future work on `vincy-design` until a release is requested.
+5. Review both sides at the affected destination, from adjacent rooms and in plan. Check paths, door swings, sightlines, labels, quantities and drawings as applicable. Rebuild and test the hosted and offline HTML together. Commit the proposal on `vincy-design`.
+6. Publish the tested comparison for each requested revision through GitHub Pages on `main`. Keep the normal tour, issued downloads and pinned reference on R03. Preserve unrelated work on both branches.
+7. After deployment, open the live comparison at phone width. Check the affected view, the divider and both versions. Verify that the regular tour and closing Changes show R03. Share a direct link to the affected view and a short summary of the revision.
 
 ## Where to edit
 
