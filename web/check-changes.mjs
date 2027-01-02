@@ -122,8 +122,15 @@ try{
   assert.equal(new URL(page.url()).hash,'#changes/vincy/walk/master-bedroom');
   await page.waitForFunction(()=>document.getElementById('where').textContent==='Master bedroom');
   await shot('vincy-master-phone');
+  await reachable('#curtains');
+  await loc('curtains').tap();
+  assert.equal(await loc('curtains').textContent(),'Open curtains');
+  await shot('vincy-blackout-phone');
+  await loc('curtains').tap();
+  assert.equal(await loc('curtains').textContent(),'Close curtains');
   await page.locator('[data-version="current"]').tap();
   assert.equal(new URL(page.url()).hash,'#changes/current/walk/bedroom-2');
+  await loc('curtains').waitFor({state:'hidden'});
   await page.locator('[data-version="split"]').tap();
   assert.equal(new URL(page.url()).hash,'#changes/walk/master-bedroom');
   await loc('rooms').tap();

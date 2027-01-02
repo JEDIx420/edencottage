@@ -41,9 +41,11 @@ export function navigation(model){
     'Sofa','Coffee table','Bed','Kitchen counter','Dining table','Chair','Low console','Window seat','Work desk',
     'Washbasin','Washer','Utility counter','AV unit','Reading bench','Cafe table','WC','Nightstand','Planter']);
   if(courts){
-    for(const n of ['Entry storage','Oven tower','Cleaning press','Wash screen','Media wall','Vanity back','Pantry shelf','Drying screen','Drying louvre','Courtyard post','Laundry sink','Bed art'])blocks.add(n);
+    for(const n of ['Entry storage','Oven tower','Cleaning press','Dryer','Folding counter','Media wall','Pantry cabinet','Fixed glass','Drying screen','Drying louvre','Courtyard post','Laundry sink','Bed art'])blocks.add(n);
     rect(0,6.43,-3.19,12.32,-3.10);
-    rect(0,4.65,7.29,6.72,8.37);
+    rect(0,4.55,left,end,mid);
+    rect(0,.03,14.36,3.77,14.96);
+    rect(0,5.06,14.36,11.76,14.96);
     rect(1,13.02,.27,13.06,5.56);
   }
   for(const o of model.objects){
@@ -52,7 +54,7 @@ export function navigation(model){
       const [x,y]=o.center,[w,d]=o.size;
       furniture[o.level].push([x-w/2,y-d/2,x+w/2,y+d/2]);
     }
-    if(o.category!=='window'||!o.center||/track|reveal|transom/i.test(o.name))continue;
+    if(o.slide!==undefined||o.category!=='window'||!o.center||/track|reveal|transom/i.test(o.name))continue;
     if(sliders.some(({level,x,y,horizontal,a,b})=>{
       if(o.level!==level)return false;
       const dx=o.center[0]-x,dy=o.center[1]-y,d=horizontal?dx:dy;
@@ -63,14 +65,15 @@ export function navigation(model){
     if(st.alongX){
       rect(l,back,left-.02,end,left+.02);
       rect(l,back,right-.02,end,right+.02);
-      if(l===2)rect(l,end-.02,left,end+.02,mid);
-      if(l===0)rect(l,end-.02,mid,end+.02,right);
+      if(l===(st.returnNorth?0:2))rect(l,end-.02,left,end+.02,mid);
+      if(l===(st.returnNorth?2:0))rect(l,end-.02,mid,end+.02,right);
       continue;
     }
     // Both sides of the opening are guarded, including the double-height window nook.
     for(const x of [left,right])rect(l,x-.02,l===1?.15:st.y,x+.02,end);
     if(l===2)rect(l,left,end-.02,mid,end+.03);
   }
+  const lowerFlight=(x,y)=>st.returnNorth?across(x,y)>mid:across(x,y)<mid;
   const inStair=(x,y)=>across(x,y)>left&&across(x,y)<right&&along(x,y)>back&&along(x,y)<end;
   // Reduce duplicate collision tests for overlapping cushions and joinery.
   const obstacles=walls.map((row,l)=>row.concat(furniture[l].filter(([a,b,c,d],i,all)=>
@@ -90,8 +93,8 @@ export function navigation(model){
       if(x>model.width&&y>=site.landing[1]&&y<=site.landing[3]){
         for(const [edge,h] of site.entrySteps)if(x<=edge)return h;
       }
+      if(y>14.33&&y<15.47&&x>=3.84&&x<=4.97)return -.045-.143*Math.floor((y-14.33)/.38);
       if(courts.some(box=>inside(x,y,box)))return -.035;
-      if(y>12.54&&y<14.02&&x>=3.95&&x<4.55)return x>=4.25?-.16:-.31;
       return site.grade;
     }
     if (x>=0 && x<=11.8 && y>=0 && y<=11.5) return 0;
@@ -105,9 +108,14 @@ export function navigation(model){
     }
     return site.grade;
   }
+  // Extend across the sliding door threshold, keep a body radius off the railing.
+  const balconies=(site.balconies||[]).map(([a,b,c,d])=>[
+    a>=model.width?a-.3:a+radius,b>=model.depth?b-.3:b+radius,
+    c-radius,d===0?.3:d-radius
+  ]);
   function clear(x,y,l){
     if(l===2&&(x<.29||x>model.width-.29||y<.29||y>model.depth-.29))return false;
-    if(courts&&l===1&&!inside(x,y,[.22,.22,model.width-.22,model.depth-.22])&&!inside(x,y,[11.5,.50,12.83,5.3]))return false;
+    if(courts&&l===1&&!inside(x,y,[.22,.22,model.width-.22,model.depth-.22])&&!balconies.some(box=>inside(x,y,box)))return false;
     if(!courts&&l===1&&(x<.22||x>model.width-.22||y>model.depth-.28||y<(x<4.34?-1.07:.17)))return false;
     if(!courts&&l===1&&x>left&&x<right&&y<st.y)return false;
     if(l===0&&!onSite(x,y))return false;
@@ -123,18 +131,18 @@ export function navigation(model){
     if(!clear(x,y,l))return;
     if(now&&!was){
       if(along(p.x,p.y)<end)return;
-      storey=across(x,y)<mid?l:l-1;
+      storey=lowerFlight(x,y)?l:l-1;
       if(storey<0||storey>=2)return;
     }
     if(now){
       const t=clamp((end-along(x,y))/st.run,0,1);
-      const fraction=across(x,y)<mid?.5*t:1-.5*t;
+      const fraction=lowerFlight(x,y)?.5*t:1-.5*t;
       floor=model.heights[storey]+fraction*(model.heights[storey+1]-model.heights[storey]);
       l=storey+Number(fraction>.5);
       if(along(x,y)>start-radius&&Math.abs(across(x,y)-mid)<radius+.06)return;
     }else if(was){
       if(along(x,y)<end)return;
-      l=storey+Number(across(x,y)>mid);
+      l=storey+Number(!lowerFlight(x,y));
       floor=model.heights[l];
       storey=null;
     }else if(l===0){
@@ -183,13 +191,14 @@ export function navigation(model){
       ctx.beginPath();ctx.moveTo(0,2.25);ctx.lineTo(-1.31,-1.29);ctx.lineTo(0,-.62);ctx.lineTo(1.31,-1.29);ctx.closePath();ctx.fill();ctx.stroke();
       return;
     }
-    const scale=side/Math.max(model.width+2,model.depth+2.5);
+    const scale=side/Math.max(model.width+2,model.depth+(courts?4:2.5));
     ctx.setTransform(scale,0,0,scale,scale,scale*1.88);
     ctx.clearRect(-1,-2,20,20);
     const room=p.preset?.room||roomAt(p),slab=(box,color)=>{
       const [a,b,c,d]=box;ctx.fillStyle=color;ctx.fillRect(a,b,c-a,d-b);
     };
     slab([0,0,model.width,model.depth],'#dddcd0');
+    if(p.level===1)for(const box of site.balconies||[])slab(box,'#eee9dc');
     if(room)slab(room.rect,'#c5d0ba');
     ctx.strokeStyle='#848d7f';ctx.lineWidth=.09;
     ctx.strokeRect(0,0,model.width,model.depth);
@@ -199,7 +208,7 @@ export function navigation(model){
       else ctx.strokeRect(left,pos,st.width,.012);
     }
     for(const rect of walls[p.level])slab(rect,'#2b4239');
-    const px=clamp(p.x,-.44,model.width+.65),py=clamp(p.y,-1.25,model.depth+.44);
+    const px=clamp(p.x,-.44,model.width+.65),py=clamp(p.y,-1.25,model.depth+(courts?1.65:.44));
     ctx.save();ctx.translate(px,py);ctx.rotate(-p.yaw);
     ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,2.45,.87,2.27);ctx.closePath();ctx.fillStyle='#b04b2742';ctx.fill();
     ctx.beginPath();ctx.moveTo(0,1.14);ctx.lineTo(-.55,-.48);ctx.lineTo(0,-.27);ctx.lineTo(.55,-.48);ctx.closePath();

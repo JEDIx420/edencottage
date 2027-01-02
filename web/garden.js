@@ -85,6 +85,26 @@ function rosette(kind){
   }
   return p.build();
 }
+// Short leafy sprays grow from successive nodes on each modelled culm.
+function bamboo(){
+  const p=new Patch();
+  for(let i=0;i<4;i++){
+    const axis=radial(i*2.40,rand(.34,.58)),side=axis.clone().cross(up).normalize();
+    const rise=rand(.22,.41);
+    const at=t=>add(axis.clone().multiplyScalar(t),up,rise*t-.16*t*t);
+    p.branch([at(0),at(.5),at(1)],[.009,.005,.002],4,5);
+    for(let j=0;j<9;j++){
+      const base=at(.18+j*.095),along=add(axis.clone().multiplyScalar(rand(.28,.53)),side,(j%2?1:-1)*rand(.084,.18));
+      const down=rand(.13,.32),cross=along.clone().cross(up).normalize();
+      p.ribbon([0,.29,.58,.80,1].map(t=>{
+        const mid=add(add(base,along,t),up,.088*t-down*t*t);
+        const width=.024*Math.sin(t*Math.PI);
+        return [add(mid,cross,width),add(mid,cross,-width)];
+      }),Math.floor(rand(1,6)),rand(.88,1.32));
+    }
+  }
+  return p.build();
+}
 function tree(){
   const p=new Patch(),Y=vec(0,.34,0);
   for(let i=0;i<15;i++){
@@ -135,7 +155,7 @@ export function plantGarden(scene,model,grade){
     `);
   };
   for(const {kind,instances,back,floor} of parcels.values()){
-    const g=kind==='palm'?palm(back,!back&&!!model.site.courts):kind==='tree'?tree():rosette(kind);
+    const g=kind==='palm'?palm(back,!back&&!!model.site.courts):kind==='tree'?tree():kind==='bamboo'?bamboo():rosette(kind);
     const mesh=new T.InstancedMesh(g,back?grove:mat,instances.length);
     instances.forEach((m,i)=>mesh.setMatrixAt(i,m));
     mesh.castShadow=mesh.receiveShadow=!back;

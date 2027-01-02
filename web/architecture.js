@@ -1,3 +1,4 @@
+import {blackoutCurtains} from './curtains.js';
 import {createFlock} from './flock.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -173,12 +174,12 @@ export function assemble(renderer,scene,model){
       ['metal',[.013,.142,.012],.80,-.159,0,'box'],['metal',[.014,.128,.012],.80,.158,.041*sign,'box']
     ])settings.push({level:0,name:'Place setting',category:'furniture',kind,center:[x+dx,y+dy,z],size,mat});
   }
-  for(const o of model.revision==='V01'?model.objects:[...model.objects,...settings]){
+  for(const o of model.site.courts?model.objects:[...model.objects,...settings]){
     if(o.name==='Chicken')continue;
     field.capture(o);
     const wire=['Run mesh','Overhead mesh'].includes(o.name);
-    const door=o.category==='door'||o.name==='Vehicle gate',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost')+'-'+wire;
-    if(!bins.has(key))bins.set(key,{level:o.level,door,pane,wire,frost:o.mat==='frost',geos:[]});
+    const door=o.category==='door'||o.name==='Vehicle gate',pane=o.mat==='glass'||o.mat==='frost',key=o.level+'-'+door+'-'+pane+'-'+(o.mat==='frost')+'-'+wire+'-'+(o.slide||0);
+    if(!bins.has(key))bins.set(key,{level:o.level,door,pane,wire,slide:o.slide||0,frost:o.mat==='frost',geos:[]});
     let g=shape(o);
     if(g.index)g=g.toNonIndexed();
     g.deleteAttribute('uv');
@@ -191,11 +192,11 @@ export function assemble(renderer,scene,model){
   }
   const satin=new T.MeshLambertMaterial({color:0xe0e9e3,opacity:.76,transparent:true,depthWrite:false});
   const meshWire=new T.MeshBasicMaterial({color:0x29322e,transparent:true,opacity:.235,depthWrite:false});
-  for(const {level,door,pane,wire,frost,geos} of bins.values()){
+  for(const {level,door,pane,wire,slide,frost,geos} of bins.values()){
     const mesh=new T.Mesh(mergeGeometries(geos),wire?meshWire:frost?satin:pane?glass:solid);
     mesh.castShadow=mesh.receiveShadow=!pane;
     scene.add(mesh);
-    meshes.push({mesh,level,door});
+    meshes.push({mesh,level,door,slide});
   }
   bins.clear();
   const cx=model.width/2,cz=model.depth/2;
@@ -231,11 +232,26 @@ export function assemble(renderer,scene,model){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;
   renderer.toneMapping=T.NeutralToneMapping;
-  let current;
-  function display(floor,walk){
+  const setCurtains=blackoutCurtains(scene,model);
+  const moving=meshes.filter(part=>part.slide);
+  let current,previous;
+  function display(floor,walk,drawn=false,player){
+    if(moving.length){
+      const [x,a,b]=model.site.diningSlider;
+      const distance=walk&&player.level===0?
+        Math.hypot(player.x-x,Math.max(a-player.y,0,player.y-b)):Infinity;
+      const opening=1-T.MathUtils.smoothstep(distance,.6,1.52);
+      if(previous!==opening){
+        for(const {mesh,slide} of moving)mesh.position.z=slide*opening;
+        renderer.shadowMap.needsUpdate=true;
+        previous=opening;
+      }
+    }
     const cut=walk||floor===-1?3:floor;
-    if(current===cut+'_'+walk)return;
-    current=cut+'_'+walk;
+    const key=[cut,walk,drawn].join('_');
+    if(current===key)return;
+    current=key;
+    setCurtains(cut,drawn);
     for(const {mesh,level,door} of meshes)mesh.visible=level<=cut&&!(walk&&door);
     plants.landscape.forEach((group,floor)=>group.visible=floor<=cut);
     plants.border.visible=cut===3;

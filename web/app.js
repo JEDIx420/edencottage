@@ -55,6 +55,13 @@ function start(){
     for(const el of all('[data-layer]'))el.setAttribute('aria-pressed',!hiddenLayers.has(el.dataset.layer));
     $('offsetNote').hidden=hiddenLayers.has('offset');
   };
+  let drawn=false;
+  const curtains=$('curtains');
+  curtains.onclick=()=>{
+    drawn=!drawn;
+    curtains.textContent=drawn?'Open curtains':'Close curtains';
+    dirty=true;
+  };
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
   let player,orbit,goal,northUp=false,featured=null,feedback;
   function destination(){
@@ -426,7 +433,7 @@ function start(){
           renderer.render(inspect(level,hiddenLayers),cam);
         }else{
           // Update shadows immediately before each revision is drawn.
-          display(level,walking);
+          display(level,walking,drawn&&data!==model,player);
           scene.fog.density=walking?haze:haze*(1-.82*T.MathUtils.smoothstep(orbit.pitch,1.24,1.56));
           renderer.render(scene,cam);
         }
@@ -439,6 +446,7 @@ function start(){
     cam.lookAt(point);
   }
   function render(){
+    curtains.hidden=nav===issued||xray||!proposal?.model.curtains?.length;
     if(walking){
       cam.fov=cam.aspect<.95?86:70;
       walkCamera(player);

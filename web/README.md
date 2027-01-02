@@ -6,12 +6,14 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 
 The live tour opens on the original R03 model. Tap **Changes** or open the [comparison link](https://jedix420.github.io/edencottage/#changes) directly. Floor and X-ray overlays use the same camera. Room views match the two presets even when the room moved. Use [Vincy Design](https://jedix420.github.io/edencottage/#changes/vincy/first) for the new room labels and walking routes. R03 appears on the left. Choose a version for the full view. Close the comparison to return to R03. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
 
+In Vincy Design, **Close curtains** previews blackout drapes and short blinds throughout the house except in bathrooms. **Open curtains** restores the view. Walk toward the [kitchen partition](https://jedix420.github.io/edencottage/#changes/vincy/walk/dining-slider) to see the glass slide toward the fridge. Both controls affect the proposal only.
+
 ## Explore
 
 - Drag to orbit, scroll or pinch to zoom, and use a right drag or two fingers to pan.
 - Select Ground, First or Roof to lift the higher levels. Tap a label to enter. The tag icon hides the labels. Tap the compass to align the plan with north at the top.
 - Walk with the joystick or W A S D and drag to look. Doors and sliding panels open in Walk mode. Use Rooms to jump directly to a space. Selecting a level while walking jumps straight to that floor.
-- In Vincy Design approach the stairs from the east, climb west on the north flight, then turn back on the south flight. In R03 approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
+- In Vincy Design approach the stairs from the east, climb west on the south flight, then turn back on the north flight. In R03 approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
 - Walk from **East gate** through the pedestrian gate and foyer, continue west past the stair and turn north toward Living. Exterior destinations include the carport, tank access, chicken run and pond. Use the compass in the All view to see the entire property.
 - Start Guided tour for a sequence of room views. Drag or press Stop to explore on your own. The circular arrow resets the exterior.
 
