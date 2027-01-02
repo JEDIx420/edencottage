@@ -17,8 +17,10 @@ export function entrances(model,meshes){
   return (walk,person,preview)=>{
     let changed=false;
     for(const {mesh,portal} of doors){
-      const progress=walk&&portal.level===person.level?openingProgress(portal.span,person):0;
-      const angle=portal.turn*Math.PI*.5*progress;
+      const wide=portal.angle===180;
+      const progress=walk&&portal.level===person.level?
+        (wide?openingProgress(portal.span,person,1.38,1.85):openingProgress(portal.span,person)):0;
+      const angle=portal.turn*(portal.angle||90)*Math.PI/180*progress;
       if(mesh.rotation.y!==angle){
         mesh.rotation.y=angle;
         changed=true;

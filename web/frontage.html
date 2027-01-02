@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f6ef">
+<title>The front yard · @@WORK@@ proposal · Eden Cottage</title>
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,@@FONT@@);font-weight:200 800}
+@font-face{font-family:Garamond;src:url(data:font/woff2;base64,@@SERIF@@);font-weight:600}
+*{box-sizing:border-box;touch-action:manipulation}
+:root{--ink:#153a32;--muted:#526960;--teal:#006b60;--orange:#a74e24;--line:#d7ded4;--paper:#f7f6ef}
+body{margin:0;background:var(--paper);color:var(--ink);font:550 15px/1.55 Manrope,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+button{font:760 14px Manrope;color:inherit;border:0;background:none;min-height:44px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #de8946;outline-offset:2px}
+header,main{width:min(1060px,94%);margin:auto}
+header,.bar,.tools,.title,.ctas,.rowhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+header a,.cta{text-decoration:none;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}
+header a:first-child{font:600 25px Garamond}
+main{padding:28px 0 50px}
+small{display:block;font:800 11px/1.4 Manrope;letter-spacing:.14em;color:var(--orange);text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1,h2{font:600 clamp(36px,4.3vw,58px)/1.02 Garamond;letter-spacing:-.025em}
+h1{margin:5px 0 0}h2{font-size:38px}h3{font-size:16px}
+.title p{max-width:460px;font-size:16px}
+.bar{padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:2}
+.tools{gap:0;border-radius:12px;background:#e7ece4;padding:3px}
+.tools button{padding:0 19px;border-radius:10px}
+.tools [aria-pressed=true],.cta{background:var(--ink);color:white}
+label{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700}
+label:before{content:"";width:25px;border-top:2px dashed #a34720}
+input{width:19px;height:19px;accent-color:var(--ink);margin:0}
+.layout{display:grid;grid-template-columns:.72fr 1fr;gap:24px}
+figure{margin:0;background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
+figcaption{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:780}
+figcaption small{letter-spacing:.08em}
+#entrance,#site{display:block;width:100%;user-select:none}
+#site{max-height:720px}
+#entrance{border-radius:9px}
+svg text{font:770 .82px Manrope;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#entrance text{font-size:.475px}
+#entrance .measure{font-weight:800;font-size:.52px;paint-order:stroke;stroke:#fff9ee;stroke-width:.14}
+#entrance .call{paint-order:stroke;stroke:#edece5;stroke-width:.16}
+#entrance .ivory,.revision,.name{fill:#fffbea}
+.side{font-size:.82px;fill:#35564e}
+.revision{font:600 1.85px Garamond}
+.name{font-size:.9px;fill:#d4ebe3}
+.north{font-size:1px;fill:var(--ink)}
+.arrow{font-size:2.2px;fill:var(--orange)}
+.place{font-size:.85px;paint-order:stroke;stroke:#fff9ee;stroke-width:.15}
+.land{fill:#e2eddf;stroke:#416a59;stroke-width:.085}
+.road{fill:#edece5;stroke:#c7ccbf;stroke-width:.055}
+.lane-dash{stroke:#fff;stroke-width:.095;stroke-dasharray:.6 .5}
+.front{fill:#f5dfbd}.path{fill:#dddbce}.paver{fill:#faf7eb;stroke:#cfcab2;stroke-width:.02}
+.patio,.car,.pen,.water,.coop{fill:#f5f1e3;stroke:#7e9785;stroke-width:.06}
+.car{fill:#d2dcd4}.water{fill:#a2d3ce}.pen{fill:#e4e7c5}.coop{fill:#bd9768}
+.planter{fill:#d4dac2;stroke:#9bab8b;stroke-width:.035}.bench{fill:#b17746;stroke:#976439;stroke-width:.01}
+.leaf{fill:#8caf78;opacity:.85;stroke:#458163;stroke-width:.02}
+.porch,.tread{fill:#eac09b;stroke:#956438;stroke-width:.025}.tread{fill:#d2a172}
+.house{fill:#1c594d;stroke:#1c594d;stroke-width:.008}.edge{stroke:#14382d;fill:none;stroke-width:.06;stroke-linecap:round}
+.wall,.parcel,.vehicle{fill:#476054}.gate,.door{fill:#a5471f;stroke:#fffaf3;stroke-width:.014}
+.limit,.scale{stroke:#17372c;stroke-width:.075}.guide{stroke:#a45430;stroke-width:.025;stroke-dasharray:.08 .06}
+#entrance .limit{stroke-width:.032}.dim,.pointer{stroke:#8f411f;stroke-width:.033}
+.pointer{stroke-width:.042}
+.overlay{fill:none;stroke:#aa441e;stroke-width:.112;stroke-dasharray:.29 .16}
+#entrance .overlay{stroke-width:.063;stroke-dasharray:.144 .10}
+body[data-view="@@BASE@@"] [data-plan="@@WORK@@"],body[data-view="@@WORK@@"] [data-plan="@@BASE@@"],body:not(.compare) .overlay{display:none}
+.overlay.halo{stroke:#fffae8;stroke-width:.204}#entrance .overlay.halo{stroke-width:.103}
+.note{color:var(--muted);font-size:13px;line-height:1.55}
+figure .note{margin:12px 0 0}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 0}th:first-child{text-align:left}
+thead th{color:var(--muted);font-weight:750;font-size:12px}
+#distances{margin-top:16px}#distances td{width:24%}
+#distances td span{display:block;font-size:12px;color:var(--muted)}
+#distances td strong{font-size:16px}
+body[data-view="@@WORK@@"] #distances tr>:last-child,body[data-view="@@BASE@@"] #distances tr>:nth-child(2){color:var(--teal);background:#e5eee6;padding-right:10px}
+#distances tr>*:nth-child(2){padding-right:10px}
+.ctas{margin:18px 0 12px;justify-content:flex-start;flex-wrap:wrap;gap:12px 22px;font-size:14px;font-weight:750}
+.cta{padding:12px 18px;border-radius:10px}
+.rooms{margin-top:34px;border-top:1px solid var(--line);padding-top:26px}
+.rowhead{margin:12px 0}.rowhead button{min-height:40px}
+#schedule td{width:18%}
+#schedule a{display:inline-block;padding:5px 0;text-decoration-color:#93a89e}#schedule a:hover{color:var(--teal)}
+.rooms h2+p{margin-top:8px}.rooms p+p{margin-top:5px}
+#schedule [data-u]{font-weight:660}
+.gain{color:var(--teal)}.loss{color:var(--orange)}
+#schedule[data-unit="1"] [data-u="0"],#schedule[data-unit="0"] [data-u="1"]{display:none}
+.rooms .note{margin-top:14px}
+.review{margin-top:30px;background:#e8eee5;padding:26px;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.review p{margin-top:5px;font-size:14px}
+@media(max-width:850px){
+ header,main{max-width:580px;width:92%}header{padding:10px 0}header a:first-child{font-size:21px}header a{font-size:13px}
+ main{padding-top:18px}.title{display:block}h2{font-size:32px}.title p{margin-top:9px;font-size:14px}
+ .bar{padding:10px 0;gap:4px}.bar label{font-size:12px;gap:5px}.bar label:before{width:14px}
+ .tools button{padding:0 10px;font-size:13px}.bar .tools button{padding:0 17px}
+ .layout{display:flex;flex-direction:column-reverse;gap:18px}
+ figure{padding:11px;border-radius:14px}figcaption{margin-bottom:8px;font-size:14px}
+ .ctas{font-size:13px;justify-content:space-between;gap:12px}.cta{font-size:13px;padding:12px 15px}
+ #distances{margin-top:5px}.rooms{padding-top:20px;margin-top:24px}
+ .review{padding:17px;display:block}.review div+div{margin-top:18px}
+ .rowhead{flex-wrap:wrap;gap:8px;margin-bottom:4px}
+ #group{width:100%}#group button{padding:0 5px;flex:auto}
+ #schedule td{width:17%}#schedule th,#schedule td{font-size:13px}
+}
+@media(max-width:380px){
+ header svg,label:before{display:none}.tools button,#group button{font-size:11px}
+ .bar .tools button{font-size:13px;padding:0 12px}
+ #group button{padding:0 4px}#distances td strong{font-size:14px}
+ .cta{padding:11px;font-size:12px}table,.ctas{font-size:12px}
+}
+</style>
+</head>
+<body data-view="@@WORK@@" class="compare">
+<header>
+<a href="../"><svg width="32" height="34" viewBox="0 0 42 44" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 38V16L22 4v34H2ZM9 38V20L29 8v30H9ZM16 38V24l20-12v26H16Z"/></svg>Eden Cottage</a>
+<a href="../#changes/ground">← Back to Changes</a>
+</header>
+<main>
+<div class="title">
+<div><small>@@WORK@@ proposal &nbsp; / &nbsp; @@BASE@@ accepted</small><h1>A wider front yard</h1></div>
+<p>Moving the main wall back @@GAIN@@ m takes the yard from @@BEFORE@@ to <strong>@@AFTER@@</strong> at the east boundary, within the 15 to 18 ft target.</p>
+</div>
+<div class="bar">
+<div id="switch" class="tools" role="group" aria-label="Site revision">
+<button aria-pressed="false">@@BASE@@</button><button aria-pressed="true">@@WORK@@</button>
+</div>
+<label><span id="other">@@BASE@@ outline</span><input id="outline" type="checkbox" checked></label>
+</div>
+<div class="layout">
+<figure>
+<figcaption>The full plot <small>North up · 15 cents</small></figcaption>
+<svg id="site" viewBox="-4.65 -7.6 25.4 45.8" role="img" aria-label="Whole plot and ground floor at the same scale in both designs" xmlns="http://www.w3.org/2000/svg">@@MAP@@</svg>
+<p class="note">The shaded strip faces the lane. The dashed outline shows the other design’s enclosed ground floor when enabled. Planting is illustrative.</p>
+</figure>
+<section>
+<figure>
+<figcaption>Gate and entrance <small>North up</small></figcaption>
+<svg id="entrance" viewBox="6.28 3.44 12.32 7.26" role="img" aria-label="Main wall to eastern boundary and inner face of closed gate to bottom step" xmlns="http://www.w3.org/2000/svg">@@DETAIL@@</svg>
+</figure>
+<table id="distances" aria-label="House and gate distances">
+<thead><tr><th scope="col">Distance</th><th scope="col">@@BASE@@</th><th scope="col">@@WORK@@</th></tr></thead>
+<tbody>@@NUMBERS@@</tbody>
+</table>
+<p class="note" style="margin-top:10px">The gate measurements start at the inside of the closed gate, before allowing for its swing. West clearance is the shortest gap from the main ground floor to the western plot line.</p>
+<div class="ctas"><a class="cta" id="walk" href="../#changes/vincy/walk/front-door">@@WORK@@ entrance ↗</a><a href="../#changes/ground">Compare in 3D ↗</a></div>
+</section>
+</div>
+<section class="rooms">
+<h2>Room by room</h2>
+<p>@@SUMMARY@@ <a href="../#changes/walk/bedroom-3">Bedroom 3</a> stays at 200 sq ft but changes from @@OLDROOM@@ to @@NEWROOM@@. The two floors together grow from @@PREVGROSS@@ to @@NEWGROSS@@ sq ft, and the north courtyard shrinks from @@PREVCOURT@@ to @@NEWCOURT@@ sq ft.</p>
+<p class="note">Select a space below to walk through it in @@WORK@@.</p>
+<div class="rowhead">
+<div class="tools" id="group" role="group" aria-label="Area schedule">@@OPTIONS@@</div>
+<div class="tools" id="units" role="group" aria-label="Area unit"><button aria-pressed="true">sq ft</button><button aria-pressed="false">m²</button></div>
+</div>
+<table id="schedule" data-unit="0" aria-label="Area comparison in square feet">
+<thead><tr><th scope="col" id="areaLabel">Ground · sq ft</th><th scope="col">@@BASE@@</th><th scope="col">@@WORK@@</th><th scope="col">Change</th></tr></thead>
+@@ROWS@@
+</table>
+<p class="note">Room areas use the clear dimensions in each design. Gross areas include walls, stairs and the projecting bedroom bays. Differences use unrounded values. “Same” means the change rounds to zero in the selected unit.</p>
+</section>
+<div class="review">
+<div><h3>Garden and services</h3><p>The carport shifts @@CAR@@ m south and the buried tank shifts @@TANK@@ m south. The north extension needs a new septic position. The service routes and septic option in the standard tour belong to @@BASE@@.</p></div>
+<div><h3>Before setting out</h3><p>The west wall comes within @@WESTGAP@@ m of the modelled boundary. Have the surveyor confirm the boundary, street line and levels. The architect should check projections, clearances and drainage before approval.</p></div>
+</div>
+<div class="ctas"><a href="../airflow/">Airflow and storage ↗</a><a href="../#changes/vincy/site">See the @@WORK@@ site in 3D ↗</a></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function choose(id,update){
+  const buttons=Array.from(el(id).children);
+  buttons.forEach((button,index)=>{
+    button.onclick=()=>{
+      for(const btn of buttons)btn.setAttribute('aria-pressed',btn===button);
+      update(button.textContent,index);
+    };
+  });
+}
+choose('switch',view=>{
+  document.body.dataset.view=view;
+  el('walk').href='../#changes/'+(view==='@@WORK@@'?'vincy':'current')+'/walk/front-door';
+  el('walk').textContent=view+' entrance ↗';
+  el('other').textContent=(view==='@@WORK@@'?'@@BASE@@':'@@WORK@@')+' outline';
+});
+el('outline').onchange=()=>document.body.classList.toggle('compare',el('outline').checked);
+let group='Ground',unit=0;
+function update(){
+  const units=unit?'m²':'sq ft';
+  el('schedule').dataset.unit=unit;
+  el('schedule').setAttribute('aria-label',group+' area comparison in '+units);
+  el('areaLabel').textContent=group+' · '+units;
+  document.querySelectorAll('[data-section]').forEach(row=>row.hidden=row.dataset.section!==group);
+}
+choose('group',name=>{group=name;update()});
+choose('units',(_,index)=>{unit=index;update()});
+update();
+</script>
+</body>
+</html>

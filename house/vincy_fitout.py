@@ -3,7 +3,7 @@
 def bay(l,x,w):
     # Recess the glazing into a timber box beyond the previous wall line.
     # Retain the opening and jambs in the wall schedule for route planning.
-    edge=12.40 if l else .10
+    edge=14.10 if l else .10
     sign=1 if l else -1
     glass=edge+sign*.61
     for o in objects:
@@ -26,7 +26,7 @@ def bay(l,x,w):
     inch=ft/12
     depth=21*inch
     height=18.5*inch
-    y=12.15 if l else .35-depth
+    y=13.85 if l else .35-depth
     F('Window seat','walnut',l,x+.079,y,w-.158,depth,height-.114)
     F('Seat pad','sage',l,x+.085,y,w-.17,depth,.114,height-.114)
     for i in range(4):
@@ -66,7 +66,8 @@ def study(l,x,y,east=False):
 def workstations():
     study(0,4.40-22*ft/12,1.69,True)
     study(1,2.72,5.72-22*ft/12)
-    study(1,4.34,12.30-22*ft/12)
+    study(1,bath3_east-22*ft/12,9.87,True)
+    start=len(objects)
     # North storage substitutes for the old AV plinth. A retractable
     # projector screen drops in front of the closed doors during cinema use.
     d=1.5*ft
@@ -80,6 +81,14 @@ def workstations():
     F('Projector screen','night',1,8.57,6.408,2.54,.035,2.19,.72)
     F('Projector screen','screen',1,8.61,6.445,2.46,.01,1.384,.802)
     F('Projector','pearl',1,9.55,9.31,.296,.284,.16,2.84)
+    # Reorient the cinema and 3.55 m of full-height cabinetry onto the
+    # west wall, clear of both air paths. The high window lights the desks.
+    for o in objects[start:]:
+        c,d=o['center'],o['size']
+        c[0],c[1]=office_west+c[1]-sy,13.25-(c[0]-8.05)
+        d[0],d[1]=d[1],d[0]
+        if o['name']=='Projector':c[0]=9.39
+    start=len(objects)
     # Two 5 ft bays and a shared low divider. Maintain 40 in behind each
     # worktop to the clear circulation aisle on its east side.
     S['workBays']=[]
@@ -110,6 +119,12 @@ def workstations():
     F('Desk divider','sage',1,8.05,9.288,.69,.031,.53,.786)
     F('Desk divider','teak',1,8.05,9.288,.69,.031,.034,1.316)
 
+    for o in objects[start:]:
+        c=o['center']
+        c[0],c[1]=9.9-(c[0]-8.05),c[1]+.88
+        o['angle']=-o['angle']
+    S['workBays']=[[9.90-(u-8.05),y+.88,9.90-(x-8.05),v+.88] for x,y,u,v in S['workBays']]
+
 def instrument(x,small=False):
     # Shaped bodies, fretboards, individual tuners and padded wall yokes.
     s=.66 if small else 1
@@ -129,6 +144,7 @@ def instrument(x,small=False):
     F('Ukulele mount' if small else 'Guitar mount','metal',0,x-.05,2.797,.1,.037,.108,z+.72*s)
 
 def living_and_music():
+    start=len(objects)
     for o in original['objects']:
         if o['name'] in ('Piano','Piano keys','Piano bench'):
             o['center'][0]+=.07
@@ -144,9 +160,11 @@ def living_and_music():
     F('Amp socket','metal',0,6.344,2.79,.237,.044,.123,.737)
     for x in [6.373,6.481]:F('Outlet','cream',0,x,2.833,.071,.01,.08,.757)
     F('Cable chase','walnut',0,6.434,2.79,.045,.045,.633,.108)
+    relocate(start,0,-1.25)
     for l in (0,1):
-        F('Rug','sand',l,8.1,1.14,3.02,3.56,.018)
-        pot(11.12,.71,l*3.30,l,.38)
+        F('Rug','sand',l,7.14 if l==0 else 6.1,.04,2.40 if l==0 else 3.02,3.56,.018)
+        pot(9.43,-1.34,l*3.30,l,.38)
+    start=len(objects)
     # Low timber-framed sectional with a woven arm at the end of the chaise.
     F('Sofa','walnut',0,10.37,1.27,1.00,3.53,.234,.067)
     F('Sofa','teak',0,9.49,3.88,.90,.92,.234,.067)
@@ -161,7 +179,12 @@ def living_and_music():
         for i in range(16):F('Rattan','oak',0,10.37+i*.063,y,.019,.043,.447,.284)
     for y,m in [(1.76,'sage'),(2.04,'linen'),(3.89,'olive'),(4.32,'linen')]:
         roundel('Cushion',m,0,10.961,y,.246,.492,.456,.478,'ball')
-    low(0,9.19,2.73,.017)
+    # Small pedestal keeps a continuous route from the hall to the north slider.
+    roundel('Coffee table','walnut',0,9.90,2.73,.24,.24,.34,.017)
+    roundel('Coffee table','oak',0,9.90,2.73,.48,.48,.067,.357)
+    roundel('Vase','clay',0,9.91,2.70,.14,.14,.194,.425,'ball')
+    relocate(start,-1.70,-1.21)
+    start=len(objects)
     F('Media wall','cashmere',0,6.75,.817,.102,2.86,3.1)
     F('Low console','walnut',0,6.852,.928,.362,2.64,.33,.235)
     for i in range(4):
@@ -172,12 +195,15 @@ def living_and_music():
         roundel('Vessel',['olive','cream','shale'][i],0,7.019,1.066+.175*i,.111,.111,.191-.035*i,.566)
     F('Living display','night',0,6.878,1.313,.065,1.866,1.078,.885)
     F('Living display','screen',0,6.942,1.343,.012,1.806,1.018,.914)
+    relocate(start,-.21,-2.18)
     # Clear, uninterrupted west projection surface, open to the north windows.
     F('Projection wall','ceiling',1,master_east+.15,.36,.016,3.214,2.65,.22)
+    start=len(objects)
     F('Projector','cream',1,8.72,1.793,.352,.361,.172,2.852)
     sofa(1,9.76,1.09,.904,3.13,'E','linen')
     sofa(1,7.82,4.18,1.78,.78,'S','sage')
     low(1,8.14,2.65,.02)
+    relocate(start,-1.04,-.82)
     # Flush full-height carcass with open shelves and closed upper cupboards.
     F('Library','walnut',1,5.22,5.665,1.43,.055,3.10)
     for x in [5.22,6.606]:F('Library','oak',1,x,5.328,.044,.392,3.1)
@@ -189,6 +215,7 @@ def living_and_music():
     for j in range(2):F('Library doors','cashmere',1,5.269+j*.666,5.322,.66,.35,.999,2.101)
 
 def storage():
+    start=len(objects)
     # The former empty corner connects the return to the utility wall.
     # The appliance garage opens to the east, clear of the utility passage.
     F('Appliance garage','teak',0,.21,kitchen_north,.832,work_north-kitchen_north,.861)
@@ -221,6 +248,12 @@ def storage():
         F('Utility loft','cashmere',0,.25+j*.59,5.4,.58,.36,.43,2.67)
     F('Utility upper','cashmere',0,2.49,6.438,.35,1.031,1.464,1.636)
     F('Task light','glow',0,2.54,6.564,.031,.762,.015,1.615)
+    for o in objects[start:]:
+        if o['center'][1]>=8.6 and o['name'] not in ('Appliance garage','Extra worktop','Kitchen upper','Appliance back'):
+            o['center'][1]+=1.70
+        elif o['name']=='Kitchen upper' and o['size'][1]<.40:
+            o['center'][1]+=1.70
+    start=len(objects)
     # Fit into the back of the WC wall. Only the recessed tea ledge is open.
     F('Crockery storage','walnut',0,10.20,10.39,.03,1.91,3.1)
     for j in range(4):
@@ -235,6 +268,10 @@ def storage():
         roundel('Teak lid','oak',0,10.012,11.50+j*.203,.161,.161,.024,1.101+j*.04)
     pot(10.01,10.724,.93,0,.182,.122)
 
+    relocate(start,-1.70,1.70)
+    plants[-1]['x']-=1.70
+    plants[-1]['y']+=1.70
+
 def bath_finishes():
     for o in objects:
         if o['name']=='Floor slab':o['mat']='porcelain'
@@ -247,8 +284,9 @@ def bath_finishes():
             o['size'][2]-=.134
         if o['name'] in ('Mixer','Shower','Shower rail'):o['mat']='bronze'
     # Warm stone, floating vanities, slim backlit mirrors and glass shower screens.
-    for l,x,y,w,d in [(0,4.55,.20,6*ft,8*ft),(1,bed3_east+.15,12.30-8*ft,6*ft,8*ft),
+    for l,x,y,w,d in [(0,4.55,.20,6*ft,8*ft),(1,bed3_east+.15,14-8*ft,6*ft,8*ft),
                        (1,.20,sy,8*ft,6*ft),(0,wc_x,wc_y,4*ft,6*ft),(1,wc_x,wc_y,4*ft,6*ft)]:
+        start=len(objects)
         F('Bath floor','limestone',l,x,y,w,d,.014)
         F('Light cove','glow',l,x+.032,y+.03,w-.064,.021,.023,3.044)
         F('Light cove','glow',l,x+w-.045,y+.051,.019,d-.082,.023,3.044)
@@ -263,7 +301,8 @@ def bath_finishes():
             F('Niche light','glow',l,x+.45,y+d-.043,.72,.02,.013,1.602)
             for j in range(3):roundel('Soap','cream' if j else 'olive',l,x+.53+.11*j,y+d-.086,.069,.067,.167+.021*j,1.322)
         else:
-            F('Stone lining','limestone',l,11.586,y,.014,d,3.077)
+            F('Stone lining','limestone',l,9.886,y,.014,d,3.077)
+        if l==0 and w>1.50:mirror_bath(start)
     for o in [o for o in objects if o['name']=='Mirror']:
         x,y,z=o['center'];w,d,h=o['size'];l=o['level']
         for side in [-1,1]:
@@ -289,7 +328,7 @@ def door_hardware():
                 return [x+t,y] if horizontal else [x,y+t]
             A,Bp=point(a),point(b)
             name=('Drying security door' if x==.1 else 'Utility door' if abs(y-(kitchen_north-.075))<.001
-                  else 'Front door' if x==10.45 else 'Internal door')
+                  else 'Front door' if l==0 and x==8.06 else 'Internal door')
             index=len(S['portals'])
             S['portals'].append(dict(level=l,name=name,pivot=point(hinge),turn=turn,span=A+Bp))
             for o in objects:
@@ -301,6 +340,13 @@ def door_hardware():
                     o['hinge']=index
                     if o['name']=='Door leaf':o['mat']='teak'
             start=len(objects)
+            if name=='Front door':
+                # Project the hinge past the reveal. At full swing the leaf
+                # lies along the inside wall, clear of the stair approach.
+                px,py=point(hinge)
+                S['portals'][-1].update(pivot=[px-.13,py],angle=180)
+                for z in (.22,1.10,2.02):
+                    B('Offset hinge','bronze',l,'door',px-.14,py-.01,z,px+.01,py+.01,z+.07)
             u,v=point(a+.16 if end else b-.16)
             B('Lockset','bronze',l,'door',u-.048,v-.048,l*3.3+.826,u+.048,v+.048,l*3.3+.94)
             if name=='Drying security door':

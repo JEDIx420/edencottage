@@ -46,10 +46,10 @@ export function assembly(model,wallOffsets=offsets){
   const boundary=new T.LineLoop(new T.BufferGeometry().setFromPoints(model.plot.map(([x,y])=>new T.Vector3(x,-.45,y))),
     new T.LineBasicMaterial({color:'#85988b'}));
   view.add(boundary);
-  const update=utilities(view);
+  const update=model.revision===__REVISION__?utilities(view):null;
   grid.material.transparent=true;
   return (cut,hidden)=>{
-    const active=serviceMode(hidden);
+    const active=update&&serviceMode(hidden);
     grid.material.opacity=active?.39:1;
     for(const {layer,level,group,mesh,lines,opacity,lineAlpha} of layers){
       group.visible=!hidden.has(layer)&&(cut<0||(active?Math.max(0,Math.min(2,level))===cut:level<=cut||cut===2));
@@ -58,7 +58,7 @@ export function assembly(model,wallOffsets=offsets){
         lines.material.opacity=lineAlpha*(active?.53:1);
       }
     }
-    update(cut,hidden);
+    update?.(cut,hidden);
     return view;
   };
 }

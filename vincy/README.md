@@ -2,9 +2,15 @@
 
 The [standard tour](https://jedix420.github.io/edencottage/) and [published drawings](https://jedix420.github.io/edencottage/#downloads) use Vincy’s accepted courtyard house, V04. The [Changes panel](https://jedix420.github.io/edencottage/#changes) stays available for the next proposal. [R03 and its comparison with V03](https://jedix420.github.io/edencottage/r03.html#changes) remain in the archive.
 
-## V05 ventilation proposal
+## V06 proposal · Wider garden and V05 ventilation
 
-The [airflow plan](https://jedix420.github.io/edencottage/airflow/) compares opening pairs in eight rooms. Preview [Bedroom 1](https://jedix420.github.io/edencottage/#changes/vincy/walk/bedroom-1), [master storage](https://jedix420.github.io/edencottage/#changes/vincy/walk/master-storage) and [Bedroom 3](https://jedix420.github.io/edencottage/#changes/vincy/walk/bedroom-3). The proposed west openings keep 13.50 m of wardrobe frontage. Lined passages above two upstairs wardrobes use about 0.88 m³ of the 25.51 m³ gross storage envelope. Confirm actual clear opening area, rain protection, access, joinery and air movement in the furnished rooms with the design team.
+[Compare the two footprints](https://jedix420.github.io/edencottage/frontage/) or [visit the east garden](https://jedix420.github.io/edencottage/#changes/vincy/walk/front-garden). The main east wall stands 4.91 m from the boundary, up from 3.21 m. Both steps sit inside the wall line. The path from the closed gate to the bottom step grows from 1.98 m to 4.61 m.
+
+All 16 indoor spaces keep or gain floor area. Bedroom 3 becomes longer and narrower while retaining 200 sq ft. The kitchen shifts south and the living room projects north. Together the ground and first floors grow to 3,297.2 sq ft. The north court becomes a 65.5 sq ft deck, down from 183.3 sq ft. The porch and master balcony lose about 3.8 and 2.0 sq ft respectively.
+
+The carport and sliding vehicle gate move 1.70 m south. The buried tank moves 1.10 m south. Confirm the tighter west margin and street line by survey. V06 needs a new septic location and service design. The proposal has no service overlays. Published drawings and engineering remain V04.
+
+The [airflow plan](https://jedix420.github.io/edencottage/airflow/) compares opening pairs in eight rooms. Preview [Bedroom 1](https://jedix420.github.io/edencottage/#changes/vincy/walk/bedroom-1), [master storage](https://jedix420.github.io/edencottage/#changes/vincy/walk/master-storage) and [Bedroom 3](https://jedix420.github.io/edencottage/#changes/vincy/walk/bedroom-3). Bedroom 3 gains 1.70 m of wardrobe frontage. The three runs total 15.20 m. After both lined passages use 0.84 m³, gross wardrobe volume reaches 27.89 m³, up 9.3% from V04. Confirm actual clear opening area, rain protection, access, joinery and air movement in the furnished rooms with the design team.
 
 ## Accepted layout · V04
 
@@ -36,7 +42,7 @@ Confirm the boundaries, setbacks, compound height, vehicle sight lines, gate saf
 
 ## Review a proposal
 
-Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or computer. Use **Current** for the standard house, **Vincy Design** for the latest working model and **Split** to drag between them. The six pending V05 ventilation items appear above the 36 accepted decisions. The four latest V04 decisions take precedence over the earlier entries. The list links to the matching room, plan or view. As new items are added, pending edits appear first. Room measurements are in square feet. The interactive gate, cinema, room doors and curtains work in the regular tour and the comparison. Close with × or Escape to return to the accepted house.
+Open [Changes](https://jedix420.github.io/edencottage/#changes) on a phone or computer. Use **Current** for the standard house, **Vincy Design** for the latest working model and **Split** to drag between them. The pending V06 changes include the six ventilation items and appear above the 36 accepted decisions. The four latest V04 decisions take precedence over the earlier entries. The list links to the matching room, plan or view. As new items are added, pending edits appear first. Room measurements are in square feet. The interactive gate, cinema, room doors and curtains work in the regular tour and the comparison. Close with × or Escape to return to the accepted house.
 
 The pinned [R03 scene](r03/) is the historical input to the generator. Use the [R03 download archive](https://jedix420.github.io/edencottage/r03.html#downloads) for the previous sheets and any saved R03 pins. The original plan geometry and studies belong to that revision only.
 
@@ -54,6 +60,7 @@ The pinned [R03 scene](r03/) is the historical input to the generator. Use the [
 | Concern | Source |
 | --- | --- |
 | Vincy geometry, interiors, garden, area assumptions and cameras | [vincy.py](../house/vincy.py), [joinery](../house/vincy_fitout.py), [site](../house/vincy_site.py) and [shared furniture](../house/furnishings.py) |
+| V06 garden, parking and area comparison | [garden](../house/v06_garden.py), [site](../house/v06_site.py) and [frontage](../web/frontage.mjs) |
 | Ventilation openings, joinery and diagram | [V05 louvres](../house/vincy_air.py), [plan generation](../web/airflow.mjs) and [review page](../web/airflow.html) |
 | R03 walls, openings, rooms, levels and preset cameras | [design.py](../house/design.py) |
 | R03 site, entries, furniture and detailing | [exterior.py](../house/exterior.py), [interior.py](../house/interior.py), [refine.py](../house/refine.py) |

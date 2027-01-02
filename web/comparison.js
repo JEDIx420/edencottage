@@ -87,6 +87,12 @@ export function comparison({changes,approved,revision,distinct,suspend,goTo,dest
   }
   if(changes.length){
     heading('Proposed for review'+(distinct?' · '+__VINCY__.model.revision:''));
+    if(__FRONTAGE__){
+      const yard=document.createElement('a');
+      yard.href=location.protocol==='file:'?'https://jedix420.github.io/edencottage/frontage/':'./frontage/';
+      yard.textContent='Compare yard and room sizes ↗';
+      yard.target='_blank';yard.rel='noopener';entries.append(yard);
+    }
     if(__AIRFLOW__){
       const airflow=document.createElement('a');
       airflow.href=location.protocol==='file:'?'https://jedix420.github.io/edencottage/airflow/':'./airflow/';

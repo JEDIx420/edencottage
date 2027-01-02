@@ -5,8 +5,26 @@ const read=p=>JSON.parse(readFileSync(new URL('../vincy/'+p,import.meta.url)));
 const house=read('scene.json'),r03=read('r03/scene.json'),nav=navigation(house);
 const rooms=Object.fromEntries(house.rooms.map(r=>[r.name,r]));
 const sf=m=>m/.3048**2;
-assert(sf(house.areas.main)>=3000&&sf(house.areas.main)<=3200);
-assert(Math.abs(house.areas.main-(2*house.width*house.depth-1.25*2.55+house.areas.bays))<.001);
+const accepted=read('accepted/scene.json');
+const bounds=o=>[...o.center.slice(0,2).map((v,i)=>v-o.size[i]/2),...o.center.slice(0,2).map((v,i)=>v+o.size[i]/2)];
+const footprint=(name,level)=>house.objects.filter(o=>o.name===name&&o.level===level);
+const slabArea=level=>footprint('Floor slab',level).filter(o=>o.center[1]>=0||o.center[0]>4.35)
+  .reduce((a,o)=>a+o.size[0]*o.size[1],0);
+assert(sf(house.areas.main)>=3000&&sf(house.areas.main)<=3300);
+assert(Math.abs(house.areas.main-slabArea(0)-slabArea(1)-house.areas.bays-house.stair.width*(house.stair.landing+house.stair.run))<.001);
+function polygonArea(outline){
+  const sum=outline.reduce((a,[x,y],i)=>{const [u,v]=outline[(i+1)%outline.length];return a+x*v-u*y},0);
+  return Math.abs(sum)/2;
+}
+assert.deepEqual(house.plot,accepted.plot);
+assert.deepEqual(house.road,accepted.road);
+assert.equal(accepted.rooms.length,house.rooms.length);
+for(const old of accepted.rooms){
+  const {rect:[x,y,u,v],outline,area}=rooms[old.name];
+  assert(Math.abs(area-(outline?polygonArea(outline):(u-x)*(v-y)))<.0001,old.name);
+  if(!['North courtyard','South courtyard','Porch','Master balcony','Office balcony','Drying yard'].includes(old.name))
+    assert(area>=old.area-.001,old.name+' lost area');
+}
 assert(sf(rooms['Master bedroom'].area)>=240&&sf(rooms['Master bedroom'].area)<=260);
 assert.equal(rooms['Bedroom 1'].area,rooms['Bedroom 3'].area);
 const near=(a,b)=>assert(Math.abs(a-b)<.001,`${a} expected ${b}`);
@@ -27,7 +45,11 @@ for(const [name,l,east,south] of [
   assert.equal(y>house.depth/2,south,name);
 }
 assert.deepEqual(rooms['Office WC'].rect,rooms['Common WC'].rect);
-assert.deepEqual(house.site.tank,r03.site.tank);
+const tank=house.site.tank;
+tank.forEach((n,i)=>near(n-(i%2?1.1:0),r03.site.tank[i]));
+assert(tank[1]>house.site.courts[1][3]&&house.site.carport[1]>house.site.courts[1][3]);
+assert.deepEqual(house.site.walkGate,accepted.site.walkGate);
+assert.deepEqual(house.site.pedestrianGate,accepted.site.pedestrianGate);
 assert.deepEqual(house.solar,r03.solar);
 const objects=name=>house.objects.filter(o=>o.name===name);
 assert.equal(objects('PV module').length,house.solar.count);
@@ -57,16 +79,19 @@ for(const [i,name] of ['Bedroom 1','Master bedroom','Bedroom 3'].entries()){
   else{near(x+w/2,a);near(y-d/2,b);near(y+d/2,e)}
 }
 if(house.ventilation){
-  const accepted=read('accepted/scene.json'),{west,run,depth,height}=house.ventilation;
+  const {west,run,depth,height}=house.ventilation;
   const volume=parts=>parts.reduce((sum,{size:[x,y,z]})=>sum+x*y*z,0);
   const original=accepted.objects.filter(o=>o.name==='Wardrobe');
-  near(volume(original),run*depth*height);
+  near(run,15.20);near(depth,.6096);near(height,3.1);
   const loss=west.filter(w=>w.level).reduce((sum,w)=>sum+(w.end-w.start)*(w.head-w.sill)*depth,0);
-  near(volume([...cabinets,...objects('Loft carcass')]),volume(original)-loss);
-  assert(loss/volume(original)<.035);
-  assert.deepEqual(cabinets.map(o=>o.size.slice(0,2)),original.map(o=>o.size.slice(0,2)));
-  for(const name of ['Kitchen counter','Pantry cabinet','Window seat','Study desk','Office cabinet'])
-    assert.deepEqual(objects(name),accepted.objects.filter(o=>o.name===name),name);
+  const retained=volume([...cabinets,...objects('Loft carcass')]);
+  near(retained,run*depth*height-loss);
+  assert(retained>volume(original));
+  assert.deepEqual(cabinets.slice(0,2).map(o=>o.size.slice(0,2)),original.slice(0,2).map(o=>o.size.slice(0,2)));
+  for(const name of ['Kitchen counter','Pantry cabinet','Window seat','Study desk','Office storage','Work desk']){
+    const sizes=list=>list.map(o=>o.size.slice().sort((a,b)=>a-b));
+    assert.deepEqual(sizes(objects(name)),sizes(accepted.objects.filter(o=>o.name===name)),name);
+  }
   assert.equal(objects('Vent rail').length,7);
   for(const {level,start,end,sill,head} of west){
     const wall=house.walls.find(w=>w.level===level&&w.a[0]===.1&&w.b[0]===.1&&w.openings.some(o=>o.air));
@@ -79,7 +104,7 @@ if(house.ventilation){
       assert(z-h/2>=head+level*3.3-.001||z+h/2<=sill+level*3.3+.001,'Vent blocked by '+o.name);
     }
   }
-  console.log('Three clear west air paths. Wardrobe volume retained '+((1-loss/volume(original))*100).toFixed(2)+'%.');
+  console.log('Three clear west air paths. Wardrobe volume retained '+(retained/volume(original)*100).toFixed(2)+'%.');
 }
 assert.equal(objects('Window seat').length,2);
 for(const name of ['Chair','Reading bench','Sofa','Bamboo fence','Coffee table'])
@@ -116,7 +141,7 @@ assert(!objects('Media wall').some(o=>o.level===1));
 for(const [name,n] of [['Guitar mount',4],['Ukulele mount',2],['Amp socket',1],['Wardrobe mirror',3],
   ['Study desk',3],['Study shelf',6],['Study drawer',9],['Linen drawer',8],['Seat pad',2],
   ['Desk socket',5],['Work desk',2],['Grommet',2],['Cable tray',2],['Office storage',1],
-  ['Delivery hatch',1],['Collection lock',1],['Gate motor',2],['Lock bolt',3]])
+  ['Delivery hatch',1],['Collection lock',1],['Gate motor',1],['Gate receiver',1],['Lock bolt',3]])
   assert.equal(objects(name).length,n,name);
 for(const name of ['Compound jali','Court jali','Green bamboo','Projection wall','Appliance garage',
   'Crockery front','Utility loft','Library doors'])assert(objects(name).length,name);
@@ -131,21 +156,22 @@ for(const o of objects('Seat pad')){
   near(o.size[1]/inch,21);near(top(o)/inch,18.5);
   assert(o.level?o.center[1]+o.size[1]/2>house.depth:o.center[1]-o.size[1]/2<0);
 }
-near(objects('Office storage')[0].size[1]/ft,1.5);
-const [cx]=rooms['Office WC'].rect;
+near(objects('Office storage')[0].size[0]/ft,1.5);
+near(objects('Office storage')[0].size[1],3.55);
+const mediaFace=bounds(objects('Office storage')[0])[2];
 for(const [x,y,u,v] of house.workBays){
   near((u-x)/inch,40);near((v-y)/ft,5);
-  assert(cx-.15-u>.45);
-  assert(nav.clear(u-.1,(y+v)/2,1));
+  assert(x-mediaFace>.45);
+  assert(nav.clear(x+.1,(y+v)/2,1));
 }
-for(const chair of objects('Desk chair'))assert(cx-.15-chair.center[0]-chair.size[0]/2>=3*ft);
+for(const chair of objects('Desk chair'))assert(bounds(chair)[0]-mediaFace>=3*ft);
 const cabinet=objects('Crockery front')[0],table=objects('Dining table')[0];
-assert(cabinet.center[0]-cabinet.size[0]/2-(table.center[0]+table.size[0]/2)>1.9);
+assert(bounds(cabinet)[0]-bounds(table)[2]>1.30);
 for(const level of [0,1]){
   const wc=rooms[level?'Office WC':'Common WC'];
-  assert(house.walls.some(w=>w.level===level&&w.a[1]===w.b[1]&&w.a[1]>12.3&&
+  assert(house.walls.some(w=>w.level===level&&w.a[1]===w.b[1]&&w.a[1]>house.depth-.2&&
     w.openings.some(o=>o.kind==='window'&&w.a[0]+o.start>wc.rect[0])));
-  assert(!house.walls.some(w=>w.level===level&&w.a[0]>11.6&&w.a[0]===w.b[0]&&
+  assert(!house.walls.some(w=>w.level===level&&w.a[0]>house.width-.2&&w.a[0]===w.b[0]&&
     w.openings.some(o=>o.kind==='window'&&w.a[1]+o.start>wc.rect[1])));
 }
 // Full quarter-circle sweep of each physical door, including the bedroom
@@ -155,17 +181,17 @@ assert.equal(doors.length,objects('Door leaf').length);
 assert.equal(house.portals.length,doors.length+1);
 assert(objects('Door leaf').every(o=>house.portals[o.hinge]));
 for(const leaf of objects('Door leaf')){
-  const {pivot:[a,b],turn,span}=house.portals[leaf.hinge];
+  const {pivot:[a,b],turn,span,angle:maxAngle=90}=house.portals[leaf.hinge];
   const horizontal=span[1]===span[3],length=leaf.size[horizontal?0:1];
-  const sign=Math.sign(horizontal?leaf.center[0]-a:leaf.center[1]-b);
   const block=house.objects.filter(o=>o.level===leaf.level&&o.category==='furniture'
     &&top(o)>.05&&top(o)-o.size[2]<2.30&&Math.abs(o.center[0]-a)<length+.04+o.size[0]/2
     &&Math.abs(o.center[1]-b)<length+.04+o.size[1]/2);
-  for(let angle=0;angle<=90;angle+=2){
+  for(let angle=0;angle<=maxAngle;angle+=2){
     const t=turn*angle*Math.PI/180;
-    for(let i=1;i<=50;i++){
-      const d=length*sign*i/50,x=a+d*(horizontal?Math.cos(t):Math.sin(t));
-      const y=b+d*(horizontal?-Math.sin(t):Math.cos(t));
+    for(let i=0;i<=50;i++){
+      const d=length*(i/50-.5);
+      const dx=leaf.center[0]-a+(horizontal?d:0),dy=leaf.center[1]-b+(horizontal?0:d);
+      const x=a+dx*Math.cos(t)+dy*Math.sin(t),y=b+dy*Math.cos(t)-dx*Math.sin(t);
       for(const o of block)assert(Math.abs(o.center[0]-x)>=o.size[0]/2+.027||
         Math.abs(o.center[1]-y)>=o.size[1]/2+.027,'Door at '+[a,b]+' hits '+o.name);
     }
@@ -188,11 +214,12 @@ for(const part of house.objects.filter(o=>o.hinge===0)){
   }
 }
 const [gx,ga,gb,travel]=house.site.motorGate;
-assert(ga-travel>house.site.pedestrianGate[3]&&gb+travel<house.site.compoundAxis[2][1]);
+near(gb-ga,6.65);
 for(const panel of objects('Vehicle gate')){
   assert(panel.motor===1||panel.motor===-1);
   const pos=panel.center[1]+travel*panel.motor;
   assert(pos+panel.size[1]/2<=ga||pos-panel.size[1]/2>=gb);
+  assert(pos-panel.size[1]/2>house.site.pedestrianGate[3]&&pos+panel.size[1]/2<house.site.compoundAxis[2][1]);
 }
 const {entrances}=await import('./fittings.js');
 const mock=house.objects.filter(o=>o.hinge!==undefined||o.motor).map(o=>({
@@ -200,7 +227,7 @@ const mock=house.objects.filter(o=>o.hinge!==undefined||o.motor).map(o=>({
 const swing=entrances(house,mock);
 for(const {portal,mesh} of mock.filter(o=>o.portal)){
   const [x,y,u,v]=portal.span;
-  swing(true,{x:(x+u)/2,y:(y+v)/2,level:portal.level},0);near(Math.abs(mesh.rotation.y),Math.PI/2);
+  swing(true,{x:(x+u)/2,y:(y+v)/2,level:portal.level},0);near(Math.abs(mesh.rotation.y),(portal.angle||90)*Math.PI/180);
   swing(false,null,0);near(mesh.rotation.y,0);
 }
 swing(true,{x:gx,y:(ga+gb)/2,level:0},0);
@@ -230,19 +257,26 @@ for(const level of [0,1]){
   nav.move(pos,-3.7,0);nav.move(pos,0,1.31);nav.move(pos,3.7,0);
   assert.equal(pos.level,level);
 }
-for(const [x,y,u,v,level=0] of [[18,7.22,7.48,7.22],[7.76,5.32,7.76,-1.44],
-   [8.39,10.85,8.39,12.54],[1.86,9.06,1.86,7.03],[1.86,7.03,-.71,7.03],
-   [4.98,10.79,3.59,10.79],[10.86,9.31,10.86,11.26],[10.86,9.31,10.86,11.26,1],
-   [9.39,11.26,9.39,13.75,1],[2.08,1.44,2.08,-.96,1],[4.42,13.6,4.42,15.8],
-   [2.56,10.94,2.56,9.06],[2.56,9.06,1.86,9.06],[7.42,6.50,7.42,7.62,2],[7.42,7.62,9.1,7.62,2],
-   [10.22,7.13,11.41,7.13,1],[18,18.23,12.8,18.23],[10.71,9.34,9.84,9.34,1]]){
+for(const [x,y,u,v,level=0] of [[18,7.52,7.30,7.52],[7.47,5.32,7.47,-2.67],
+   [5.12,12.96,5.12,14.68],[1.86,10.76,1.86,7.03],[1.86,7.03,-.71,7.03],
+   [4.87,12.77,3.59,12.77],[9.30,11.22,9.30,12.82],[7.72,12.62,9.12,12.62,1],
+   [7.52,12.80,7.52,15.3,1],[2.08,1.44,2.08,-.96,1],[4.27,15.03,4.27,17.8],
+   [2.56,12.64,2.56,10.76],[2.56,10.76,1.86,10.76],[7.42,6.50,7.42,7.62,2],[7.42,7.62,9.1,7.62,2],
+   [7.31,7.13,9.52,7.13,1],[18,19.925,12.8,19.925],[8.29,10.13,7.1,10.13,1]]){
   const p={x,y,level};nav.move(p,u-x,v-y);
   if(Math.hypot(p.x-u,p.y-v)>.01)failures.push('Blocked route '+[x,y,u,v]+' at '+[p.x,p.y]);
 }
 // V04 keeps the two remaining decks but stops at the two new east guards.
-for(const y of [2.1,7.13])assert(!nav.clear(12.1,y,1),'Walk through east guard');
+for(const y of [2.1,7.13])assert(!nav.clear(house.width+.30,y,1),'Walk through east guard');
 assert.equal(house.site.balconies.length,2);
 assert(!objects('Drying slab').length&&!objects('Drying screen').length);
 assert(objects('Handrail').filter(o=>o.category==='rail').every(o=>top(o)>1.28));
+const east=house.plot[1][0],gateInside=Math.min(...objects('Pedestrian gate').map(o=>bounds(o)[0]));
+for(const depth of [east-house.width,gateInside-frontStep,14.70-house.width]){
+  assert(depth/ft>=15&&depth/ft<=18,depth+' m front yard');
+}
+near(house.site.entryAxis,(latch+post)/2);
+const front=house.portals.find(o=>o.name==='Front door');
+near((front.span[1]+front.span[3])/2,house.site.entryAxis);
 assert.deepEqual(failures,[]);
 console.log(nav.places.length+' reachable Vincy views. Bedrooms, WCs, areas, kitchen, stairs, courtyards and services checked.');

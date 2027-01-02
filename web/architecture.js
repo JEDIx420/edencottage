@@ -229,7 +229,7 @@ export function assemble(renderer,scene,model){
   if(model.road?.length===4){
     const [a,b,c]=model.road;
     const mat=new T.MeshLambertMaterial({color:model.materials.road});
-    for(const y of [a[1]-24,c[1]+24]){
+    for(const y of model.site?.laneEndsSouth?[a[1]-24]:[a[1]-24,c[1]+24]){
       const lane=new T.Mesh(new T.BoxGeometry(b[0]-a[0],.31,48),mat);
       lane.position.set((a[0]+b[0])/2,-.605,y);lane.receiveShadow=true;
       scene.add(lane);

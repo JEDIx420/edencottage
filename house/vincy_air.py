@@ -3,7 +3,7 @@
 WEST = [
     dict(name='Bedroom 1', level=0, start=3.70, end=4.43, sill=1.22, head=2.36),
     dict(name='Master bedroom', level=1, start=3.65, end=5.03, sill=2.36, head=2.86),
-    dict(name='Bedroom 3', level=1, start=9.276, end=10.788, sill=2.36, head=2.86),
+    dict(name='Bedroom 3', level=1, start=9.89, end=11.26, sill=2.36, head=2.86),
 ]
 
 
@@ -11,8 +11,8 @@ def add_louvres(scene, box):
     objects = scene['objects']
     # Leave the guarded lower panes intact. Window centres include the two
     # projecting seats, whose outer glass sits beyond the structural wall.
-    lights = [(0, 2.3, -.51), (1, 2.73, 13.01), (0, 11.7, 2.8),
-              (0, 11.7, 9.47), (1, 11.7, 9.43), (1, 9.195, .1), (0, .1, 10.89)]
+    lights = [(0, 2.3, -.51), (1, 2.44, 14.71), (0, 10, 1.635),
+              (0, 10, 10.44), (1, 10, 10.18), (1, 8.26, -2.05), (0, .1, 12.59)]
     for level, x, y in lights + [(w['level'], .1, (w['start']+w['end'])/2) for w in WEST]:
         pane, = [o for o in objects if o['name']=='Glazing' and o['level']==level
                  and abs(o['center'][0]-x)<.001 and abs(o['center'][1]-y)<.001]
@@ -29,7 +29,7 @@ def add_louvres(scene, box):
                 box(name,material,level,'window',x+at-depth/2,y+a,lo,x+at+depth/2,y+b,hi)
         if (level,x,y) in lights:
             bottom = z-pane['size'][2]/2
-            lo = level*3.3 + (1.86 if y in (-.51,13.01) else 2.05)
+            lo = level*3.3 + (1.86 if y in (-.51,14.71) else 2.05)
             pane['size'][2] = lo-bottom
             pane['center'][2] = (bottom+lo)/2
             part('Vent rail','bronze',-width/2,width/2,lo,lo+.042,.08)

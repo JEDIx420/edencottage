@@ -62,6 +62,9 @@ function start(){
   const other=$('switches').querySelector('[data-layer=septic]').cloneNode(true);
   other.textContent='Septic';$('networks').append(other);
   const layerState=()=>{
+    const pending=nav!==issued;
+    $('serviceMode').disabled=$('septicFocus').disabled=pending;
+    for(const b of all('[data-layer="septic"]'))b.disabled=pending;
     const showing=keys.filter(k=>!hiddenLayers.has(k));
     for(const el of all('[data-layer]'))el.setAttribute('aria-pressed',!hiddenLayers.has(el.dataset.layer));
     $('buildingMode').setAttribute('aria-pressed',!catalog);
@@ -77,7 +80,7 @@ function start(){
       catalog?(showing.length>1?showing.length+' systems visible · Tap a line or point to identify it.':
         showing.length?current.note:'Select a service to trace it.'):showing.length?showing.length+' service layers on · Open Services to change.':'');
     $('routeNote').hidden=!$('routeNote').textContent;
-    $('hold').textContent=catalog?'Proposed '+model.revision+' routes · No installation details.':'Study only · Frame and foundations pending.';
+    $('hold').textContent=pending?'Switch to Current for '+model.revision+' services. The proposal needs new routes and a septic site.':catalog?'Proposed '+model.revision+' routes · No installation details.':'Study only · Frame and foundations pending.';
     const link=$('layers').querySelector('[data-study]');
     link.dataset.study=catalog?'Coordination-'+model.revision+'.pdf':'index.html#materials';
     link.textContent=catalog?'Services & site PDF ↗':'Materials & quantities ↗';
@@ -304,11 +307,14 @@ function start(){
   function select(mode){
     document.body.classList.toggle('splitting',mode==='split');
     $('brand').querySelector('p').textContent='Thirumala  ·  '+({vincy:'Vincy Design',current:'Concept '+model.revision,split:'Design comparison'})[mode];
-    if(xray)layerState();
     const next=mode==='current'||!proposal?issued:workingNavigation();
     if(next!==nav){
       const scroll=$('placeList').scrollTop;
       nav=next;
+      if(nav!==issued){
+        catalog=false;picked='';hideServices();
+        if(featured==='septic')featured='';
+      }
       if(walking){
         const peer=player.preset&&counterpart(player.preset,nav);
         if(peer)player=pose(peer);
@@ -322,6 +328,7 @@ function start(){
       buildTags();buildRooms();
       $('placeList').scrollTop=scroll;
     }
+    if(xray)layerState();
     dirty=true;
   }
   $('tour').onclick=()=>tour===-1?tourVisit(0):stop();
@@ -651,6 +658,7 @@ function start(){
   }
   addEventListener('resize',resize);
   function goTo(slug){
+    if(nav!==issued&&['services','septic',...keys].includes(slug))slug='xray';
     if(slug==='rooms')return openRooms();
     const floor=floorViews.indexOf(slug);
     if(floor>=0){xray=false;orbitAt(floor,true,true);}

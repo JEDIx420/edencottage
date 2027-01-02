@@ -9,8 +9,31 @@ export function navigation(model){
   const across=st.alongX?(x,y)=>y:(x,y)=>x, along=st.alongX?(x,y)=>x:(x,y)=>y;
   const left=across(st.x,st.y),right=left+st.width,mid=(left+right)/2;
   const radius=.192,back=along(st.x,st.y),start=back+st.landing,end=start+st.run;
-  const courts=model.site.courts;
+  const site=model.site, ring=site.compoundAxis, street=model.road[0][0];
+  const {courts,extensions=[]}=site;
   const inside=(x,y,[a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d;
+  const footprint=[[0,0,model.width,model.depth],...extensions];
+  const onPlate=(x,y)=>footprint.some(box=>inside(x,y,box));
+  // Sample every corner of the walking footprint. Adjoining rectangles
+  // meet without a barrier, including across the two northern returns.
+  function supported(x,y,margin) {
+    return onPlate(x-margin,y-margin)&&onPlate(x+margin,y-margin)&&
+      onPlate(x-margin,y+margin)&&onPlate(x+margin,y+margin);
+  }
+  const [stairWest,stairEast]=site.gardenStair||[3.92,5.10];
+  const parking=site.carport||[5.14,15.08,11.58,21.36];
+  const north=Math.min(0,...extensions.map(b=>b[1]));
+  const roofEdges=[];
+  const courtLinks=[];
+  const approach=extensions.length?
+    [site.landing[0],site.landing[1],street,site.landing[3]]:
+    [site.landing[0],6.22,15.1,8.22];
+  const siteBlocks=[
+    ...footprint.map(box=>[box,'#284c42']),
+    ...(extensions.length?[[courts[0],'#dadbca'],[courts[1],'#dadbca'],[site.driveApron,'#dadbca']]:[]),
+    [parking,'#808e82'],[site.pond,'#4d97ac'],[site.run,'#bc9368'],[site.tank,'#9faaa0'],[approach,'#fcf8e8']
+  ];
+  const roomLists=model.heights.map((_,l)=>model.rooms.filter(r=>r.level===l).sort((a,b)=>a.area-b.area));
   const rect=(l,x,y,u,v)=>walls[l].push([x,y,u,v]);
   for(const {level,a:[x,y],b:[u,v],t,openings} of model.walls){
     const horizontal=y===v,half=t/2;
@@ -28,13 +51,12 @@ export function navigation(model){
     }
     wall(u-x+v-y);
   }
-  const site=model.site, ring=site.compoundAxis, street=model.road[0][0];
   // Gates and the house are separate barriers. Keep the partly open pedestrian
   // gate as drawn. The vehicle leaves retract in Walk.
   rect(0,...site.pondGuard);
   rect(0,...site.run);
-  rect(0,5.43,22.32,7.63,22.81);
-  rect(0,5.46,15.48,5.60,20.93);
+  rect(0,...(site.gardenBench||[5.43,22.32,7.63,22.81]));
+  rect(0,...(site.carportScreen||[5.46,15.48,5.60,20.93]));
   for (const [lo,hi] of [[ring[1][1],site.walkGate?.[0]??6.60],[site.walkGate?.[1]??7.84,site.vehicleGate[1]],[site.vehicleGate[3],ring[2][1]]])
     rect(0,14.53,lo,14.98,hi);
   const blocks=new Set(['Wardrobe','Fridge','Library','Tea table','Piano','Piano bench','Lookout bench','Shower screen','Pergola post','Carport post',
@@ -44,14 +66,31 @@ export function navigation(model){
     for(const n of ['Entry storage','Oven tower','Cleaning press','Dryer','Folding counter','Media wall','Pantry cabinet','Fixed glass','Drying screen','Drying louvre','Courtyard post','Laundry sink','Bed art','Amplifier','Crockery storage',
       'Crockery front','Desk chair','Office storage','Study desk','Drawer body','Appliance garage',
       'Extra worktop','Garden ledge','Herb trough','Court plinth','Bamboo bed'])blocks.add(n);
-    rect(0,6.43,-3.19,12.32,-3.10);
+    if(extensions.length){
+      const [x,y,u]=courts[0];
+      rect(0,x,y-.045,u,y+.045);
+      blocks.add('Safety glazing');
+    }else rect(0,6.43,-3.19,12.32,-3.10);
     rect(0,4.55,left,end,mid);
     rect(0,14.20,6.23,14.98,6.82);
-    rect(0,14.05,14.45,14.38,14.79);
-    rect(0,14.05,21.66,14.38,22.0);
-    rect(1,13.02,.27,13.06,5.56);
+    rect(0,...(site.gateMotor||[14.05,14.45,14.38,14.79]));
+    rect(0,...(site.gateReceiver||[14.05,21.66,14.38,22.0]));
+    if(!extensions.length)rect(1,13.02,.27,13.06,5.56);
   }
+  const gardenBlocks=new Set(['Arrival bench','Arrival planter','Arrival bowl','Path marker']);
   for(const o of model.objects){
+    if(extensions.length&&o.name==='Edge curb'&&o.level===2){
+      const [x,y]=o.center,[w,d]=o.size;
+      roofEdges.push([x-w/2,y-d/2,x+w/2,y+d/2]);
+    }
+    if(gardenBlocks.has(o.name)&&o.center){
+      const [x,y]=o.center,[w,d]=o.size;
+      furniture[0].push([x-w/2,y-d/2,x+w/2,y+d/2]);
+    }
+    if(o.name==='Court link'){
+      const [x,y,z]=o.center,[w,d,h]=o.size;
+      courtLinks.push({bounds:[x-w/2,y-d/2,x+w/2,y+d/2],height:z+h/2});
+    }
     // Collide with actual occupied space, including low seating, but skip rugs and lights.
     if(o.level>=0 && o.level<=2 && blocks.has(o.name) && (!courts||o.center[2]-o.size[2]/2<model.heights[o.level]+1.95) && o.center[2]+o.size[2]/2>model.heights[o.level]+.055){
       const [x,y]=o.center,[w,d]=o.size;
@@ -92,16 +131,19 @@ export function navigation(model){
   }
   function grade(x,y){
     if(courts){
-      if(inside(x,y,[0,0,model.width,model.depth]))return 0;
-      if(x>model.width&&y>=site.landing[1]&&y<=site.landing[3]){
+      // A recessed entry can descend before the facade line.
+      if(x>=site.landing[0]&&y>=site.landing[1]&&y<=site.landing[3]){
         for(const [edge,h] of site.entrySteps)if(x<=edge)return h;
+        return site.grade;
       }
+      if(onPlate(x,y))return 0;
       if(site.utilitySteps&&x<0){
         if(y>=6.33&&y<=7.68)for(const [end,z] of site.utilitySteps)if(x>=end)return z;
         return site.grade;
       }
       const edge=courts[1][3];
-      if(y>edge&&y<edge+1.08&&x>=3.92&&x<=5.10)return -.045-.143*Math.floor((y-edge)/.36);
+      if(y>edge&&y<edge+1.08&&x>=stairWest&&x<=stairEast)return -.045-.143*Math.floor((y-edge)/.36);
+      for(const link of courtLinks)if(inside(x,y,link.bounds))return link.height;
       if(courts.some(box=>inside(x,y,box)))return -.035;
       return site.grade;
     }
@@ -122,8 +164,8 @@ export function navigation(model){
     c-radius,d===0?.3:d-radius
   ]);
   function clear(x,y,l){
-    if(l===2&&(x<.29||x>model.width-.29||y<.29||y>model.depth-.29))return false;
-    if(courts&&l===1&&!inside(x,y,[.22,.22,model.width-.22,model.depth-.22])&&!balconies.some(box=>inside(x,y,box)))return false;
+    if(l===2&&!supported(x,y,.29))return false;
+    if(courts&&l===1&&!supported(x,y,.22)&&!balconies.some(box=>inside(x,y,box)))return false;
     if(!courts&&l===1&&(x<.22||x>model.width-.22||y>model.depth-.28||y<(x<4.34?-1.07:.17)))return false;
     if(!courts&&l===1&&x>left&&x<right&&y<st.y)return false;
     if(l===0&&!onSite(x,y))return false;
@@ -166,16 +208,32 @@ export function navigation(model){
     }
   }
   function roomAt({level,x,y}){
-    const rooms=model.rooms.filter(r=>r.level===level).sort((a,b)=>a.area-b.area);
-    return rooms.find(({rect:[a,b,c,d]})=>a<x&&x<c&&b<y&&y<d);
+    return roomLists[level].find(({rect:[a,b,c,d],outline})=>{
+      if(!outline)return a<x&&x<c&&b<y&&y<d;
+      // A horizontal ray crosses an odd number of sides inside an L-shaped room.
+      let hit=false;
+      for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+        const [u,v]=outline[i],[s,t]=outline[j];
+        if((v>y)!==(t>y)&&x<u+(y-v)*(s-u)/(t-v))hit=!hit;
+      }
+      return hit;
+    });
   }
   function describe(p){
     if(inStair(p.x,p.y))return 'Staircase';
     if (p.level===0) {
       const {x,y}=p;
-      if(courts&&roomAt(p))return roomAt(p).name;
+      const room=courts&&roomAt(p);
+      if(room)return room.name;
       if (x>=street) return 'East lane';
-      if (x>=11.8 && Math.abs(y-site.entryAxis)<1.25) return 'Entrance';
+      if (x>=site.landing[0] && Math.abs(y-site.entryAxis)<1.25) return 'Entrance';
+      if (site.driveApron) {
+        if(inside(x,y,site.driveApron))return 'Carport';
+        if(y>=site.tank[1]&&y<=site.tank[3]&&x<site.tank[2]+1.2)return 'Tank access';
+        if(y>=site.pondGuard[1]-.9)return x<6.5?'Chicken run':'Pond garden';
+        if(!onPlate(x,y))return 'Garden';
+        return 'Passage';
+      }
       if (y>23) return x<6.5?'Chicken run':'Pond garden';
       if (y>=15 && y<=21.45) return x<4?'Tank access':'Carport';
       if (y<0 || y>model.depth || x<0 || x>model.width) return 'Garden';
@@ -184,7 +242,7 @@ export function navigation(model){
   }
   function map(p,canvas){
     const ctx=canvas.getContext('2d'),side=canvas.width;
-    if (p.level===0 && (p.x<0 || p.x>model.width || p.y<0 || p.y>model.depth)) {
+    if (p.level===0 && (!onPlate(p.x,p.y)||(extensions.length&&p.x>site.landing[2]&&p.y>site.landing[1]&&p.y<site.landing[3]))) {
       const scale=side/44;
       ctx.resetTransform();
       ctx.clearRect(0,0,side,side);
@@ -192,31 +250,37 @@ export function navigation(model){
       ctx.beginPath();for(const [x,y] of ring) ctx.lineTo(x,y);
       ctx.closePath();ctx.fillStyle='#d7e3cb';ctx.fill();ctx.strokeStyle='#224638';ctx.lineWidth=.26;ctx.stroke();
       ctx.fillStyle='#d1cbbb';ctx.fillRect(street,-6,3.6,32);
-      for(const [[x,y,u,v],colour] of [[[0,0,model.width,model.depth],'#284c42'],[[5.14,15.08,11.58,21.36],'#808e82'],[site.pond,'#4d97ac'],[site.run,'#bc9368'],[site.tank,'#9faaa0'],[[site.landing[0],6.22,15.1,8.22],'#fcf8e8']]){
+      for(const [[x,y,u,v],colour] of siteBlocks){
         ctx.fillStyle=colour;ctx.fillRect(x,y,u-x,v-y);
       }
       ctx.translate(p.x,p.y);ctx.rotate(-p.yaw);ctx.fillStyle='#a93d20';ctx.strokeStyle='#fff';ctx.lineWidth=.37;
       ctx.beginPath();ctx.moveTo(0,2.25);ctx.lineTo(-1.31,-1.29);ctx.lineTo(0,-.62);ctx.lineTo(1.31,-1.29);ctx.closePath();ctx.fill();ctx.stroke();
       return;
     }
-    const scale=side/Math.max(model.width+2,model.depth+(courts?4:2.5));
-    ctx.setTransform(scale,0,0,scale,scale,scale*1.88);
-    ctx.clearRect(-1,-2,20,20);
+    const scale=side/Math.max(model.width+2,model.depth-north+(courts?4:2.5));
+    ctx.resetTransform();
+    ctx.clearRect(0,0,side,side);
+    ctx.setTransform(scale,0,0,scale,extensions.length?(side-model.width*scale)/2:scale,scale*(1.88-north));
     const room=p.preset?.room||roomAt(p),slab=(box,color)=>{
       const [a,b,c,d]=box;ctx.fillStyle=color;ctx.fillRect(a,b,c-a,d-b);
     };
-    slab([0,0,model.width,model.depth],'#dddcd0');
+    for(const box of footprint)slab(box,'#dddcd0');
     if(p.level===1)for(const box of site.balconies||[])slab(box,'#eee9dc');
-    if(room)slab(room.rect,'#c5d0ba');
+    if(room?.outline){
+      ctx.beginPath();
+      for(const [x,y] of room.outline)ctx.lineTo(x,y);
+      ctx.closePath();ctx.fillStyle='#c5d0ba';ctx.fill();
+    }else if(room)slab(room.rect,'#c5d0ba');
     ctx.strokeStyle='#848d7f';ctx.lineWidth=.09;
-    ctx.strokeRect(0,0,model.width,model.depth);
+    if(!extensions.length)ctx.strokeRect(0,0,model.width,model.depth);
+    if(p.level===2)for(const edge of roofEdges)slab(edge,'#848d7f');
     for(let j=0;j<=st.treads;j++){
       const pos=start+j*st.run/st.treads;
       if(st.alongX)ctx.strokeRect(pos,left,.012,st.width);
       else ctx.strokeRect(left,pos,st.width,.012);
     }
     for(const rect of walls[p.level])slab(rect,'#2b4239');
-    const px=clamp(p.x,-.44,model.width+.65),py=clamp(p.y,-1.25,model.depth+(courts?1.65:.44));
+    const px=clamp(p.x,-.44,model.width+.65),py=clamp(p.y,north-1.25,model.depth+(courts?1.65:.44));
     ctx.save();ctx.translate(px,py);ctx.rotate(-p.yaw);
     ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,2.45,.87,2.27);ctx.closePath();ctx.fillStyle='#b04b2742';ctx.fill();
     ctx.beginPath();ctx.moveTo(0,1.14);ctx.lineTo(-.55,-.48);ctx.lineTo(0,-.27);ctx.lineTo(.55,-.48);ctx.closePath();

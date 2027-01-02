@@ -4,9 +4,17 @@
 
 ![The east entrance](output/house/Exterior.png)
 
+## Pending proposal · V06
+
+[Compare the front yard and room sizes](https://jedix420.github.io/edencottage/frontage/) · [Walk to the door](https://jedix420.github.io/edencottage/#changes/vincy/walk/front-door) · [Review airflow and storage](https://jedix420.github.io/edencottage/airflow/)
+
+V06 moves the east wall back 1.70 m. The front yard measures **16 ft 1 in** from the wall to the plot edge. The closed gate leaves **15 ft 2 in** to the bottom step. All 16 indoor spaces keep or gain floor area. Total gross area grows from 3,176.2 to 3,297.2 sq ft, while the north court falls from 183.3 to 65.5 sq ft. The porch and master balcony also shrink slightly.
+
+V06 carries forward the V05 ventilation proposal. The standard tour, engineering package and drawings remain V04. Service overlays are unavailable on the proposal. The new footprint needs a fresh septic location and coordinated service routes.
+
 ## Setbacks and services
 
-[Review V05 ventilation](https://jedix420.github.io/edencottage/airflow/) · [KMBR review](https://jedix420.github.io/edencottage/current/checks.html) · [Measure line drawings](https://jedix420.github.io/edencottage/lines/) · [X-ray services](https://jedix420.github.io/edencottage/#services) · [Septic option](https://jedix420.github.io/edencottage/#septic)
+[KMBR review](https://jedix420.github.io/edencottage/current/checks.html) · [Measure line drawings](https://jedix420.github.io/edencottage/lines/) · [X-ray services](https://jedix420.github.io/edencottage/#services) · [Septic option](https://jedix420.github.io/edencottage/#septic)
 
 **V04 is the accepted design.** The fixed east and west works now leave 3.068 m and 1.619 m. The remaining east margin against a 3 m screen is only 68 mm. Obtain a licensed survey and Corporation confirmation before fixing the footprint. See [sources and assumptions](house/kmbr-v04.md).
 
@@ -14,7 +22,7 @@ The [five A3 coordination sheets](docs/current/Coordination-V04.pdf) and [editab
 
 ## Current design · V04
 
-The V04 courtyard house has two guarded east sliders, a shorter north court and an open west utility yard. The [V05 proposal](https://jedix420.github.io/edencottage/airflow/) pairs exterior openings in eight rooms and shows the effect on overhead storage. The proposed openings appear only in Changes and the airflow study.
+The V04 courtyard house has two guarded east sliders, a shorter north court and an open west utility yard.
 
 Vincy’s courtyard house is the accepted concept. The [ground floor](https://jedix420.github.io/edencottage/#ground) includes a northwest bedroom, northeast living and music area, laundry, kitchen, dining and two courtyards. The [first floor](https://jedix420.github.io/edencottage/#first) has the master suite, a southwest bedroom with a projecting window seat, a family lounge and a two-person study with cinema screen. The [roof garden](https://jedix420.github.io/edencottage/#solar) retains the solar lounge.
 

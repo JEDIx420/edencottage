@@ -33,7 +33,7 @@ figure{margin:0;background:white;border:1px solid var(--line);border-radius:20px
 .tools button{padding:0 15px;border-radius:10px}
 .tools [aria-pressed=true],.cta{background:var(--ink);color:white}
 #reverse{color:var(--teal);padding:0 5px}
-#map{width:100%;display:block;margin:8px auto;user-select:none}
+#map{width:100%;max-height:665px;display:block;margin:8px auto;user-select:none}
 .wall{stroke:#24463e}.cut{stroke:white}.glass{stroke:#76a39d}
 .furniture{fill:#f7f6ef;stroke:#c9cec2;stroke-width:1.3}
 .cabinet{stroke:#a3662e;fill:url(#hatch)}.sleeve{fill:#d5f1ec;stroke:var(--teal);stroke-width:1.5;stroke-dasharray:3 3}
@@ -64,6 +64,7 @@ th,td{border-bottom:1px solid var(--line);padding:7px 0}th:first-child{text-alig
 thead{color:var(--muted);font-size:12px}
 .review{margin-top:36px;background:#e9eee6;padding:26px;border-radius:15px}
 .review h2{margin:0}.review p{font-size:14px}
+footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:20px;font-size:14px;font-weight:750}
 @media(max-width:800px){
  header,main{max-width:540px;width:92%}header{padding:10px 0}header a:first-child{font-size:21px}header a{font-size:13px}
  main{padding-top:18px}.layout{display:block}h1{margin:4px 0 14px}h2{font-size:33px}
@@ -87,12 +88,12 @@ thead{color:var(--muted);font-size:12px}
 <div class="tools" aria-label="Floor" role="group"><button id="ground" aria-pressed="true">Ground floor</button><button id="first" aria-pressed="false">First floor</button></div>
 <button id="reverse" aria-pressed="false">⇄ Reverse flow</button>
 </div>
-<svg id="map" viewBox="-42 -42 556 584" aria-label="North-up plan. Choose a labelled room or use the room selector." xmlns="http://www.w3.org/2000/svg">
+<svg id="map" viewBox="@@VIEWBOX@@" aria-label="North-up plan. Choose a labelled room or use the room selector." xmlns="http://www.w3.org/2000/svg">
 <defs>
 <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="8" height="8" fill="#f5ddc0"/><path d="M0 0V8" stroke="#a3662e" stroke-width="2"/></pattern>
 <marker id="tip" viewBox="0 0 12 12" markerWidth="4.8" markerHeight="4.8" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12L3 6Z" fill="#007b75"/></marker>
 </defs>
-<g transform="translate(492 -17)"><text>N</text><path d="M0 6L-9 31L0 26L9 31Z" fill="#153a32"/></g>
+<g transform="translate(@@COMPASS@@)"><text>N</text><path d="M0 6L-9 31L0 26L9 31Z" fill="#153a32"/></g>
 @@PLAN@@
 </svg>
 <figcaption class="legend"><span>Possible airflow</span><span>Fitted wardrobe</span></figcaption>
@@ -108,13 +109,13 @@ thead{color:var(--muted);font-size:12px}
 <a id="tour" class="cta">See this room in 3D &nbsp; ↗</a>
 <p class="note">Tap a room to follow its openings. The arrows illustrate a possible path. Actual flow depends on wind, pressure and the clear area of each opening.</p>
 <div class="summary">
-<div class="big"><strong>@@PCT@@%</strong> of gross wardrobe volume kept</div>
+<div class="big"><strong>@@PCT@@%</strong> @@CHANGE@@ gross wardrobe volume than @@BASE@@</div>
 <table>
-<thead><tr><th>Bedroom</th><th>Hanging run</th><th>Volume lost</th></tr></thead>
+<thead><tr><th>Bedroom</th><th>Wardrobe run</th><th>Air passage</th></tr></thead>
 <tbody>@@ROWS@@</tbody>
 <tfoot><tr><th>Total</th><th>@@RUN@@ m</th><th>@@LOST@@ m³</th></tr></tfoot>
 </table>
-<p class="note">The full hanging width stays. The two upper passages use part of the original @@TOTAL@@ m³ cupboard envelope. Estimates use outside dimensions before linings and fittings.</p>
+<p class="note">@@RUN_NOTE@@The three wardrobes total @@AFTER@@ m³ after allowing for both air passages, compared with @@BEFORE@@ m³ in @@BASE@@. Estimates use outside dimensions before linings and fittings.</p>
 </div>
 </aside>
 </div>
@@ -126,6 +127,7 @@ thead{color:var(--muted);font-size:12px}
 </div>
 <p class="note">Design guidance on adjacent openings · <a href="https://www.beeindia.gov.in/WriteReadData/L45218/0405504518282114.pdf#page=124" target="_blank" rel="noopener">BEE Eco-Niwas Samhita 2024, pp. 123–124 ↗</a></p>
 </section>
+<footer><a href="../frontage/">Compare yard and room sizes ↗</a><a id="compare" href="../#changes/ground">Compare this floor in 3D ↗</a></footer>
 </main>
 <script>
 const rooms=@@ROOMS@@;
@@ -145,17 +147,24 @@ function show(room){
   el('route').textContent=faces[room.faces[+flip]]+' → '+faces[room.faces[+!flip]]+'  ·  '+(room.level?'First':'Ground')+' floor';
   el('impact').textContent=room.storage;
   el('tour').href='../#changes/vincy/walk/'+room.id;
+  el('compare').href='../#changes/'+(room.level?'first':'ground');
   document.querySelectorAll('[data-id],[data-route]').forEach(node=>node.classList.toggle('chosen',(node.dataset.id||node.dataset.route)===room.id));
+}
+function select(room){
+  show(room);
+  history.replaceState(null,'','#'+room.id);
 }
 for(const room of rooms){
   el('room').add(new Option(room.name+' · '+(room.level?'First':'Ground'),room.id));
-  document.querySelector('[data-id="'+room.id+'"]').onclick=()=>show(room);
+  document.querySelector('[data-id="'+room.id+'"]').onclick=()=>select(room);
 }
-el('room').onchange=()=>show(rooms.find(r=>r.id===el('room').value));
-el('first').onclick=()=>show(rooms.find(r=>r.level===1));
-el('ground').onclick=()=>show(rooms[0]);
+el('room').onchange=()=>select(rooms.find(r=>r.id===el('room').value));
+el('first').onclick=()=>select(rooms.find(r=>r.level===1));
+el('ground').onclick=()=>select(rooms[0]);
 el('reverse').onclick=()=>{flip=!flip;show(current)};
-show(rooms.find(r=>r.id===location.hash.slice(1))||rooms[0]);
+const followLink=()=>show(rooms.find(r=>r.id===location.hash.slice(1))||rooms[0]);
+window.addEventListener('hashchange',followLink);
+followLink();
 </script>
 </body>
 </html>

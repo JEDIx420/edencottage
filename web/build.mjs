@@ -1,5 +1,6 @@
 /* Rebuild the standalone, network-independent tour from the design export. */
 import {build} from 'esbuild';
+import {buildFrontage} from './frontage.mjs';
 import {buildAirflow} from './airflow.mjs';
 import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -38,10 +39,12 @@ if(!Array.isArray(changes)||changes.some(c=>!c||typeof c.title!=='string'||!c.ti
   typeof c.detail!=='string'||!c.detail.trim()||!targets.has(c.view)))
   throw new Error('Each entry in vincy/changes.json needs a title, detail and valid tour view.');
 const pending=changes.filter(c=>!approved.some(prev=>prev.title===c.title&&prev.detail===c.detail&&prev.view===c.view));
-const airflow=distinct && baseline.revision==='V04' && scene.revision==='V05' && scene.ventilation;
+const airflow=distinct && baseline.revision==='V04' && scene.ventilation;
 if(airflow)buildAirflow(scene,baseline);
+const frontage=distinct&&baseline.revision==='V04'&&scene.revision==='V06';
+if(frontage)buildFrontage(scene,baseline);
 const files='../docs/current/';
-const release={__REVISION__:JSON.stringify(revision),__AIRFLOW__:JSON.stringify(!!airflow)};
+const release={__FRONTAGE__:JSON.stringify(frontage),__REVISION__:JSON.stringify(revision),__AIRFLOW__:JSON.stringify(!!airflow)};
 const sizes=Object.fromEntries(readdirSync(files).filter(name=>/^[A-Za-z0-9-]+\.(pdf|jpg|zip|ifc|dxf|glb|usdz)$/.test(name)).map(name=>[name,statSync(files+name).size]));
 // Load the PDF writer on demand when a reviewer requests a marked copy.
 const licenses=['pdf-lib/LICENSE.md','@pdf-lib/standard-fonts/LICENSE.md','@pdf-lib/upng/LICENSE',
@@ -56,7 +59,9 @@ const font=(dir,name)=>readFileSync('node_modules/'+dir+'/files/'+name+'.woff2')
 const notices=['three','@fontsource-variable/manrope','@fontsource/cormorant-garamond'].map(pkg=>read('node_modules/'+pkg+'/LICENSE')).join('\n').replace(/--/g,'- -');
 const output=read('index.template.html')
 .replace('<!-- LIBRARY -->',()=>read('library.html'))
-.replace('<!-- AIRFLOW -->',airflow?'<a data-page="airflow/">V05 proposal · Airflow and storage ↗</a>':'')
+.replace('<!-- AIRFLOW -->',(frontage?'<a data-page="frontage/">V06 proposal · Garden and room sizes ↗</a>':'')+
+  (airflow?'<a data-page="airflow/">'+scene.revision+' proposal · Airflow and storage ↗</a>':''))
+.replace('@@PROPOSAL@@',distinct?'Vincy · '+scene.revision:'Vincy Design')
 .replaceAll('@@REVISION@@',revision)
 .replace('/* STYLE */',()=>read('style.css')+'\n'+read('library.css')+'\n'+read('comparison.css')+'\n'+read('utilities.css'))
 .replace('@@MANROPE@@',font('@fontsource-variable/manrope','manrope-latin-wght-normal'))
