@@ -2,6 +2,7 @@
 // of instanced variations shared by the distant tree line and garden.
 import * as T from 'three';
 let seed=8027181;
+export function resetSeed(){seed=8027181;}
 export const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const vec=(x,y,z)=>new T.Vector3(x,y,z), tau=2*Math.PI, rand=(lo,hi)=>lo+(hi-lo)*random();
 const radial=(a,n=1)=>vec(n*Math.cos(a),0,n*Math.sin(a)), up=vec(0,1,0);

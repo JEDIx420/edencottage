@@ -1,13 +1,16 @@
 import {assembly} from './assembly.js';
+import {comparison} from './comparison.js';
 import {library} from './library.js';
 import * as T from 'three';
 import {assemble} from './architecture.js';
-import {navigation,clamp,levelNames} from './navigation.js';
+import {navigation,clamp,levelNames,walkSlug} from './navigation.js';
 
 const model=__EDEN_SCENE__;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 const icons={
+  compare:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 3v18M8 9l-2 3 2 3M16 9l2 3-2 3',
+  arrows:'M8 7l-5 5 5 5m8-10 5 5-5 5M12 4v16',
   xray:'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10m0-20v10M2 17l10-5 10 5',
   message:'M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4ZM7 9h10M7 13h6',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
@@ -33,14 +36,16 @@ let suspend=()=>0;
 const files=$('library');
 function start(){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
-  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.035,145),nav=navigation(model);
+  const cam=new T.PerspectiveCamera(38,1,.035,145),nav=navigation(model);
   const canvas=renderer.domElement;
   $('stage').append(canvas);
-  const display=assemble(renderer,scene,model);
-  const haze=scene.fog.density;
+  const baseline=__R03__;
+  const design=makeView(model);
+  let current;
   const floors=all('[data-level]'),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const floorViews=['ground','first','roof'];
   const cx=model.width/2,cy=model.depth/2;
-  let xray=false,inspect;
+  let xray=false;
   const hiddenLayers=new Set(['offset']);
   const layerState=()=>{
     for(const el of all('[data-layer]'))el.setAttribute('aria-pressed',!hiddenLayers.has(el.dataset.layer));
@@ -48,6 +53,12 @@ function start(){
   };
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
   let player,orbit,goal,northUp=false,feedback;
+  function destination(){
+    if(walking&&player.preset)return walkSlug(player.preset.name);
+    if(xray)return hiddenLayers.has('offset')?'xray':'offsets';
+    if(level>=0)return floorViews[level];
+    return northUp?'site':'';
+  }
   const compass=$('north');
   const keys=new Set(),pointers=new Map(),joy={x:0,y:0};
   const point=new T.Vector3();
@@ -105,7 +116,7 @@ function start(){
     $('zoom').hidden=xray;
     $('xray').setAttribute('aria-pressed',xray);
     if(xray)$('hint').textContent='Tap a layer to hide it   ·   Drag to orbit';
-    display(level,walking);
+    if(compare.active)compare.sync();
     dirty=true;
   };
   function closeMenu(){
@@ -196,6 +207,7 @@ function start(){
       if(hiddenLayers.has(key))hiddenLayers.delete(key);else hiddenLayers.add(key);
       layerState();dirty=true;
       if(key==='offset'&&!hiddenLayers.has(key)&&level===0)orbitAt(1);
+      if(compare.active)compare.sync();
     };
   }
   $('layersToggle').onclick=()=>{
@@ -290,10 +302,17 @@ function start(){
     stop();closeMenu();dropKeys();pointers.clear();stickId=null;
     return level;
   };
+  const compare=comparison({changes:__CHANGES__,distinct:!!baseline,suspend,goTo,destination,
+    redraw:()=>{if(baseline)dirty=true;}});
   const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   addEventListener('keydown',e=>{
     if(files.open)return;
-    if(e.key==='Escape'){closeMenu();stop();return;}
+    if(e.key==='Escape'){
+      if(compare.active&&$('places').hidden)compare.escape();
+      else{closeMenu();stop();}
+      return;
+    }
+    if(e.target===$('split')&&e.key.startsWith('Arrow'))return;
     if($('guide').open||e.metaKey||e.altKey||e.ctrlKey||!movement.includes(e.code))return;
     e.preventDefault();stop();closeMenu();keys.add(e.code);
   });
@@ -322,9 +341,25 @@ function start(){
     }
     dirty=true;
   }
+  function makeView(data,offsets){
+    const scene=new T.Scene(),display=assemble(renderer,scene,data),haze=scene.fog.density;
+    let inspect;
+    return {
+      flock:display.flock,
+      draw(){
+        if(xray){
+          inspect??=assembly(data,offsets);
+          renderer.render(inspect(level,hiddenLayers),cam);
+        }else{
+          // Update shadows immediately before each revision is drawn.
+          display(level,walking);
+          scene.fog.density=walking?haze:haze*(1-.82*T.MathUtils.smoothstep(orbit.pitch,1.24,1.56));
+          renderer.render(scene,cam);
+        }
+      }
+    };
+  }
   function render(){
-    // Reduce distance haze when looking vertically down from the plan camera.
-    scene.fog.density=walking?haze:haze*(1-.82*T.MathUtils.smoothstep(orbit.pitch,1.24,1.56));
     if(walking){
       cam.fov=cam.aspect<.95?86:70;
       const {x,y,height,yaw,pitch}=player;
@@ -343,8 +378,18 @@ function start(){
       cam.lookAt(x,z,y);
     }
     cam.updateProjectionMatrix();
-    if(xray)inspect??=assembly(model);
-    renderer.render(xray?inspect(level,hiddenLayers):scene,cam);
+    const fraction=baseline?compare.fraction:0;
+    if(fraction<1)design.draw();
+    if(fraction>0){
+      if(!current){
+        // Prepare the reference's operable sliding panels independently.
+        navigation(baseline.model);
+        current=makeView(baseline.model,baseline.offsets);
+      }
+      renderer.setScissor(0,0,innerWidth*fraction,innerHeight);
+      renderer.setScissorTest(true);
+      try{current.draw();}finally{renderer.setScissorTest(false);}
+    }
     labelRooms();
     dirty=false;
   }
@@ -371,22 +416,26 @@ function start(){
         if(Math.abs(diff)>.0001){player.height+=blend*diff;dirty=true;}
       }
       if(!xray&&!reduced&&((walking&&player.y>16)||(!walking&&(northUp||orbit.y>14||cam.position.z>20)))){
-        if(display.flock(now))dirty=true;
+        if(design.flock(now))dirty=true;
+        if(current&&compare.active&&current.flock(now))dirty=true;
       }
       if(dirty)render();
     }
     requestAnimationFrame(tick);
   }
   addEventListener('resize',resize);
-  function linkedView(){
-    const slug=location.hash.slice(1);
+  function goTo(slug){
+    const floor=floorViews.indexOf(slug);
+    if(floor>=0){xray=false;orbitAt(floor,true,true);}
+    if(slug==='exterior'){xray=false;orbitAt(-1,true);}
     if(slug==='site'){xray=false;orbitAt(-1,true,true);}
     if(slug==='offsets'){xray=true;hiddenLayers.delete('offset');layerState();orbitAt(1,true,true);}
     if(slug==='xray'){xray=true;orbitAt(-1,true);}
     if(!slug.startsWith('walk/'))return;
-    const view=nav.places.find(v=>'walk/'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===slug);
+    const view=nav.places.find(v=>walkSlug(v.name)===slug);
     if(view){stop();visit(view,false);}
   }
+  const linkedView=()=>compare.route(location.hash.slice(1));
   addEventListener('hashchange',linkedView);
   resize();orbitAt(-1,true);linkedView();render();
   $('cover').style.opacity=0;

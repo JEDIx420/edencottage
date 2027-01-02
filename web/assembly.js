@@ -2,7 +2,7 @@
 import * as T from 'three';
 import offsets from '../docs/studies/offsets.json';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-export function assembly(model){
+export function assembly(model,wallOffsets=offsets){
   const view=new T.Scene(),layers=[];
   view.background=new T.Color('#ebf0e9');
   const groups={
@@ -37,7 +37,7 @@ export function assembly(model){
   }
   // A line marks where the upper centreline misses the wall footprint below.
   const accent=new T.MeshBasicMaterial({color:'#cd2546',depthTest:false,depthWrite:false,transparent:true,opacity:.93});
-  for(const {level,a:[x,y],b:[u,v]} of offsets){
+  for(const {level,a:[x,y],b:[u,v]} of wallOffsets){
     const group=new T.Mesh(new T.BoxGeometry(Math.abs(u-x)+.046,.085,Math.abs(v-y)+.046),accent);
     group.position.set((u+x)/2,model.heights[level]+.045,(v+y)/2);
     group.renderOrder=20;

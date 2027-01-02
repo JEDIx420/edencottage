@@ -1,6 +1,7 @@
 /* Plan coordinates are east and south in metres. A person is a disc swept
    against wall segments; door and sliding panel openings are omitted. */
 export const levelNames=['Ground floor','First floor','Roof terrace'];
+export const walkSlug=name=>'walk/'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 export const clamp=(x,min,max)=>Math.min(Math.max(x,min),max);
 export function navigation(model){
   const walls=[[],[],[]],furniture=[[],[],[]],sliders=[],st=model.stair;

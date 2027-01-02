@@ -2,7 +2,7 @@ import {createFlock} from './flock.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {plantGarden,random} from './garden.js';
+import {plantGarden,random,resetSeed} from './garden.js';
 const v=(...p)=>new T.Vector3(...p),rad=Math.PI/180;
 
 function shape(o){
@@ -157,6 +157,8 @@ function skyDome(noise){
   }));
 }
 export function assemble(renderer,scene,model){
+  // Both revisions use the same procedural sky, textures and planting.
+  resetSeed();
   const field=occupancy(),noise=noiseTexture(),solid=surface(field.tex,noise),glass=glazing();
   const bins=new Map(),meshes=[];
   const settings=[

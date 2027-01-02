@@ -2,9 +2,28 @@
 import {build} from 'esbuild';
 import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {navigation,walkSlug} from './navigation.js';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
 const scene=JSON.parse(read('../output/house/scene.json'));
+// R03 is the issued reference. The normal design export is the working copy.
+function reference(file,digest){
+  const raw=read('../vincy/r03/'+file).replaceAll('\r\n','\n');
+  if(createHash('sha256').update(raw).digest('hex')!==digest)
+    throw new Error('The pinned R03 '+file+' changed. Restore it from the issued revision.');
+  return JSON.parse(raw);
+}
+const baseline=reference('scene.json','c3f18b3c67db234fb2025d9438c18d9a22f6f6aa44f54c51a5cfbdec29ecd6f9');
+const offsets=reference('offsets.json','e36467de25eb567f66ee0dcb89cba1daf5ced714006c3c0a7812c36db4ddc00a');
+const distinct=JSON.stringify(scene)!==JSON.stringify(baseline) ||
+  JSON.stringify(JSON.parse(read('../docs/studies/offsets.json')))!==JSON.stringify(offsets);
+const changes=JSON.parse(read('../vincy/changes.json'));
+const targets=new Set(['exterior','site','ground','first','roof','xray','offsets',
+  ...navigation(structuredClone(scene)).places.map(p=>walkSlug(p.name))]);
+if(!Array.isArray(changes)||changes.some(c=>!c||typeof c.title!=='string'||!c.title.trim()||
+  typeof c.detail!=='string'||!c.detail.trim()||!targets.has(c.view)))
+  throw new Error('Each entry in vincy/changes.json needs a title, detail and valid tour view.');
 const files='../docs/files/';
 const sizes=Object.fromEntries(readdirSync(files).filter(name=>/^[A-Za-z0-9-]+\.(pdf|jpg|zip|ifc|dxf)$/.test(name)).map(name=>[name,statSync(files+name).size]));
 // Load the PDF writer on demand when a reviewer requests a marked copy.
@@ -12,12 +31,15 @@ const licenses=['pdf-lib/LICENSE.md','@pdf-lib/standard-fonts/LICENSE.md','@pdf-
   'pako/LICENSE','tslib/LICENSE.txt','tslib/CopyrightNotice.txt'].map(name=>read('node_modules/'+name)).join('\n');
 await build({entryPoints:['review-pdf.js'],bundle:true,outfile:'../docs/review-pdf.js',
   format:'esm',minify:true,target:'es2020',legalComments:'inline',footer:{js:'/*\n'+licenses.replaceAll('*/','* /')+'\n*/'}});
-const bundled=await build({entryPoints:['app.js'],bundle:true,write:false,minify:true,format:'iife',target:'es2020',legalComments:'inline',define:{'__FILE_SIZES__':JSON.stringify(sizes),'__EDEN_SCENE__':JSON.stringify(scene)}});
+const bundled=await build({entryPoints:['app.js'],bundle:true,write:false,minify:true,format:'iife',target:'es2020',legalComments:'inline',define:{
+  __FILE_SIZES__:JSON.stringify(sizes),__EDEN_SCENE__:JSON.stringify(scene),
+  __R03__:JSON.stringify(distinct?{model:baseline,offsets}:null),__CHANGES__:JSON.stringify(changes)
+}});
 const font=(dir,name)=>readFileSync('node_modules/'+dir+'/files/'+name+'.woff2').toString('base64');
 const notices=['three','@fontsource-variable/manrope','@fontsource/cormorant-garamond'].map(pkg=>read('node_modules/'+pkg+'/LICENSE')).join('\n').replace(/--/g,'- -');
 const output=read('index.template.html')
 .replace('<!-- LIBRARY -->',()=>read('library.html'))
-.replace('/* STYLE */',()=>read('style.css')+'\n'+read('library.css'))
+.replace('/* STYLE */',()=>read('style.css')+'\n'+read('library.css')+'\n'+read('comparison.css'))
 .replace('@@MANROPE@@',font('@fontsource-variable/manrope','manrope-latin-wght-normal'))
 .replace('@@GARAMOND@@',font('@fontsource/cormorant-garamond','cormorant-garamond-latin-600-normal'))
 .replace('/* SCRIPT */',()=>bundled.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'));

@@ -2,6 +2,10 @@
 
 Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The HTML contains the house, renderer and fonts. Use a browser to open it on the Mac. A phone’s attachment preview may disable scripts. For a phone, open the [published site](https://jedix420.github.io/edencottage/). The 3D tour works offline in the local HTML. Downloads and review need the published files or a local server hosting the entire `docs/` folder.
 
+## Compare designs
+
+On the Vincy Design branch, open **Changes** from the tour controls. Compare the same camera angle while moving, switching levels or inspecting X-ray layers. R03 appears on the left. Choose a version for the full view. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
+
 ## Explore
 
 - Drag to orbit, scroll or pinch to zoom, and use a right drag or two fingers to pan.
@@ -33,11 +37,14 @@ Use Node.js and npm from the project root. The checked-in drawings are sufficien
 npm --prefix web ci
 npm --prefix web run build
 npm --prefix web test
+node web/check-changes.mjs
 node web/check-feedback.mjs
 node web/check-r03.mjs
 ```
 
-The build reads `scene.json`, `docs/studies/offsets.json` and `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
+The comparison check uses the standalone viewer and builds a temporary design with a different finish to verify each side pixel by pixel. Use `node web/check-changes.mjs --webkit` for a second browser engine when Playwright WebKit is installed.
+
+The build reads the pinned model and change list under `vincy/`, `scene.json`, `docs/studies/offsets.json` and `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
 
 To test downloads, serve the site locally in one terminal.
 

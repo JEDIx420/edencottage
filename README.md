@@ -1,5 +1,13 @@
 # Eden Cottage
 
+## Vincy Design
+
+[Download the comparison tour](https://github.com/JEDIx420/edencottage/raw/refs/heads/vincy-design/output/house/index.html) · [Review brief and room links](vincy/README.md) · [Design changes](vincy/changes.json)
+
+Open the downloaded HTML in a browser and select **Changes** beside **Downloads**. Drag the divider between the current R03 house and Vincy Design, or select either version to see it full screen. The public walkthrough and issued drawings below remain on R03.
+
+## Published R03 tour
+
 **[Open the interactive walkthrough](https://jedix420.github.io/edencottage/)** · [Send feedback](https://jedix420.github.io/edencottage/#feedback) · [Downloads](https://jedix420.github.io/edencottage/#downloads) · [Review sheets](https://jedix420.github.io/edencottage/#review/A-101) · [Nine-sheet concept set](output/house/Eden-Cottage.pdf) · [Floor plans](output/house/Plans.pdf) · [27-second family film](https://jedix420.github.io/edencottage/studies/#gallery)
 
 ![The entrance and east elevation](output/house/Exterior.png)

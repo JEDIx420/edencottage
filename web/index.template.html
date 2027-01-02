@@ -11,6 +11,10 @@
 </head>
 <body>
 <main id="stage" aria-label="Interactive 3D model. Drag to rotate and scroll to zoom. Select Walk to enter the house."></main>
+<div id="divider" hidden>
+  <input id="split" type="range" min="0" max="100" value="50" aria-label="Reveal current R03 on the left and Vincy Design on the right">
+  <span aria-hidden="true"><i data-icon="arrows"></i></span>
+</div>
 <div id="tags" aria-label="Enter rooms"></div>
 <header>
   <div id="brand"><svg viewBox="0 0 42 44" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M2 38V16L22 4v34H2ZM9 38V20L29 8v30H9ZM16 38V24l20-12v26H16Z"/></svg>
@@ -18,6 +22,7 @@
   </div>
   <nav id="top" class="bar" aria-label="Tour controls">
     <button id="downloads" aria-label="Downloads" title="Download drawings and suggest changes" aria-haspopup="dialog" aria-controls="library"><i data-icon="download"></i><span>Downloads</span></button>
+    <button id="changes" aria-label="Changes" title="Compare R03 with Vincy Design" aria-controls="compareTools" aria-expanded="false" hidden><i data-icon="compare"></i><span>Changes</span></button>
     <button id="feedback" aria-label="Feedback" title="Send private feedback" aria-haspopup="dialog" aria-controls="library"><i data-icon="message"></i><span>Feedback</span></button>
     <button id="labels" title="Room labels" aria-label="Room labels" aria-pressed="true" hidden><i data-icon="tag"></i></button>
     <button id="tour"><i data-icon="play"></i><span>Guided tour</span></button>
@@ -25,6 +30,20 @@
     <button id="help" aria-label="Help" title="How to explore"><i data-icon="help"></i></button>
     <button id="screen" aria-label="Full screen" title="Full screen"><i data-icon="screen"></i></button>
   </nav>
+  <section id="compareTools" aria-label="Design comparison" hidden>
+    <div class="bar" role="group" aria-label="Comparison view">
+      <button data-version="current" aria-pressed="false">Current · R03</button>
+      <button data-version="split" aria-pressed="true" title="Drag the divider to compare"><i data-icon="compare"></i>Split</button>
+      <button data-version="vincy" aria-pressed="false">Vincy Design</button>
+      <hr>
+      <button id="endCompare" title="Return to tour" aria-label="Close comparison"><i data-icon="close"></i></button>
+    </div>
+    <p id="sameDesign" role="status">No changes yet · Both views match R03</p>
+    <details id="revisions" hidden>
+      <summary><span id="revisionCount"></span><i data-icon="up"></i></summary>
+      <div id="revisionList" class="bar"></div>
+    </details>
+  </section>
 </header>
 <nav id="floors" class="bar" aria-label="View by level">
   <button data-level="-1" title="Whole house"><i data-icon="stack"></i>All</button>
@@ -87,6 +106,7 @@
   <p><b>Walk</b> Drag to look around. Move with the joystick, arrow keys or W A S D. Doors open in this mode. Use the stairs or jump to a floor.</p>
   <p><b>Rooms</b> Visit a particular space at eye level. The arrow on the map shows where you’re looking.</p>
   <p><b>Guided tour</b> The tour moves through the main rooms. Press Stop or drag at any time to explore at your own pace.</p>
+  <p><b>Changes</b> Compare the same angle in R03 and Vincy Design. Drag the divider or use its arrow keys. Choose either design to fill the screen. Rooms, levels and X-ray stay available. Close the comparison to keep exploring.</p>
   <p><b>Downloads</b> Get PDFs, JPEGs and editable project files. In Review sheets, pin notes to the drawings, then choose Feedback to send them privately or keep a marked PDF.</p>
   <small>Concept for family review. Dimensions and site assumptions need professional verification before construction.</small>
 </dialog>

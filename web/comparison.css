@@ -1,0 +1,87 @@
+/* The comparison shares the tour's camera, room menu and layer controls. */
+#compareTools{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#compareTools .bar{pointer-events:auto}
+#compareTools button{white-space:nowrap;padding:0 15px}
+#compareTools #endCompare{padding:0}
+#sameDesign,#revisions summary{
+  margin:0;border-radius:22px;padding:8px 14px;color:var(--paper);background:#142e29eb;
+  font-size:12px;line-height:1.4;box-shadow:0 2px 9px #17231c20;text-align:center;
+}
+#revisions{position:relative;pointer-events:auto}
+#revisions summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:38px}
+#revisions summary::-webkit-details-marker{display:none}
+#revisions:not([open]) summary i{transform:rotate(180deg)}
+#revisions summary:focus-visible{outline:2px solid #bd774a}
+#revisionList{
+  position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  width:min(335px,92vw);max-height:55dvh;overflow:auto;padding:7px;
+  flex-direction:column;align-items:stretch;overscroll-behavior:contain;
+}
+#revisionList button{display:block;white-space:normal;flex:none;text-align:left;padding:12px;overflow-wrap:anywhere}
+#revisionList small{display:block;font-weight:550;line-height:1.5;color:#485f56;font-size:12px;margin-top:3px}
+.comparing header{z-index:3}
+.comparing #hint,.comparing #tags,.comparing #map{display:none}
+/* The track is transparent to orbit and walk gestures. Only the handle
+   receives input. The extra 22px on each end puts its centre on the cut. */
+#divider{position:fixed;inset:0;overflow:hidden;pointer-events:none;--cut:50%}
+#divider::before,#divider span{position:absolute;left:var(--cut);background:var(--paper);box-shadow:0 1px 10px #10282170}
+#divider::before{content:'';width:2px;inset-block:0;transform:translateX(-50%)}
+#divider span{top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#divider :is(i,svg){width:24px;height:24px}
+#divider:focus-within span{outline:3px solid #a34d29;outline-offset:2px}
+#split{
+  appearance:none;-webkit-appearance:none;position:absolute;top:calc(50% - 22px);
+  left:-22px;width:calc(100% + 44px);height:44px;margin:0;padding:0;border:0;opacity:0;touch-action:none;
+}
+#split::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;border-radius:50%;cursor:ew-resize;pointer-events:auto}
+#split::-moz-range-thumb{width:44px;height:44px;border:0;border-radius:50%;cursor:ew-resize;pointer-events:auto}
+
+@media(min-width:761px) and (max-width:980px), (max-height:540px){
+  #top #tour span{display:none}
+}
+@media(min-width:761px) and (max-width:900px){
+  #top :is(#feedback,#downloads,#changes){padding-inline:9px;font-size:12px}
+  #brand h1{font-size:30px}
+  #brand svg{width:33px}
+}
+@media(max-width:760px),(max-height:540px){
+  #top #changes{background:var(--paper);min-height:39px;min-width:113px;box-shadow:0 4px 16px #12261a26;
+    position:fixed;right:var(--edge);top:calc(var(--top) + 102px);border-radius:14px;font-size:12px}
+  #top #changes :is(i,svg){width:17px;height:17px}
+  #top #feedback{top:calc(var(--top) + 147px)}
+  .inspecting #top #changes{position:static;min-width:35px;min-height:36px;padding:0 7px;box-shadow:none;background:none}
+  .inspecting #top #changes span{display:none}
+  .comparing header{justify-content:center}
+  .comparing #brand{display:none}
+  #compareTools{gap:7px}
+  #compareTools .bar{padding:4px;border-radius:16px}
+  #compareTools button{min-height:36px;min-width:36px;gap:5px;padding:0 12px;font-size:12px;border-radius:12px}
+  #compareTools #revisionList button{padding:11px}
+  #sameDesign,#revisions summary{font-size:11px;padding:7px 11px}
+  .comparing #layers{top:calc(var(--top) + 100px);max-height:calc(100dvh - var(--top) - var(--bottom) - 224px);overflow:auto}
+  .comparing #north{top:calc(var(--top) + 99px)}
+  #revisionList{max-height:calc(100dvh - var(--top) - var(--bottom) - 113px)}
+}
+@media(max-width:410px){
+  #compareTools button{font-size:11.5px;padding:0 9px}
+  #compareTools .bar{gap:1px}
+  #compareTools hr{margin-inline:2px}
+  .inspecting #brand svg{display:none}
+}
+@media(max-width:355px){
+  #compareTools button{font-size:11px;padding:0 6px}
+  #compareTools [data-version] i,#compareTools hr{display:none}
+  #brand h1{font-size:23px}
+  #brand p{letter-spacing:.6px}
+  #top button,#top #labels,.inspecting #top :is(#changes,#feedback,#downloads){min-width:32px;padding:0 6px}
+}
+@media(max-height:540px) and (min-width:500px){
+  #top #changes{position:static;min-height:36px;min-width:35px;box-shadow:none;background:none}
+  #top #changes span{display:none}
+  .comparing #layers{max-height:calc(100dvh - var(--top) - 116px)}
+  .comparing #north{top:calc(var(--top) + 52px)}
+}
+@media(max-height:540px) and (max-width:499px){
+  #top #changes{right:calc(var(--edge) + 67px)}
+  .comparing #layers{left:var(--edge);max-height:calc(100dvh - var(--top) - 146px)}
+}
