@@ -7,14 +7,16 @@ const sheets = new Map([
   ['A-202','South and west elevations'], ['A-301','Stair and roof section']
 ]);
 const sets = [
-  ['Plans.pdf','Floor plans only','Ground, first and roof · A3 at 1:60'],
-  ['Plans-JPEG-R03.zip','Floor plans as JPEGs','Three full sheets · 3,969 × 2,807 px'],
-  ['Engineering-R03.zip','Engineering pack','PDFs, DXFs, IFC, CSV schedules and scale guide']
+  ['Plans.pdf','Floor plans only','Ground, first and roof · A3 at 1:75'],
+  ['Plans-JPEG-'+__REVISION__+'.zip','Floor plans as JPEGs','Three full sheets · 240 dpi'],
+  ['Engineering-'+__REVISION__+'.zip','Engineering pack','PDFs, DXFs, IFC, CSV schedules and scale guide']
 ];
 const editable = [
   ['Plans.dxf','Floor plans','Three levels · 1:1 in millimetres'],
   ['Site-and-elevations.dxf','Site, elevations and section','Four elevations · 1:1 in millimetres'],
-  ['Eden-Cottage.ifc','Building model','IFC4 · House and carport']
+  ['Eden-Cottage.ifc','Building model','IFC4 · House and carport'],
+  ['Eden-Cottage.glb','Furnished 3D model','GLB · Desktop and Android'],
+  ['Eden-Cottage.usdz','Apple Quick Look','USDZ · iPhone, iPad and Mac']
 ];
 const sizes = __FILE_SIZES__;
 function size(file) {
@@ -23,8 +25,8 @@ function size(file) {
 }
 const published = 'https://jedix420.github.io/edencottage/';
 const offline = location.protocol === 'file:';
-const base = new URL('files/', offline ? published : location.href).href;
-const storeKey = 'eden-cottage-r03-review';
+const base = new URL('current/', offline ? published : location.href).href;
+const storeKey = 'eden-cottage-'+__REVISION__.toLowerCase()+'-review';
 const $ = id => document.getElementById(id);
 const validCoord = v => Number.isFinite(v) && v>=0 && v<=1;
 
@@ -57,12 +59,12 @@ export function library({svg,suspend}) {
     $('sheetList').append(row);
   }
   for(const link of document.querySelectorAll('[data-study]')){
-    link.href=new URL('../studies/'+link.dataset.study,base).href;
+    link.href=new URL(link.dataset.study,base).href;
     if (offline) {link.target='_blank';link.rel='noopener';}
   }
   for (const a of modal.querySelectorAll('[data-file]')) {
     const name = a.dataset.file;
-    a.href = base+name+'?v=R03';
+    a.href = base+name+'?v='+__REVISION__;
     if ('open' in a.dataset || offline) {
       a.target = '_blank';
       a.rel = 'noopener';
@@ -136,17 +138,17 @@ export function library({svg,suspend}) {
     }
     if (!reviewing) {
       hash('#downloads');
-      if (!$('coverThumb').src) $('coverThumb').src = base+'cover.jpg?v=R03';
+      if (!$('coverThumb').src) $('coverThumb').src = base+'cover.jpg?v='+__REVISION__;
       return;
     }
     code = sheet;
     picker.value = code;
     spot = target;
     hash('#review/'+code+(target ? '/'+target.x+'/'+target.y : ''));
-    $('rawSheet').href = base+code+'.pdf?v=R03';
+    $('rawSheet').href = base+code+'.pdf?v='+__REVISION__;
     $('review').scrollTop = 0;
     status(spot ? 'The highlighted ring marks the location in a shared note.' : '');
-    art.load(base+code+'.jpg?v=R03',code+' · '+sheets.get(code));
+    art.load(base+code+'.jpg?v='+__REVISION__,code+' · '+sheets.get(code));
     draw();
   }
   function close() {
@@ -281,7 +283,7 @@ export function library({svg,suspend}) {
   };
   function reviewText() {
     const name = author.value.trim();
-    return ['Eden Cottage · Concept R03'+(name ? ' · '+name : ''),...notes.map((n,i)=>
+    return ['Eden Cottage · Concept '+__REVISION__+(name ? ' · '+name : ''),...notes.map((n,i)=>
       (i+1)+'. '+n.sheet+' · '+n.title+'\n'+n.text+'\n'+published+'#review/'+n.sheet+'/'+n.x.toFixed(6)+'/'+n.y.toFixed(6)
     )].join('\n\n');
   }
@@ -309,10 +311,10 @@ export function library({svg,suspend}) {
     try {
       if (!file) {
         const snapshot = {notes:[...notes],author:author.value,base};
-        const {makeReviewPDF} = await import(new URL('../review-pdf.js?v=R03',base).href);
+        const {makeReviewPDF} = await import(new URL('review-pdf.js?v='+__REVISION__,base).href);
         const blob = await makeReviewPDF(snapshot);
         if (stamp!==revision) { status('Your notes changed. Download again for the latest review.'); return; }
-        file = new File([blob],'Eden-Cottage-R03-Review.pdf',{type:'application/pdf'});
+        file = new File([blob],'Eden-Cottage-'+__REVISION__+'-Review.pdf',{type:'application/pdf'});
       }
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
@@ -334,7 +336,7 @@ export function library({svg,suspend}) {
   };
   $('sendNotes').onclick = async () => {
     if (!file) return;
-    try { await navigator.share({files:[file],title:'Eden Cottage · R03 review'}); }
+    try { await navigator.share({files:[file],title:'Eden Cottage · '+__REVISION__+' review'}); }
     catch (e) { if (e.name!=='AbortError') status('Attach the downloaded PDF to a message to the owner.'); }
   };
   draw();

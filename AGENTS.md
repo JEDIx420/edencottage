@@ -1,8 +1,8 @@
-# Eden Cottage · Vincy Design
+# Eden Cottage · current design and proposals
 
-For Vincy Design work, start with [the review brief](vincy/README.md) and [the visible changes](vincy/changes.json). Continue on `vincy-design`. GitHub Pages publishes `docs/` on `main`. The live tour starts with R03 and shows the proposal only in [Changes](https://jedix420.github.io/edencottage/#changes).
+The accepted house is Vincy’s courtyard design, currently V03. [Project notes](vincy/README.md) and [the change list](vincy/changes.json) explain the existing work. GitHub Pages serves `docs/` from `main`.
 
-- For each Vincy Design request received in the project chat, including photo references, update the cumulative proposal on `vincy-design`. Publish the tested comparison to the live Changes tab as part of the same task. Verify the affected view on a phone-sized screen and return its live link.
-- Preserve `vincy/r03/` as the issued comparison reference and keep R03 as the default on entry and after closing Changes. Rebuild the working model from `house/` and edit the viewer in `web/`.
-- This repository is public. Keep private photos, survey files, raw feedback and personal details out of the tree. Record the resulting design changes in plain language and link them to a tour destination.
-- After viewer edits, run the [viewer checks](web/README.md#rebuild-and-test), including `node web/check-changes.mjs`. Keep `docs/index.html` and `output/house/index.html` identical.
+- Continue proposed design work on `vincy-design`. Start from the latest working model, including all earlier edits. Keep the regular tour, its room areas and X-ray, and the coordinated downloads tied to `vincy/accepted/`. The original `vincy/r03/` is historical and remains an input to the generator.
+- Respond to a requested change with the working model, a short public item in `vincy/changes.json` and a working tour destination. Publish and verify the tested comparison via `main` in the same task. Closing Changes must return to the accepted design. Test at phone width.
+- When the owner accepts the proposed design, promote it using [the release procedure](README.md#accept-a-design). Rebuild coordinated outputs as applicable and keep the working branch available for later revisions. Merging preview code into `main` does not by itself accept a proposal.
+- Check the [viewer tests](web/README.md). Keep `docs/index.html` and `output/house/index.html` identical. The repository is public. Exclude original photos, survey files, private feedback and personal information.

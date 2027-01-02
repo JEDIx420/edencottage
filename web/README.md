@@ -4,7 +4,7 @@ Open [the standalone tour](../output/house/index.html) in a WebGL 2 browser. The
 
 ## Compare designs
 
-The live tour opens on the original R03 model. Tap **Changes** or open the [comparison link](https://jedix420.github.io/edencottage/#changes) directly. Floor and X-ray overlays use the same camera. Room views match the two presets even when the room moved. Use [Vincy Design](https://jedix420.github.io/edencottage/#changes/vincy/first) for the new room labels and walking routes. R03 appears on the left. Choose a version for the full view. Close the comparison to return to R03. See the [review brief](../vincy/README.md) for the destination links and revision workflow.
+The regular tour opens V03. [Changes](https://jedix420.github.io/edencottage/#changes) compares that accepted design on the left with [Vincy’s working proposal](https://jedix420.github.io/edencottage/#changes/vincy/first) on the right. After promotion both sides match until more work is added. Use the change count to see accepted and pending items, or [compare R03 and V03](https://jedix420.github.io/edencottage/r03.html#changes) in the archive. Closing Changes restores the current design. See the [revision workflow](../vincy/README.md).
 
 In Vincy Design, **Close curtains** previews blackout drapes and short blinds throughout the house except in bathrooms. **Open curtains** restores the view. Walk toward the [kitchen partition](https://jedix420.github.io/edencottage/#changes/vincy/walk/dining-slider) to see the glass slide toward the fridge. The [automatic vehicle gate](https://jedix420.github.io/edencottage/#changes/vincy/walk/vehicle-gate) has an Open gate preview in place of the curtain control. These controls affect the proposal only.
 
@@ -13,7 +13,7 @@ In Vincy Design, **Close curtains** previews blackout drapes and short blinds th
 - Drag to orbit, scroll or pinch to zoom, and use a right drag or two fingers to pan.
 - Select Ground, First or Roof to lift the higher levels. Tap a label to enter. The tag icon hides the labels. Tap the compass to align the plan with north at the top.
 - Walk with the joystick or W A S D and drag to look. Vincy doors swing as you approach and close behind you. Choose the [utility security door](https://jedix420.github.io/edencottage/#changes/vincy/walk/security-door) or [bedroom doors](https://jedix420.github.io/edencottage/#changes/vincy/walk/private-doors) to inspect them. Select Cinema for the lowered office screen. Use Rooms to jump directly to a space. Selecting a level while walking jumps straight to that floor.
-- In Vincy Design approach the stairs from the east, climb west on the south flight, then turn back on the north flight. In R03 approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
+- In the current house approach the stairs from the east, climb west on the south flight, then turn back on the north flight. In R03 approach the stairs from the south passage. Take the west flight up, turn on the landing, then take the east flight up. Reverse the path to go down.
 - Walk from **East gate** through the pedestrian gate and foyer, continue west past the stair and turn north toward Living. Exterior destinations include the carport, tank access, chicken run and pond. Use the compass in the All view to see the entire property.
 - Start Guided tour for a sequence of room views. Drag or press Stop to explore on your own. The circular arrow resets the exterior.
 
@@ -33,7 +33,7 @@ Saved notes and the optional reviewer name use local browser storage for this re
 
 ## Rebuild and test
 
-Use Node.js and npm from the project root. The checked-in drawings are sufficient to build the viewer. When the R03 drawings change, first regenerate the issue and run `.venv/bin/python house/downloads.py` as described in the [project README](../README.md).
+Use Node.js and npm from the project root. The checked-in drawings are sufficient to build the viewer. After a design is accepted, rebuild the current package using `.venv/bin/python house/publish.py` as described in the [project README](../README.md).
 
 ```sh
 npm --prefix web ci
@@ -43,12 +43,13 @@ npm --prefix web run build
 npm --prefix web test
 node web/check-changes.mjs
 node web/check-feedback.mjs
+node web/check-current.mjs
 node web/check-r03.mjs
 ```
 
 The comparison check uses the standalone viewer and builds a temporary design with a different finish to verify each side pixel by pixel. Use `node web/check-changes.mjs --webkit` for a second browser engine when Playwright WebKit is installed.
 
-The build reads the pinned R03 exports, proposal, offsets and change list under `vincy/` and download sizes under `docs/files/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
+The build reads the accepted exports, working proposal, offsets and change list under `vincy/` and download sizes under `docs/current/`, overwrites `output/house/index.html` and `docs/index.html`, and bundles the on-demand `docs/current/review-pdf.js` module. Testing also requires a local Chrome browser. The test checks room reachability, stairs, the main controls and screenshots in `web/checks`. Keep `node_modules` and `checks` out of delivery packages.
 
 To test downloads, serve the site locally in one terminal.
 
@@ -56,6 +57,6 @@ To test downloads, serve the site locally in one terminal.
 python3 -m http.server --bind 127.0.0.1 --directory docs 8341
 ```
 
-In a second terminal, run `node web/check-library.mjs`. It compares the 21 drawing downloads and six review resources with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
+In a second terminal, run `node web/check-library.mjs`. It compares the 23 drawing and model downloads and six review resources with local files, checks deep links and pin persistence, and validates the marked PDF in Chrome and, if installed, Playwright WebKit. Pass the published URL as the first argument to repeat against GitHub Pages using a fresh browser profile.
 
 The visualization keeps plan coordinates in metres. Site context, planting, textures, light and furniture are illustrative. Walk mode checks walls, openings, guards and major furniture, including sofas and dining chairs. Decorative items and vegetation remain illustrative. A professional should check clearances and accessibility separately. Three.js and font license texts are embedded in the HTML.

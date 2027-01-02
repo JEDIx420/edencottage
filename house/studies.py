@@ -1,4 +1,8 @@
 """Build the public, local-first study page, cross-checked CSV schedules and gallery."""
+import json
+from pathlib import Path
+if json.loads((Path(__file__).resolve().parents[1]/'output/house/scene.json').read_text())['revision']!='R03':
+    raise SystemExit('Use house/publish.py for the current review. This generator is for the R03 archive.')
 from takeoff import (study, root, out, data, levels, net, volume, wallvol, slab_rows, check,
                      aperture, counts, covered, potential, open_area, spec, kwp, panel_area, items)
 from pathlib import Path

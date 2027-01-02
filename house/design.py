@@ -201,6 +201,9 @@ def save():
     (out/'scene.json').write_text(json.dumps(rnd(S),separators=(',',':')))
     print('objects',len(objects),'walls',len(walls),'plot',plot)
 if __name__=='__main__':
+    # Generate the reference independently. Never replace the current house with the archive.
+    out=base/'tmp/house/reference-r03'
+    out.mkdir(parents=True,exist_ok=True)
     grid()
     for module in ('exterior','interior','refine'):
         p=base/f'house/{module}.py'

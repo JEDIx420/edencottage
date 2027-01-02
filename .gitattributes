@@ -6,3 +6,7 @@ docs/files/* binary linguist-generated
 docs/review-pdf.js -text -diff linguist-generated
 docs/index.html linguist-generated
 output/house/index.html linguist-generated
+docs/current/*.jpg binary linguist-generated
+docs/current/*.zip binary linguist-generated
+docs/current/review-pdf.js -text -diff linguist-generated
+docs/r03.html -text -diff linguist-generated

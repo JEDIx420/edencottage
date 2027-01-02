@@ -13,10 +13,10 @@ assert(['http:','https:'].includes(origin.protocol),'Pass an HTTP(S) URL to the 
 origin.hash='';
 if(!origin.pathname.endsWith('/')&&!origin.pathname.endsWith('.html'))origin.pathname+='/';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const files=join(root,'docs/files'),out=join(root,'tmp/house/library-tests');
+const files=join(root,'docs/current'),out=join(root,'tmp/house/library-tests');
 mkdirSync(out,{recursive:true});
-const expected=readdirSync(files).filter(f=>/\.(pdf|jpg|zip|ifc|dxf)$/i.test(f)&&f!=='cover.jpg').sort();
-assert.equal(expected.length,21,'Expected 21 downloadable artifacts in docs/files');
+const expected=readdirSync(files).filter(f=>/\.(pdf|jpg|zip|ifc|dxf|glb|usdz)$/i.test(f)&&!['cover.jpg','Design-review-V03.pdf'].includes(f)).sort();
+assert.equal(expected.length,23,'Expected 23 downloadable artifacts in docs/current');
 const sheets=expected.filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4));
 const first='Allow 150 mm clear at the entry.';
 const revised='Allow 200 mm clear at the entry.';
@@ -31,16 +31,16 @@ async function verifyDownloads(page){
     const url=new URL(href);
     const file=decodeURIComponent(url.pathname.split('/').at(-1));
     assert.equal(url.origin,origin.origin,'Unexpected external download '+url);
-    assert.equal(url.pathname,new URL('files/'+file,origin).pathname,'Wrong file path '+url);
+    assert.equal(url.pathname,new URL('current/'+file,origin).pathname,'Wrong file path '+url);
     if(filename)assert.equal(file,filename);
     if(download)unique.set(file,url);
   }
   assert.deepEqual([...unique.keys()].sort(),expected,'Downloads must cover every drawing and CAD artifact');
   const extra=await page.locator('#fileList [data-study]').evaluateAll(nodes=>nodes.map(a=>a.href));
-  const studyNames=['index.html','index.html#gallery','index.html#rules','Takeoff-R03.csv','Design-review-R03.pdf'];
-  assert.deepEqual(extra.sort(),studyNames.map(name=>new URL('studies/'+name,origin).href).sort());
-  for(const name of ['index.html','Takeoff-R03.csv','Design-review-R03.pdf','Walls-R03.csv','Openings-R03.csv','Review.mp4']){
-    unique.set('../studies/'+name,new URL('studies/'+name+'?v=R03',origin));
+  const studyNames=['index.html','index.html#gallery','index.html#rules','Takeoff-V03.csv','Design-review-V03.pdf'];
+  assert.deepEqual(extra.sort(),studyNames.map(name=>new URL('current/'+name,origin).href).sort());
+  for(const name of ['index.html','Takeoff-V03.csv','Design-review-V03.pdf','Walls-V03.csv','Openings-V03.csv','Review.mp4']){
+    unique.set(name,new URL('current/'+name+'?v=V03',origin));
   }
   let checked=0,bytes=0;
   for(const [file,url] of unique){

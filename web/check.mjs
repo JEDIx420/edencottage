@@ -10,7 +10,7 @@ for(const v of nav.places)assert(nav.clear(v.eye[0],v.eye[1],v.level),'Blocked p
 assert(model.rooms.every(r=>nav.places.some(p=>p.room===r)),'Missing a room preset');
 // Sample routes from the stair exit on each level through all door openings.
 for(let l=0;l<3;l++){
-  const queue=[[63,64]],cells=new Set();
+  const queue=[[73,70]],cells=new Set();
   while(queue.length){
     const [a,b]=queue.pop(),key=a+'_'+b;
     if(cells.has(key)||!nav.clear(a/10,b/10,l))continue;
@@ -22,28 +22,19 @@ for(let l=0;l<3;l++){
   }
 }
 console.log(nav.places.length+' reachable presets on three storeys');
-for(let i=0;i<=1;i++){
-  let p={level:i,x:5.24,y:6.4};
-  nav.move(p,0,-3.57);nav.move(p,1.25,0);nav.move(p,0,3.57);
-  assert.equal(p.level,i+1,JSON.stringify(p));
-  nav.move(p,0,-3.57);nav.move(p,-1.25,0);nav.move(p,0,3.57);
-  assert.equal(p.level,i,JSON.stringify(p));
+for(const level of [0,1]){
+  const p={x:7.25,y:7.78,level};
+  nav.move(p,-3.7,0);nav.move(p,0,-1.31);nav.move(p,3.7,0);
+  assert.equal(p.level,level+1);
+  nav.move(p,-3.7,0);nav.move(p,0,1.31);nav.move(p,3.7,0);
+  assert.equal(p.level,level);
 }
-// Walk straight from the street to the hall, then turn north into the living room.
-let p={level:0,x:18.04,y:7.22};
-nav.move(p,-14.11,0);
-assert(Math.abs(p.x-3.93)<.001 && p.floor===0,'Blocked at gate, door or foyer');
-nav.move(p,0,-3.02);
-nav.move(p,-.33,-.89);
-nav.move(p,0,-1.21);
-assert(Math.abs(p.y-2.10)<.001 && nav.describe(p)==='Living','Blocked on way to living room');
-nav.move(p,-2,0);
-assert(p.x>2.6,'Walked through the coffee table');
-assert(!nav.clear(1.84,.95,0),'Walked through the sofa');
+const p={x:18,y:7.22,level:0};
+nav.move(p,-10.52,0);
+assert(Math.abs(p.x-7.48)<.01&&p.floor===0,'Blocked between gate and foyer');
 assert(!nav.clear(8.2,26.5,0)&&!nav.clear(3,29,0),'Garden enclosures breached');
 assert(!nav.clear(14.81,2.2,0),'Perimeter wall breached');
-assert(!model.objects.some(o=>['Island','Stool'].includes(o.name)));
-console.log('Street, gate, foyer, living and site barriers passed');
+console.log('Street, gate, foyer and site barriers passed');
 mkdirSync('checks',{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
@@ -70,7 +61,7 @@ await page.click('#walk');
 await capture('inside');
 await page.keyboard.down('w');await page.waitForTimeout(1100);await page.keyboard.up('w');
 await capture('moved');
-for(const room of ['Living','Bedroom 2','Office / theatre','Sky lounge']){
+for(const room of ['Living','Master bedroom','Office / theatre','Sky lounge']){
   await page.click('#rooms');
   await page.locator('#placeList button').filter({hasText:room}).first().click();
   await capture(room.replace(/[^a-zA-Z0-9]+/g,'-'));

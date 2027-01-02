@@ -9,7 +9,7 @@ const br=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftsha
 const page=await br.newPage({viewport:{width:1200,height:810}});
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
-const base=process.argv[2]||new URL('../docs/index.html',import.meta.url).href;
+const base=process.argv[2]||new URL('../docs/r03.html',import.meta.url).href;
 try{
   for (const view of ['xray','offsets','walk/chicken-run','walk/pond-court','walk/dining','walk/music-nook',
                       'walk/orchard-view','walk/bedroom-3','walk/office-theatre','walk/sky-lounge']){

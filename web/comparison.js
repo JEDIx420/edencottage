@@ -1,7 +1,7 @@
 // Orbit shares a camera. A named walk pairs the two room presets even if a room moved.
 const $=id=>document.getElementById(id);
 
-export function comparison({changes,distinct,suspend,goTo,destination,redraw,select}){
+export function comparison({changes,approved,revision,distinct,suspend,goTo,destination,redraw,select}){
   const tools=$('compareTools'),split=$('split'),list=$('revisions');
   const views=[...tools.querySelectorAll('[data-version]')];
   let mode='split';
@@ -9,7 +9,7 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw,sel
   function update(){
     const percent=split.valueAsNumber;
     $('divider').style.setProperty('--cut',percent+'%');
-    split.setAttribute('aria-valuetext',percent+'% current R03, '+(100-percent)+'% Vincy Design');
+    split.setAttribute('aria-valuetext',percent+'% current '+revision+', '+(100-percent)+'% Vincy Design');
     $('divider').hidden=tools.hidden||mode!=='split';
     for(const button of views)button.setAttribute('aria-pressed',button.dataset.version===mode);
     redraw();
@@ -25,6 +25,7 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw,sel
   function open(view='',version='split'){
     suspend();
     tools.hidden=false;
+    $('compareOptions').append($('gatePreview'),$('curtains'));
     $('top').hidden=true;
     $('changes').setAttribute('aria-expanded',true);
     document.body.classList.add('comparing');
@@ -41,6 +42,7 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw,sel
   function close(restore=true){
     list.open=false;
     tools.hidden=true;
+    $('previewOptions').append($('gatePreview'),$('curtains'));
     select('current');
     if(!$('places').hidden)suspend();
     $('top').hidden=false;
@@ -66,17 +68,34 @@ export function comparison({changes,distinct,suspend,goTo,destination,redraw,sel
   $('changes').onclick=()=>open();
   $('endCompare').onclick=()=>close();
 
-  $('sameDesign').hidden=!!changes.length;
-  if(distinct)$('sameDesign').textContent='Comparing R03 with the working design';
-  list.hidden=!changes.length;
-  $('revisionCount').textContent=changes.length+' design change'+(changes.length===1?'':'s');
-  for(const {title,detail,view} of changes){
+  const label=distinct?(changes.length?changes.length+' pending':'Review proposal'):'Up to date';
+  $('sameDesign').hidden=!!(changes.length||approved.length);
+  list.hidden=!changes.length&&!approved.length;
+  $('revisionCount').textContent=label+' · '+approved.length+' accepted';
+  const entries=$('revisionList');
+  const heading=text=>{
+    const el=document.createElement('strong');
+    el.textContent=text;entries.append(el);
+  };
+  function add({title,detail,view},version){
     const item=document.createElement('button'),name=document.createElement('b'),note=document.createElement('small');
     name.textContent=title;
     note.textContent=detail;
     item.append(name,note);
-    item.onclick=()=>open(view,distinct?'vincy':'split');
-    $('revisionList').append(item);
+    item.onclick=()=>open(view,version);
+    entries.append(item);
+  }
+  if(changes.length){
+    heading('Proposed by Vincy');
+    for(const change of changes)add(change,'vincy');
+  }else if(!distinct)heading('No pending edits. Both views show '+revision+'.');
+  const archive=document.createElement('a');
+  archive.href=location.protocol==='file:'?'https://jedix420.github.io/edencottage/r03.html#changes':'./r03.html#changes';
+  archive.textContent='Compare R03 with V03 ↗';
+  archive.target='_blank';archive.rel='noopener';entries.append(archive);
+  if(approved.length){
+    heading('Accepted in the current design');
+    for(const change of approved)add(change,'current');
   }
   document.addEventListener('pointerdown',e=>{
     if(list.open&&!list.contains(e.target))list.open=false;

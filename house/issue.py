@@ -18,6 +18,8 @@ out=root/'output/house'
 tmp=root/'tmp/house'
 tmp.mkdir(parents=True,exist_ok=True)
 s=json.loads((out/'scene.json').read_text())
+if s['revision']!='R03':
+    raise SystemExit('Use house/current_drawings.py and house/publish.py to issue the current design.')
 assert s['revision']=='R03'
 plot=s['plot']
 w,d=s['width'],s['depth']

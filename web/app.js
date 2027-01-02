@@ -40,7 +40,7 @@ function start(){
   let nav=issued;
   const canvas=renderer.domElement;
   $('stage').append(canvas);
-  // The regular tour always uses the issued R03 scene, room map and routes.
+  // A working proposal is optional. Only the accepted design owns the regular tour.
   const current=makeView(model),proposal=__VINCY__;
   let design,proposalNav;
   function workingNavigation(){
@@ -57,7 +57,8 @@ function start(){
   };
   let drawn=false,gateOpen=false,gatePosition=0;
   const gate=$('gatePreview');
-  const gateView=()=>nav!==issued&&walking&&player?.preset?.name==='Vehicle gate'&&!xray;
+  const activeModel=()=>nav===issued?model:proposal.model;
+  const gateView=()=>walking&&player?.preset?.name==='Vehicle gate'&&!xray;
   gate.onclick=()=>{
     gateOpen=!gateOpen;
     gate.textContent=gateOpen?'Close gate':'Open gate';
@@ -69,6 +70,7 @@ function start(){
     curtains.textContent=drawn?'Open curtains':'Close curtains';
     dirty=true;
   };
+  $('previewOptions').append(gate,curtains);
   let walking=false,level=-1,dirty=true,tour=-1,since=0;
   let player,orbit,goal,northUp=false,featured=null,feedback;
   function destination(){
@@ -176,9 +178,9 @@ function start(){
       // Plan +Y is south (world +Z). Looking from the south puts east on the
       // right. Stay just short of the vertical to keep lookAt well defined.
       const whole=l===-1,fov=portrait?44:30;
-      const margin=compare.active?7.9:7.25;
-      const size=Math.max(whole?(portrait?31:28.5):compare.active?11.6:9.5,(whole?12.4:margin)/cam.aspect);
-      return {x:cx+(whole?1.9:0),y:whole?15.4:compare.active?6.2:cy-.42,z:whole?5:model.heights[l]+1.12,
+      const margin=7.95;
+      const size=Math.max(whole?(portrait?31:28.5):11.65,(whole?12.4:margin)/cam.aspect);
+      return {x:cx+(whole?1.9:0),y:whole?15.4:cy,z:whole?5:model.heights[l]+1.12,
         azimuth:0,pitch:Math.PI/2-.0001,distance:size/Math.tan(fov*Math.PI/360),fov};
     }
     if(xray&&l===-1){
@@ -232,8 +234,8 @@ function start(){
     for(let l=0;l<=2;l++){
       const title=document.createElement('h3');
       title.textContent=levelNames[l];
-      if(nav!==issued&&proposal.model.areas&&l<2){
-        const area=proposal.model.areas[floorViews[l]];
+      if(activeModel().areas&&l<2){
+        const area=activeModel().areas[floorViews[l]];
         title.textContent+='  ·  '+Math.round(area/.3048**2).toLocaleString('en-US')+' sq ft';
       }
       $('placeList').append(title);
@@ -250,7 +252,9 @@ function start(){
 
   // Match moved rooms by use. For a new space, compare to the nearest equivalent.
   function counterpart(view,route){
-    const aliases=proposal?.model.correspondence||{};
+    const exact=route.places.find(p=>p.name===view.name&&p.level===view.level);
+    if(exact)return exact;
+    const aliases=proposal?.model.correspondence||model.correspondence||{};
     const other=route===issued?aliases[view.name]:Object.keys(aliases).find(k=>aliases[k]===view.name);
     const name=route===issued?other||view.name:
       (view.name==='Bath 3'?other:view.name);
@@ -259,8 +263,8 @@ function start(){
   }
   function select(mode){
     document.body.classList.toggle('splitting',mode==='split');
-    $('brand').querySelector('p').textContent='Thirumala  ·  '+({vincy:'Vincy Design',current:'Concept R03',split:'Design comparison'})[mode];
-    $('layers').querySelector('a').textContent=mode==='current'?'Materials & quantities ↗':'R03 materials & quantities ↗';
+    $('brand').querySelector('p').textContent='Thirumala  ·  '+({vincy:'Vincy Design',current:'Concept '+model.revision,split:'Design comparison'})[mode];
+    $('layers').querySelector('a').textContent='Materials & quantities · '+model.revision+' ↗';
     const next=mode==='current'||!proposal?issued:workingNavigation();
     if(next!==nav){
       const scroll=$('placeList').scrollTop;
@@ -326,7 +330,7 @@ function start(){
   floors.forEach(el=>el.onclick=()=>{
     const l=+el.dataset.level;
     if(walking&&l!==-1)enter(l);
-    else orbitAt(l,false,!walking&&(northUp||nav!==issued&&l>=0));
+    else orbitAt(l,false,!walking&&(northUp||activeModel().site.courts&&l>=0));
   });
   function zoom(scale){goal.distance=clamp(scale*goal.distance,5.2,130);dirty=true;}
   $('closer').onclick=()=>zoom(.81);
@@ -390,7 +394,7 @@ function start(){
     stop();closeMenu();dropKeys();pointers.clear();stickId=null;
     return level;
   };
-  const compare=comparison({changes:__CHANGES__,distinct:!!proposal,suspend,goTo,destination,select,
+  const compare=comparison({changes:__CHANGES__,approved:__ACCEPTED__,revision:model.revision,distinct:!!proposal,suspend,goTo,destination,select,
     redraw:()=>{if(proposal)dirty=true;}});
   const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   addEventListener('keydown',e=>{
@@ -440,7 +444,7 @@ function start(){
           renderer.render(inspect(level,hiddenLayers),cam);
         }else{
           // Update shadows immediately before each revision is drawn.
-          display(level,walking,drawn&&data!==model,player,gatePosition);
+          display(level,walking,drawn,player,gatePosition);
           scene.fog.density=walking?haze:haze*(1-.82*T.MathUtils.smoothstep(orbit.pitch,1.24,1.56));
           renderer.render(scene,cam);
         }
@@ -458,7 +462,7 @@ function start(){
       gateOpen=false;gatePosition=0;
       gate.textContent='Open gate';
     }
-    curtains.hidden=nav===issued||xray||!gate.hidden||!proposal?.model.curtains?.length;
+    curtains.hidden=xray||!gate.hidden||!activeModel().curtains?.length;
     if(walking){
       cam.fov=cam.aspect<.95?86:70;
       walkCamera(player);
@@ -545,7 +549,7 @@ function start(){
     if(floor>=0){xray=false;orbitAt(floor,true,true);}
     if(slug==='exterior'||slug==='solar'){
       xray=false;
-      orbitAt(-1,true,false,proposal?.model.site.courts?slug:null);
+      orbitAt(-1,true,false,activeModel().site.courts?slug:null);
     }
     if(slug==='site'){xray=false;orbitAt(-1,true,true);}
     if(slug==='offsets'){xray=true;hiddenLayers.delete('offset');layerState();orbitAt(1,true,true);}
@@ -553,7 +557,9 @@ function start(){
     if(!slug.startsWith('walk/'))return;
     const matches=v=>walkSlug(v.name)===slug;
     const old=issued.places.find(matches);
-    const view=nav.places.find(matches)||(compare.active&&nav!==issued&&old&&counterpart(old,nav));
+    const legacy=model.correspondence||{};
+    const alias=Object.keys(legacy).find(name=>walkSlug(legacy[name])===slug);
+    const view=nav.places.find(matches)||(nav!==issued&&old&&counterpart(old,nav))||nav.places.find(v=>v.name===alias);
     if(view){stop();visit(view,false);}
   }
   const linkedView=()=>compare.route(location.hash.slice(1));

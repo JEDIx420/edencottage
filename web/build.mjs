@@ -7,15 +7,21 @@ import {navigation,walkSlug} from './navigation.js';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
 const scene=JSON.parse(read('../vincy/scene.json'));
-// R03 is the issued reference. The independent courtyard proposal leaves the engineering export intact.
+// The historic R03 export is an immutable input for the courtyard generator.
 function reference(file,digest){
   const raw=read('../vincy/r03/'+file).replaceAll('\r\n','\n');
   if(createHash('sha256').update(raw).digest('hex')!==digest)
     throw new Error('The pinned R03 '+file+' changed. Restore it from the issued revision.');
   return JSON.parse(raw);
 }
-const baseline=reference('scene.json','c3f18b3c67db234fb2025d9438c18d9a22f6f6aa44f54c51a5cfbdec29ecd6f9');
-const offsets=reference('offsets.json','e36467de25eb567f66ee0dcb89cba1daf5ced714006c3c0a7812c36db4ddc00a');
+reference('scene.json','c3f18b3c67db234fb2025d9438c18d9a22f6f6aa44f54c51a5cfbdec29ecd6f9');
+reference('offsets.json','e36467de25eb567f66ee0dcb89cba1daf5ced714006c3c0a7812c36db4ddc00a');
+const accepted=file=>JSON.parse(read('../vincy/accepted/'+file));
+const baseline=accepted('scene.json'),offsets=accepted('offsets.json'),approved=accepted('changes.json');
+const revision=baseline.revision;
+if(!/^V[0-9]{2,}$/.test(revision))throw new Error('Invalid accepted revision');
+if(JSON.stringify(baseline)!==JSON.stringify(JSON.parse(read('../output/house/scene.json'))))
+  throw new Error('The published scene does not match the agreed snapshot. Restore it from vincy/accepted/.');
 const workingOffsets=JSON.parse(read('../vincy/offsets.json'));
 const distinct=JSON.stringify(scene)!==JSON.stringify(baseline) ||
   JSON.stringify(workingOffsets)!==JSON.stringify(offsets);
@@ -26,21 +32,24 @@ const targets=new Set(['exterior','solar','site','ground','first','roof','xray',
 if(!Array.isArray(changes)||changes.some(c=>!c||typeof c.title!=='string'||!c.title.trim()||
   typeof c.detail!=='string'||!c.detail.trim()||!targets.has(c.view)))
   throw new Error('Each entry in vincy/changes.json needs a title, detail and valid tour view.');
-const files='../docs/files/';
-const sizes=Object.fromEntries(readdirSync(files).filter(name=>/^[A-Za-z0-9-]+\.(pdf|jpg|zip|ifc|dxf)$/.test(name)).map(name=>[name,statSync(files+name).size]));
+const pending=changes.filter(c=>!approved.some(prev=>prev.title===c.title&&prev.detail===c.detail&&prev.view===c.view));
+const files='../docs/current/';
+const release={__REVISION__:JSON.stringify(revision)};
+const sizes=Object.fromEntries(readdirSync(files).filter(name=>/^[A-Za-z0-9-]+\.(pdf|jpg|zip|ifc|dxf|glb|usdz)$/.test(name)).map(name=>[name,statSync(files+name).size]));
 // Load the PDF writer on demand when a reviewer requests a marked copy.
 const licenses=['pdf-lib/LICENSE.md','@pdf-lib/standard-fonts/LICENSE.md','@pdf-lib/upng/LICENSE',
   'pako/LICENSE','tslib/LICENSE.txt','tslib/CopyrightNotice.txt'].map(name=>read('node_modules/'+name)).join('\n');
-await build({entryPoints:['review-pdf.js'],bundle:true,outfile:'../docs/review-pdf.js',
+await build({entryPoints:['review-pdf.js'],bundle:true,outfile:files+'review-pdf.js',define:release,
   format:'esm',minify:true,target:'es2020',legalComments:'inline',footer:{js:'/*\n'+licenses.replaceAll('*/','* /')+'\n*/'}});
 const bundled=await build({entryPoints:['app.js'],bundle:true,write:false,minify:true,format:'iife',target:'es2020',legalComments:'inline',define:{
-  __FILE_SIZES__:JSON.stringify(sizes),__EDEN_SCENE__:JSON.stringify(baseline),
-  __VINCY__:JSON.stringify(distinct?{model:scene,offsets:workingOffsets}:null),__CHANGES__:JSON.stringify(changes)
+  ...release,__ACCEPTED__:JSON.stringify(approved),__FILE_SIZES__:JSON.stringify(sizes),__EDEN_SCENE__:JSON.stringify(baseline),
+  __VINCY__:JSON.stringify(distinct?{model:scene,offsets:workingOffsets}:null),__CHANGES__:JSON.stringify(pending)
 }});
 const font=(dir,name)=>readFileSync('node_modules/'+dir+'/files/'+name+'.woff2').toString('base64');
 const notices=['three','@fontsource-variable/manrope','@fontsource/cormorant-garamond'].map(pkg=>read('node_modules/'+pkg+'/LICENSE')).join('\n').replace(/--/g,'- -');
 const output=read('index.template.html')
 .replace('<!-- LIBRARY -->',()=>read('library.html'))
+.replaceAll('@@REVISION@@',revision)
 .replace('/* STYLE */',()=>read('style.css')+'\n'+read('library.css')+'\n'+read('comparison.css'))
 .replace('@@MANROPE@@',font('@fontsource-variable/manrope','manrope-latin-wght-normal'))
 .replace('@@GARAMOND@@',font('@fontsource/cormorant-garamond','cormorant-garamond-latin-600-normal'))

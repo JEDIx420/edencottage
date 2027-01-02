@@ -1,6 +1,6 @@
 // Architectural layers only, all sourced from the model. No inferred frame.
 import * as T from 'three';
-import offsets from '../vincy/r03/offsets.json';
+import offsets from '../vincy/accepted/offsets.json';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function assembly(model,wallOffsets=offsets){
   const view=new T.Scene(),layers=[];

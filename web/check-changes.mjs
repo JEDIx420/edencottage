@@ -18,7 +18,7 @@ const changes=JSON.parse(read('vincy/changes.json'));
 const roomAreas=file=>navigation(JSON.parse(read(file))).places
   .filter(p=>p.room).sort((a,b)=>a.level-b.level)
   .map(p=>[p.name,(p.room.area*10.76391041671).toFixed(1)+' sq ft']);
-const issued=roomAreas('vincy/r03/scene.json'),proposed=roomAreas('vincy/scene.json');
+const issued=roomAreas('vincy/accepted/scene.json'),proposed=roomAreas('vincy/scene.json');
 const temp=mkdtempSync(join(tmpdir(),'eden-comparison-'));
 const safari=process.argv.includes('--webkit');
 const browser=safari?await webkit.launch({executablePath:webkit.executablePath()}):
@@ -44,7 +44,7 @@ try{
   await page.goto(url);
   await loc('cover').waitFor({state:'hidden',timeout:15000});
   assert(await loc('compareTools').isHidden());
-  assert.match(await page.textContent('#brand p'),/Concept R03/);
+  assert.match(await page.textContent('#brand p'),/Concept V03/);
   await reachable('#changes');
   await shot('changes-entry');
   await loc('rooms').click();
@@ -53,7 +53,10 @@ try{
   await loc('changes').click();
   assert.equal(await pressed('[data-version="split"]'),'true');
   assert.equal(await loc('sameDesign').isVisible(),!changes.length);
-  assert.equal(await loc('revisionList').locator('button').count(),changes.length);
+  const approved=JSON.parse(read('vincy/accepted/changes.json'));
+  const pending=changes.filter(c=>!approved.some(a=>JSON.stringify(a)===JSON.stringify(c)));
+  assert.equal(await loc('revisionList').locator('button').count(),approved.length+pending.length);
+  if(!pending.length)assert.match(await loc('revisionCount').textContent(),/Up to date/);
   await shot('changes-split');
   const grip=await page.locator('#divider span').boundingBox();
   await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
@@ -107,7 +110,7 @@ try{
   await page.locator('#revisions summary').tap();
   await loc('revisionList').getByRole('button',{name:/Room areas in square feet/}).tap();
   await loc('places').waitFor();
-  assert.equal(new URL(page.url()).hash,'#changes/vincy/rooms');
+  assert.equal(new URL(page.url()).hash,'#changes/current/rooms');
   await page.locator('[data-version="vincy"]').tap();
   assert.equal(await pressed('[data-version="vincy"]'),'true');
   await verifyAreas();
@@ -129,8 +132,8 @@ try{
   await loc('curtains').tap();
   assert.equal(await loc('curtains').textContent(),'Close curtains');
   await page.locator('[data-version="current"]').tap();
-  assert.equal(new URL(page.url()).hash,'#changes/current/walk/bedroom-2');
-  await loc('curtains').waitFor({state:'hidden'});
+  assert.equal(new URL(page.url()).hash,'#changes/current/walk/master-bedroom');
+  await reachable('#curtains');
   await page.locator('[data-version="split"]').tap();
   assert.equal(new URL(page.url()).hash,'#changes/walk/master-bedroom');
   await loc('rooms').tap();
@@ -139,7 +142,7 @@ try{
   await page.locator('[data-version="vincy"]').tap();
   await verifyAreas();
   await loc('endCompare').tap();
-  assert.equal(new URL(page.url()).hash,'#walk/bedroom-2');
+  assert.equal(new URL(page.url()).hash,'#walk/master-bedroom');
   await page.goto(url+'#changes/vincy/walk/vehicle-gate');
   await loc('gatePreview').waitFor({state:'visible'});
   await reachable('#gatePreview');
@@ -155,7 +158,7 @@ try{
   await loc('gatePreview').waitFor({state:'hidden'});
   await reachable('#curtains');
   await loc('endCompare').tap();
-  console.log('Checked '+issued.length+' R03 and '+proposed.length+' Vincy room areas and matched room switching.');
+  console.log('Checked '+issued.length+' current and '+proposed.length+' Vincy room areas and matched room switching.');
   console.log('Desktop and phone controls, divider, deep links, layers and room continuity passed.');
 
   // Tint both sides of the facade in a temporary proposal. Verify actual
@@ -163,15 +166,16 @@ try{
   const source=join(temp,'web');
   cpSync(join(root,'web'),source,{recursive:true,filter:p=>!['node_modules','checks'].includes(basename(p))});
   symlinkSync(join(root,'web/node_modules'),join(source,'node_modules'),'dir');
-  cpSync(join(root,'vincy/r03'),join(temp,'vincy/r03'),{recursive:true});
+  cpSync(join(root,'vincy'),join(temp,'vincy'),{recursive:true});
   mkdirSync(join(temp,'docs'),{recursive:true});
-  mkdirSync(join(temp,'docs/files'));
+  mkdirSync(join(temp,'docs/current'));
   mkdirSync(join(temp,'output/house'),{recursive:true});
-  const fixture=JSON.parse(read('vincy/r03/scene.json'));
-  fixture.materials.white='#ab1842';
+  writeFileSync(join(temp,'output/house/scene.json'),read('vincy/accepted/scene.json'));
+  const fixture=JSON.parse(read('vincy/accepted/scene.json'));
+  for(const name of Object.keys(fixture.materials))fixture.materials[name]='#ab1842';
   fixture.materials.wall='#ab1842';
   writeFileSync(join(temp,'vincy/scene.json'),JSON.stringify(fixture));
-  writeFileSync(join(temp,'vincy/offsets.json'),read('vincy/r03/offsets.json'));
+  writeFileSync(join(temp,'vincy/offsets.json'),read('vincy/accepted/offsets.json'));
   writeFileSync(join(temp,'vincy/changes.json'),JSON.stringify([
     {title:'Test finish',detail:'Temporary colour for regression testing',view:'exterior'}
   ]));
@@ -186,11 +190,12 @@ try{
     return Promise.all([135,435].map(x=>page.screenshot({clip:{x,y:200,width:230,height:180}})));
   };
   assert(await loc('compareTools').isHidden());
-  assert.match(await page.textContent('#brand p'),/Concept R03/);
+  assert.match(await page.textContent('#brand p'),/Concept V03/);
+  await page.goto(fixtureUrl+'#exterior');
   const samples={initial:await capture()};
   await loc('changes').click();
   await page.click('#revisions summary');
-  await page.click('#revisionList button');
+  await page.locator('#revisionList button').filter({hasText:'Test finish'}).click();
   for(const mode of ['vincy','current','split']){
     await page.click('[data-version="'+mode+'"]');
     samples[mode]=await capture();
@@ -203,13 +208,13 @@ try{
   samples.reloaded=await capture();
   for(const side of [0,1]){
     for(const state of ['initial','closed','reloaded']){
-      assert(samples[state][side].equals(samples.current[side]),'Expected R03 for '+state);
+      assert(samples[state][side].equals(samples.current[side]),'Expected current V03 for '+state);
     }
     assert(!samples.current[side].equals(samples.vincy[side]),'Designs must differ on side '+side);
     assert(samples.split[side].equals(samples[side?'vincy':'current'][side]),'Wrong revision or changed camera on side '+side);
   }
   assert.deepEqual(errors,[]);
-  console.log('Verified R03 on entry, closing and refresh, and correct pixels on both sides of an edited model.');
+  console.log('Verified current V03 on entry, closing and refresh, and correct pixels on both sides of an edited model.');
 }finally{
   await browser.close();
   rmSync(temp,{recursive:true,force:true});

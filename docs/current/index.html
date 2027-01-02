@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Eden Cottage · V03 design review</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:74px}body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#223e39;background:#f5f4ec}
+a{color:#196353;text-underline-offset:.18em}main,nav,footer{max-width:1050px;margin:auto;padding:0 clamp(17px,4vw,42px)}
+nav{display:flex;gap:20px;align-items:center;overflow:auto;white-space:nowrap;font-size:14px;height:60px}nav a{text-decoration:none;font-weight:650}
+nav a:first-child{margin-right:auto}header{position:sticky;top:0;background:#f5f4ecf7;box-shadow:0 1px #d7dfd8;z-index:2}
+section{padding:46px 0 36px;border-bottom:1px solid #b0c2b7}h1,h2,h3,p,figure{margin:0 0 16px}h1,h2{font:normal clamp(34px,5.6vw,62px)/1.04 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:clamp(30px,4.4vw,43px)}h3{font:normal 26px/1.2 Georgia,serif;margin-top:25px}h4,.over{font:bold 12px/1.3 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#954523;margin:0 0 13px}
+.hero,.split{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;margin:12px 0 25px}.hero img,.split img,video{width:100%;display:block;border-radius:14px}
+.links{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}.links a{display:block;text-decoration:none;color:white;background:#214a40;padding:11px 16px;border-radius:9px;font-size:14px;font-weight:600}
+.links a:hover{background:#326858}p,li{max-width:90ch}li{margin-bottom:.67em}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0}
+td,th{padding:9px;border-bottom:1px solid #c3ccc4;text-align:left;vertical-align:top}th{background:#e0e9df;font-weight:650}
+#materials td:not(:first-child),#materials th:not(:first-child){text-align:right}
+.info{padding:17px 20px;margin:20px 0;background:#e2eae0;border-left:4px solid #618370;border-radius:0 8px 8px 0}
+.figure{display:block;font:38px/1.3 Georgia,serif}.note,small{font-size:.86em;color:#496059}
+.calculator{background:#163f37;padding:24px;border-radius:16px;color:white;margin:24px 0}
+.calculator h3{margin:0 0 20px}.inputs,.gallery,.outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.inputs{grid-template-columns:repeat(4,1fr)}label{display:flex;flex-direction:column;font-size:14px;justify-content:space-between;gap:7px}
+input{border:0;border-radius:6px;margin:0;width:100%;padding:10px;font-size:18px;color:#142e28;background:#faf8ef}
+.outputs{margin:20px 0 0;border-top:1px solid #ffffff40;padding-top:15px;font-size:14px}
+#balance{color:#f3cd96;margin:14px 0 0}button{background:none;color:white;border:none;cursor:pointer;text-decoration:underline;font-size:14px}
+.gallery{margin:25px 0}.photo{display:block;text-decoration:none;font-size:14px;font-weight:600}.photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:5px}
+#rules h2:not(:first-of-type){font-size:29px;margin:30px 0 17px}#rules{overflow-wrap:anywhere}footer{padding-top:30px;padding-bottom:40px}
+@media(max-width:710px){body{font-size:15px}section{padding:30px 0 15px}.hero,.split,.outputs{grid-template-columns:1fr;gap:12px}
+.gallery,.inputs{grid-template-columns:1fr 1fr;gap:14px}.calculator{padding:16px}.figure{font-size:30px}.outputs div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+td,th{padding:6px 3px;font-size:12px;overflow-wrap:anywhere}nav{gap:14px}.links a{font-size:13px;padding:9px 12px}}
+@page{size:A4;margin:16mm 17mm 20mm}
+@media print{
+body{font-size:10pt;line-height:1.38;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header,.links,footer,#gallery,button,.web{display:none}main{padding:0}section{padding:0;border:0;break-before:page}section:first-child{break-before:auto}
+h1{font-size:32pt}h2{font-size:25pt}h3,#rules h2:not(:first-of-type){font-size:17pt;margin:14px 0 9px}h2,h3,h4{break-after:avoid}
+p,li,table,.calculator,.split,.hero{break-inside:avoid}p,figure,li{margin-bottom:9px}ul{padding-left:18px}
+table{font-size:9pt;margin:12px 0}td,th{padding:6px}.info{padding:11px;margin:11px 0}
+.split,.hero{margin:9px 0 11px;gap:20px}.split img,.hero img{max-height:158px;object-fit:cover}
+.calculator{padding:14px;margin:12px 0}.calculator h3{margin:0 0 12px}
+.inputs,.outputs{gap:12px}.outputs,label,input{font-size:9pt}input{padding:4px}.figure{font-size:18pt}.outputs{margin-top:12px;padding-top:9px}
+#balance{margin-top:6px}#rules a{color:#125b55}#rules{font-size:9.6pt}#rules p,#rules li{orphans:3;widows:3}
+}
+</style></head><body>
+<header><nav><a href="../">← 3D tour</a><a href="#solar">Solar</a><a href="#materials">Quantities</a><a href="#gallery">Film &amp; views</a><a href="#rules">Site checks</a></nav></header>
+<main>
+<section id="design"><div class="hero"><div><div class="over">Thirumala &nbsp; / &nbsp; Current concept V03</div>
+<h1>Eden Cottage</h1><p>Vincy’s courtyard design brings the living room out to the bamboo garden and shelters a second stone walk beside the dining room.</p>
+<div class="links"><a href="Design-review-V03.pdf" download>Review PDF ↓</a><a href="../#downloads">Drawings &amp; CAD</a></div>
+</div><img src="Exterior.webp" alt="East approach with screened balconies, boundary and pedestrian gate"></div>
+<h3>What’s included in 3,176.2 sq ft</h3>
+<p>The two main floors include walls, stairs, the utility and 35.2 sq ft of projecting bays. The roof stair enclosure adds 167.3 sq ft separately. The porch, balconies, courtyards, drying strip and carport are outside this total. Check the statutory and cost areas separately.</p>
+<table><thead><tr><th>Level</th><th>Gross sq ft</th><th>Arrangement</th></tr></thead>
+<tbody><tr><td>Ground</td><td>1,571.4</td><td>East porch, north living room, music and reading seats, northwest bedroom with shower, kitchen, dining, utility and guest WC.</td></tr>
+<tr><td>First</td><td>1,604.8</td><td>Northwest master suite, southwest bedroom with a south bay, family lounge, library and southeast office with cinema screen and WC.</td></tr></tbody></table>
+<h3>Walk through the changes</h3>
+<p><strong>Ground floor.</strong> Use the parcel flap at the pedestrian entrance. The vehicle gate slides apart to both sides. The piano, four guitars and two ukuleles sit by the north courtyard. The dining partition opens toward the kitchen. Return drawers, tall cabinets and a coffee counter keep appliances off the main work surface. Laundry doors lead to a screened west drying strip.</p>
+<p><strong>Upstairs.</strong> The master bedroom has a north balcony and 249.6 sq ft of usable space. The two 200 sq ft bedrooms have projecting window seats. All three bedrooms have desks, fitted wardrobes and attached showers. The separate office has two desks and two balcony doors. Choose Cinema to see the screen drop over the cabinets.</p>
+<div class="info"><strong>How revisions work.</strong> The regular tour opens V03. Changes shows Vincy’s continuing proposal alongside this version. The two views match immediately after acceptance. The accepted drawing package stays fixed while new ideas are under review.</div>
+<div class="links"><a href="../#walk/north-courtyard">North courtyard</a><a href="../#walk/kitchen-storage">Kitchen</a><a href="../#walk/master-bedroom">Master bedroom</a><a href="../#walk/cinema">Cinema</a></div>
+</section>
+<section id="solar">
+<div class="over">01 &nbsp; / &nbsp; Roof &amp; energy</div><h2>Shade for the lounge, room for the garden</h2>
+<div class="split"><img src="Roof.webp" alt="Rooftop plan with photovoltaic modules above the west lounge and herb beds east">
+<p>10 × 500 W landscape modules in two columns and five rows tilt 6° south over the west lounge. The east garden has an open strip between the planting beds. The separate bench on the south faces the orchard. Keep circulation around the stair and drains open.</p></div>
+<p>Each <a href="https://www.waaree.com/upload/media/elite_r_series_bin_33_490_520_wel_epd_490_520_108_bin_hc_00_06022025_1782474468.pdf">Waaree BiN-33-500 reference module</a> is 1.961 × 1.134 × 0.035 m. The array has 22.24 m² of panel surface and 280 kg of modules alone. The rack provides shade with open joints. It is unsuitable as a watertight roof.</p>
+<form class="calculator" onsubmit="return false">
+<h3>Would 5.0 kWp cover a typical day?</h3>
+<div class="inputs">
+<label>ACs in use<input id="units" type="number" min="0" max="3" step="1" value="3"></label>
+<label>Avg kW per AC<input id="draw" type="number" min="0" max="5" step="any" value="0.95"></label>
+<label>Hours per AC/day<input id="hours" type="number" min="0" max="24" step="any" value="4.5"></label>
+<label>Other kWh/day<input id="other" type="number" min="0" max="300" step="any" value="6"></label>
+<label>Yield per kWp/day<input id="yield" type="number" min="0" max="8" step="any" value="4"></label>
+<button type="reset">Reset assumptions</button>
+</div>
+<div class="outputs" aria-live="polite"><div>Daily use <output id="use" class="figure"></output></div><div>PV per day <output id="produce" class="figure"></output></div><div>Energy match <output id="size" class="figure"></output></div></div>
+<p id="balance"></p></form>
+<p><strong>Working assumptions.</strong> Three ACs × 0.95 kW average electrical input × 4.5 h = 12.83 kWh daily. Other loads allow 6 kWh including fridge 1.3, fans 1.4, lighting 0.5, TV 0.4, cooler 0.6, pump and washing 0.8, miscellaneous 1.0. These are examples. Replace with bills or meter readings. At 8 hours per AC the same home uses 28.8 kWh/day.</p>
+<p><a href="https://ekiran.kseb.in/public/faqs">KSEB’s rooftop FAQ</a> gives 4–6 units/day per kWp on a south-facing roof. The example uses 4. At 3, the same array supplies 15 kWh/day. Monthly weather, tree and stair shading, losses, low tilt and dirt can change production. A daily energy match cannot establish peak capacity, bill savings or night backup.</p>
+<p class="note">Before purchase, obtain a shade and wind study, structural and electrical review, current KSEB connection terms and a 12-month load profile. Check rack clearance, module suitability overhead, cleaning access, fall protection, drainage, inverter sizing and earthing. No battery is assumed. Grid supply is needed after sunset.</p>
+</section>
+<section id="materials"><div class="over">02 &nbsp; / &nbsp; Architectural takeoff</div>
+<h2>What the model measures</h2>
+<p>46 unpriced items, 42 wall records and 38 rough openings. The CSV files use metres, square metres and cubic metres. Wall and opening references link back to IFC4. Use the downloadable schedule to compare quotations on the same scope.</p>
+<div class="links"><a download href="Takeoff-V03.csv">Quantities ↓</a><a download href="Walls-V03.csv">Walls ↓</a><a download href="Openings-V03.csv">Openings ↓</a><a href="../#offsets">Wall offsets ↗</a><a href="../#xray">X-ray ↗</a></div>
+<table><thead><tr><th>Level</th><th>Net face m²</th><th>IFC walls m³</th><th>Joined walls m³</th><th>Slab plan m²</th></tr></thead><tbody><tr><td>Ground</td><td>199.577</td><td>34.916</td><td>34.755</td><td>144.312</td></tr><tr><td>First</td><td>240.642</td><td>40.877</td><td>40.842</td><td>155.025</td></tr><tr><td>Roof</td><td>35.711</td><td>7.142</td><td>7.142</td><td>138.200</td></tr><tr><th>Total</th><th>475.930</th><th>82.935</th><th>82.740</th><th>437.538</th></tr></tbody></table>
+<p class="note">Wall faces deduct openings once. IFC volumes count each element separately. The joined value also deducts intersections using the union at each height. The slab plan sums the modeled plates, with their voids and included balcony surfaces. It includes the roof slab. The pavilion cap and half-landings are separate. Rounding may affect totals.</p>
+<h3>What to price and what to defer</h3>
+<ul><li><b>Walls.</b> Compare locally available masonry with plaster and a light exterior finish for the proposed 200 mm perimeter and 150 mm partition zones. Check the stair walls and projecting bays separately. Wall volumes are envelopes with no deduction for a future frame.</li>
+<li><b>Floors and terrace.</b> Price tiles by room after finishes are selected. Allow for a slip-resistant outdoor finish, positive falls, waterproofing, accessible drains, overflows and a flood test. The modeled 200 mm slab depth is a placeholder. Slab plan area differs from usable or billable floor area.</li>
+<li><b>Openings and shade.</b> Compare powder-coated aluminium windows with replaceable mesh and simple external fins. Use safety glazing where required. Timber colours indicate appearance. A steel canopy is an option pending corrosion, connection, wind and foundation design.</li></ul>
+<h3>Where the structure needs coordination</h3>
+<p><strong>V-WALL-12, V-WALL-26, V-WALL-27, V-WALL-28, V-WALL-29, V-WALL-31, V-WALL-32, V-WALL-33, V-WALL-34, V-WALL-35, V-WALL-36, V-WALL-39, V-WALL-40, V-WALL-42.</strong> More than 1 m of each listed upper wall axis falls outside the combined wall outlines below. The pink overlay marks those portions. This geometric filter ignores openings, beams, columns and load capacity. Shorter offsets still require review.</p>
+<p>Obtain survey levels, soil investigation and a structural design covering the entire load path, stair voids, projecting balcony, tank, carport, occupied roof, PV supports and wet planting. Concrete, reinforcement, foundations, MEP lengths, rates and a construction total remain unpriced until those designs and supplier quotes exist.</p>
+</section>
+<section id="gallery"><div class="over">03 &nbsp; / &nbsp; Visual review</div><h2>Walk through the design</h2>
+<video controls playsinline preload="none" src="Review.mp4" poster="Garden.webp"></video>
+<div class="links"><a download href="Review.mp4">Family film ↓</a><a href="../#walk/bedroom-3">Enter Bedroom 3</a><a href="../#walk/chicken-run">Visit the chickens</a></div>
+<div class="gallery"><a class="photo" href="Exterior.webp" target="_blank" rel="noopener"><img src="Exterior.webp" loading="lazy" alt="East approach"><span>East approach ↗</span></a><a class="photo" href="Entrance.webp" target="_blank" rel="noopener"><img src="Entrance.webp" loading="lazy" alt="Porch and gate"><span>Porch and gate ↗</span></a><a class="photo" href="North-courtyard.webp" target="_blank" rel="noopener"><img src="North-courtyard.webp" loading="lazy" alt="Bamboo walk"><span>Bamboo walk ↗</span></a><a class="photo" href="Living.webp" target="_blank" rel="noopener"><img src="Living.webp" loading="lazy" alt="Living room"><span>Living room ↗</span></a><a class="photo" href="Music.webp" target="_blank" rel="noopener"><img src="Music.webp" loading="lazy" alt="Music nook"><span>Music nook ↗</span></a><a class="photo" href="Kitchen.webp" target="_blank" rel="noopener"><img src="Kitchen.webp" loading="lazy" alt="Kitchen and storage"><span>Kitchen and storage ↗</span></a><a class="photo" href="Dining.webp" target="_blank" rel="noopener"><img src="Dining.webp" loading="lazy" alt="Dining room"><span>Dining room ↗</span></a><a class="photo" href="South-courtyard.webp" target="_blank" rel="noopener"><img src="South-courtyard.webp" loading="lazy" alt="The covered court"><span>The covered court ↗</span></a><a class="photo" href="Master.webp" target="_blank" rel="noopener"><img src="Master.webp" loading="lazy" alt="Master bedroom"><span>Master bedroom ↗</span></a><a class="photo" href="Bedroom.webp" target="_blank" rel="noopener"><img src="Bedroom.webp" loading="lazy" alt="Southwest bedroom"><span>Southwest bedroom ↗</span></a><a class="photo" href="Office.webp" target="_blank" rel="noopener"><img src="Office.webp" loading="lazy" alt="Office and cinema"><span>Office and cinema ↗</span></a><a class="photo" href="Roof.webp" target="_blank" rel="noopener"><img src="Roof.webp" loading="lazy" alt="Solar canopy"><span>Solar canopy ↗</span></a><a class="photo" href="Lounge.webp" target="_blank" rel="noopener"><img src="Lounge.webp" loading="lazy" alt="Roof lounge"><span>Roof lounge ↗</span></a><a class="photo" href="Garden.webp" target="_blank" rel="noopener"><img src="Garden.webp" loading="lazy" alt="Site and orchard"><span>Site and orchard ↗</span></a><a class="photo" href="Pond-and-coop.webp" target="_blank" rel="noopener"><img src="Pond-and-coop.webp" loading="lazy" alt="Garden court"><span>Garden court ↗</span></a></div></section>
+<section id="rules"><div class="over">04 &nbsp; / &nbsp; Coordination before construction</div>
+<h2>Site and design checks</h2>
+<div class="split"><img src="Garden.webp" alt="Aerial view of the site and carport"><p>The 607 m² outline is reconstructed from four lengths. The 3.6 m lane is shown east. Ground levels remain schematic. Survey the reported west-to-east fall, corners, drains, lane width and road line before setting out the 11.80 × 12.50 m main wall envelope.</p></div>
+<h3>Review the new footprint on site</h3>
+<p>The bay seats project beyond the main walls. Check the balcony over the porch, the south courtyard canopy, the drying yard and every roof edge against confirmed street lines and yard requirements. Confirm the permitted boundary height and gate movement. Test vehicle turns with the actual cars and verify sightlines from the lane.</p>
+<p>Have the local architect recheck the <a href="https://lsgd.kerala.gov.in/town-plans/tp-thiruvananthapuram-corporation/">Corporation land-use and transport maps</a>, the current <a href="https://go.lsgkerala.gov.in/pages/orderGlance.php?select=gazette">municipal rules and amendments</a>, area classification, access, fire provisions and permit route. The earlier R03 analysis used different walls and cannot establish compliance for this revision.</p>
+<h3>Comfort and services</h3>
+<p>The north planting and south screen provide privacy. Review actual daylight and ventilation with the window openings, furniture, blinds, insect mesh and surrounding buildings in place. Check kitchen extraction, bathroom exhaust and fresh air with the cinema darkened. Verify headroom, balcony guards and stair clearances after finishes.</p>
+<p>The tank reservation stays beside the parking bays. Confirm excavation, soil, groundwater, foundations and service access before specifying its capacity. Review rainwater storage, recharge, septic or sewer connections, drainage and overflow together. Keep poultry runoff separate from the guarded pond and drinking-water storage.</p>
+<div class="info"><strong>For family and professional review.</strong> Verify dimensions at the property. Prices, permits, structural design, electrical circuits and plumbing routes are outside this issue. Use the editable files for coordination and return marked revisions against V03.</div>
+<div class="links"><a href="../#feedback">Send feedback</a><a href="../#changes">Review changes</a><a href="../r03.html">R03 archive ↗</a></div></section>
+</main><footer><a href="../#feedback">Send private feedback ↗</a> &nbsp; · &nbsp; Concept only &nbsp; · &nbsp; V03</footer>
+<script>
+const $=id=>document.getElementById(id),form=document.querySelector('form'),fixed=n=>n.toFixed(1);
+function calculate(){
+  const inputs=['units','draw','hours','other','yield'].map($);
+  if(inputs.some(i=>!i.validity.valid||i.value==='')){
+    for(const id of ['use','produce','size'])$(id).value='—';
+    $('balance').textContent='Enter valid values for each input.';return;
+  }
+  const [n,p,h,other,rate]=inputs.map(i=>i.valueAsNumber);
+  const demand=n*p*h+other, supply=5.0*rate;
+  $('use').value=fixed(demand)+' kWh';$('produce').value=fixed(supply)+' kWh';
+  $('size').value=rate?(demand/rate).toFixed(2)+' kWp':'—';
+  $('balance').textContent=fixed(Math.abs(supply-demand))+' kWh '+(supply>=demand?'surplus':'shortfall')+' for the day at these settings.';
+}
+form.oninput=calculate;form.onreset=()=>requestAnimationFrame(calculate);calculate();
+</script></body></html>

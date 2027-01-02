@@ -1,10 +1,10 @@
 # Eden Cottage scene data
 
-The model lives in [design.py](design.py), [exterior.py](exterior.py) [interior.py](interior.py) and [refine.py](refine.py). The generated [scene.json](../output/house/scene.json) supplies the drawings, IFC, Blender and web viewer.
+[The courtyard generator](vincy.py), [joinery](vincy_fitout.py) and [site](vincy_site.py) generate the proposal. [Promotion](promote.py) copies an agreed proposal to [the accepted snapshot](../vincy/accepted/) and [the engineering scene](../output/house/scene.json). The R03 source modules still provide drawing primitives and shared helpers.
 
 ## Coordinates
 
-Use metres relative to the northwest outside corner of the house at the ground-floor finish. X increases east, Y increases south and Z increases up. Three.js uses `(x, z, y)`, Blender uses `(x, -y, z)` and CAD uses millimetres with positive Y north. Floor datums are 0, 3.30 and 6.60 m. The 11.80 × 11.50 m house sits next to an assumed north-south lane. The footprint, site levels and road alignment are for concept review.
+Use metres relative to the northwest outside corner of the house at the ground-floor finish. X increases east, Y increases south and Z increases up. Three.js uses `(x, z, y)`, Blender uses `(x, -y, z)` and CAD uses millimetres with positive Y north. Floor datums are 0, 3.30 and 6.60 m. The 11.80 × 12.50 m house sits next to an assumed north-south lane. The footprint, site levels and road alignment are for concept review.
 
 ## Geometry and interaction
 
@@ -13,16 +13,17 @@ Use metres relative to the northwest outside corner of the house at the ground-f
 - `walls` specifies axes from A to B in increasing X or Y and centred thickness `t`. Each opening starts a measured distance from A. The hinge is at the lower or upper end of that interval. A positive swing opens toward increasing Y for horizontal walls and increasing X for vertical walls.
 - `rooms` provides schedule data, usable extents and label locations. L-shaped rooms have a separate area. Circulation, common walls and the stairs are accounted for in gross floor areas, so adding the room list will give a different figure.
 - `plants` contains plant placement, height and type. The two renderers create their own vegetation. `views` supplies eye and target positions for the guided tour.
-- The stair opening is X 4.65–7.15 and Y 2.28–6.00 m. Each west flight climbs north, turns on a 1.20 m landing and returns south on the east flight. Each flight has ten rises and nine 280 mm treads.
+- The courtyard stair runs west on the south flight and returns east on the north flight. The stair block starts at X 3.00 and Y 5.87. Each flight has ten rises and nine 280 mm treads.
+- The bay frame sill and wall cut sill are different. [Opening helpers](apertures.py) keep the CAD, IFC and measurement schedules consistent.
 
-## Site in R03
+## Site
 
-The `site` object carries the perimeter wall axis, gate extents, porch step levels, landing and east entry centreline. The tank, pond, guard, coop and run use rectangles in the same east/south coordinate frame. Tank geometry reserves space only. The driveway is separate from the pedestrian opening. `house/check.py` verifies the entrance axis and the 1.20 m passage using modeled geometry with the door open. `web/check.mjs` traverses the route with the viewer collision system. Neither test establishes site levels, regulatory clearances or accessibility.
+The `site` object carries the perimeter, gates, porch, courts, work areas and tank reservation. The fixed parcel panel takes 0.60 m of the 2.00 m pedestrian bay. The clear gate centre is 0.30 m south of the door centre. Walk tests check passage through the gate and door. Verify surveyed levels, clearances and accessibility independently.
 
 ## Solar, measurement and coordination
 
 Each photovoltaic module has true dimensions in its local plane. A positive `tilt` of 6° lowers the south edge. The projected north–south span of the module face is its depth times the cosine of that angle. The same slope applies to the grid lines and rails. The module count, geometry and reference rating live in the exported solar metadata and objects.
 
-[The quantity generator](takeoff.py) reopens the IFC. It verifies wall area and volume after openings and the nine main slab parts. Wall intersection deductions use horizontal unions of the wall boxes between consecutive height changes. The comparison file `docs/studies/offsets.json` lists portions of axes outside the combined plan of walls one storey below, on walls where their total exceeds one metre. It does not model loads or supports.
+[The quantity generator](takeoff.py) reopens the IFC. It verifies wall area and volume after openings and the fourteen main slab parts. Wall intersection deductions use horizontal unions of the wall boxes between consecutive height changes. The comparison file `vincy/accepted/offsets.json` lists portions of axes outside the combined plan of walls one storey below, on walls where their total exceeds one metre. It does not model loads or supports.
 
-[The design study](studies.py) combines the schedules, rendered views and [local planning review](regulatory-review.md). Run it before packaging the engineering set. The opening study uses gross rough openings. Operable areas depend on the final window design. The energy calculator uses editable load and yield scenarios.
+[The publication script](publish.py) assembles the accepted review, sources the measurements from the CSV schedules, and publishes the images, family film and engineering package under `docs/current/`. The interactive calculator uses editable load and yield scenarios. The earlier R03 review remains in `docs/studies/`.

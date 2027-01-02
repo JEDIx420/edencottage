@@ -1,6 +1,6 @@
 """Optional iPhone viewing copy. Run with Blender -b --factory-startup -P house/render_mobile.py."""
 import json
-from math import radians
+from math import dist, radians
 from itertools import product
 from pathlib import Path
 import bpy
@@ -12,6 +12,33 @@ data=json.loads((folder/'scene.json').read_text())
 target=folder/'Eden-Cottage.usdz'
 stage=base/'tmp/house/Eden-Cottage.usdz'
 stage.parent.mkdir(parents=True,exist_ok=True)
+
+def check_native_model():
+    """Reject stale project files before producing the mobile review copy."""
+    bpy.ops.wm.open_mainfile(filepath=str(folder/'Eden-Cottage.blend'),load_ui=False,use_scripts=False)
+    sc=bpy.context.scene
+    assert sc['design_revision']==data['revision']
+    assert not bpy.utils.blend_paths(absolute=False,packed=False)
+    names={}
+    for collection in sc.collection.children:
+        if collection.name[:2] not in ('00','01','02','03','04'): continue
+        for obj in collection.objects:
+            if obj.type=='MESH':
+                # Blender adds a numeric suffix when a label repeats.
+                stem,_,suffix=obj.name.rpartition('.')
+                name=stem if stem and suffix.isdecimal() else obj.name
+                names.setdefault(name,[]).append(obj)
+    for part in data['objects']:
+        x,y,z=part.get('center',(0,0,part.get('z')))
+        candidates=names.get(part['name'],[])
+        item=next((obj for obj in candidates
+                   if dist(obj.location,(x,-y,z))<.00005
+                   and abs(obj.rotation_euler.z+radians(part.get('angle',0)))<.00001
+                   and abs(obj.rotation_euler.x-radians(part.get('tilt',0)))<.00001),None)
+        assert item is not None, (part['name'],x,y,z)
+        candidates.remove(item)
+    print('Verified Blender revision',data['revision'],'and',len(data['objects']),'source transforms.')
+
 
 def extents():
     bpy.context.view_layer.update()
@@ -34,6 +61,7 @@ def extents():
     print('Verified',len(panels),'solar panel positions and slopes.')
     return len(meshes), limits
 
+check_native_model()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 assert bpy.ops.import_scene.gltf(filepath=str(folder/'Eden-Cottage.glb'))=={'FINISHED'}
 count,bounds=extents()

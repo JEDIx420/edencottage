@@ -30,7 +30,7 @@ bpy.context.preferences.filepaths.save_version = 0
 sc=bpy.context.scene
 sc.render.use_stamp_filename=False  # Do not embed the local path in public render metadata.
 sc.render.engine='CYCLES'
-sc.cycles.samples=5 if draft else 3 if video else 26
+sc.cycles.samples=5 if draft else 3 if video else 18
 sc.cycles.use_denoising=True
 sc.cycles.max_bounces=4
 sc.cycles.diffuse_bounces=2
@@ -126,7 +126,7 @@ def finish(o):
 
 def upholstered(o):
     return (o['category']=='furniture'
-            and o['mat'] in ('fabric','pearl','sage','linen','rust','clay','sand','blue','greige')
+            and o['mat'] in ('fabric','pearl','sage','linen','rust','clay','sand','blue','greige','cashmere','olive')
             and any(word in o['name'].lower() for word in
                     ('seat','sofa','chair','bench','bed','cushion','rug','pillow','throw','quilt','bolster'))
             and 'art' not in o['name'].lower())
@@ -203,6 +203,8 @@ def populate_garden():
         kind=plant['kind']
         if kind=='palm':
             place("Palm",(x,y,z),h/11.7)
+        elif kind=='bamboo':
+            place('Bamboo',(x,y,z),h)
         elif kind=='tree':
             place("Trees",(x,y,z),h/7.2)
         else:
@@ -210,6 +212,34 @@ def populate_garden():
 populate_garden()
 
 def drapery():
+    if content.get('curtains'):
+        # Use the same tracks, sill heights and open positions as the walkthrough.
+        for panel in content['curtains']:
+            level=panel['level']
+            top=content['heights'][level]+panel['top']
+            width=panel['width']
+            blind=panel['blind']
+            height=.185 if blind else panel['top']-panel['bottom']
+            span=width if blind else min(width*.16,.345)
+            folds=max(4,round(width*2.7))
+            count=1 if blind else folds*9
+            for side in ([0] if blind else [-1,1]):
+                patch=Patch()
+                rows=[]
+                for i in range(9):
+                    v=i/8
+                    row=[]
+                    for k in range(count+1):
+                        u=k/count
+                        a=side*(width-span)*.5+(u-.5)*span
+                        d=0 if blind else .038*sin(u*folds*pi*2+(1-v)*.33)*(1.09-.25*v)
+                        x,y=(a,d) if panel['horizontal'] else (-d,a)
+                        row.append((x,y,-height*(1-v)))
+                    rows.append(row)
+                patch.strips(rows,0)
+                make_object('Blackout curtain',patch.build('Fabric',[materials['drape']]),
+                            layers[level],(panel['x'],-panel['y'],top))
+        return
     linen=make_mat("Voile","F7EFE0",.85)
     bs=linen.node_tree.nodes['Principled BSDF']
     bs.inputs['Sheen Weight'].default_value=.34
@@ -502,6 +532,7 @@ for level in [0,1]:
     for x,y in [(2.35,2.1),(9.7,2.45),(9.55,9.3),(2.7,9.2)]:
         ceiling_light(x,y,3.0+3.3*level,65,1.9)
 ceiling_light(5.89,1.14,6.23,190,1.47)
+ceiling_light(5.68,4.03,2.91,82,1.5,(1,.84,.58))
 ceiling_light(5.89,4.06,9.11,90,1.2)
 ceiling_light(12.72,7.22,2.735,57,1.48)
 ceiling_light(11.01,7.22,2.92,64,1.0)
@@ -584,18 +615,30 @@ elif not video:
     room_view('Entrance',(21.6,-7.22,1.43),(12.25,-7.22,1.63),33,(-.84,-.57,-1.16),True)
     room_view('Pond-and-coop',(9.97,-19.82,6.85),(5.9,-27.64,.21),27.2,(-.60,-.94,-1.65))
     room_view('Roof',(13.7,10.7,21.9),(5.86,-5.63,7.54),36,(-.68,1.02,-1.48))
-    room_view('Lounge',(4.09,-6.27,7.96),(2.02,-3.04,7.67),22,(.38,1.1,-.83),True)
-    room_view('Living',(4.25,-.46,1.38),(1.45,-2.26,1.21),19,(.95,-.72,-1.04),True)
-    room_view('Music',(5.31,-.252,1.19),(5.66,-1.86,.79),16.5,(.5,-1.1,-1.14),True)
-    room_view('Dining',(9.94,-6.91,1.48),(5.25,-9.21,1.23),22,(-.54,1.1,-.98),True)
-    room_view('Bedroom',(10.85,-8.33,4.72),(9.1,-10.29,4.48),16.8,(-.77,1.1,-1.02),True)
-    room_view('Office',(10.91,-3.95,4.71),(8.9,-1.52,4.55),18,(-.86,-1.08,-1.15),True)
+
+    # Use each promoted model's own position and line of sight.
+    viewpoints={v['name']:v for v in content['views']}
+    def room_shot(label,name,focal,sun):
+        shot=viewpoints[name]
+        def point(x,y,z):return (x,-y,z)
+        room_view(label,point(*shot['eye']),point(*shot['target']),focal,sun,True)
+    room_shot('Lounge','Sky lounge',18.,(.38,1.1,-.83))
+    room_shot('Living','Living',17.2,(-.75,-.85,-1.04))
+    room_shot('Music','Music nook',16.0,(.12,-1.1,-1.14))
+    room_shot('Dining','Dining',17.,(-.31,1.16,-.98))
+    room_shot('Bedroom','Bedroom 3',16.8,(.47,1.1,-1.02))
+    room_shot('Office','Office / theatre',17.,(-.86,.78,-1.15))
+    room_shot('Kitchen','Kitchen',16.8,(.35,1.15,-1.1))
+    room_shot('Master','Master bedroom',17.5,(.6,-.80,-1.1))
+    room_shot('North-courtyard','North courtyard',18.4,(-.86,-1.08,-1.15))
+    room_shot('South-courtyard','South courtyard',18.,(-.24,.84,-1.12))
 
     for screen in bpy.data.screens:
         for area in screen.areas:
             for space in area.spaces:
                 if space.type == 'FILE_BROWSER' and space.params:
                     space.params.directory=b"//"
+    sc['design_revision']=content['revision']
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'Eden-Cottage.blend'),compress=True)
     if '--models' not in sys.argv:
         save_render(out/'Exterior.png')
@@ -610,7 +653,7 @@ else:
     sc.cycles.samples=3
     sc.render.image_settings.file_format='PNG'
     sc.render.image_settings.compression=9
-    frames=tmp/'flight-R03'
+    frames=tmp/('flight-'+content['revision'])
     frames.mkdir(exist_ok=True)
     count=120
     for i in (range(count) if '--check' not in sys.argv else [0,1,60,119]):
@@ -627,4 +670,4 @@ else:
         subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','24',
                         '-i',str(frames/'%04d.png'),'-frames:v',str(count),'-an',
                         '-pix_fmt','yuv420p','-c:v','libx264','-crf','16','-movflags','+faststart',
-                        '-metadata','title=Eden Cottage R03 | Terrace to east gate',str(out/'Flyby.mp4')],check=True)
+                        '-metadata',f"title=Eden Cottage {content['revision']} | Terrace to east gate",str(out/'Flyby.mp4')],check=True)

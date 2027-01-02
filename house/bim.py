@@ -1,10 +1,11 @@
-"""Build the R03 architectural coordination IFC from the shared metric scene.
+"""Build the current architectural coordination IFC from the shared metric scene.
 
 The plan origin is the northwest slab corner, +X east and +Y north. The IFC
 project uses millimetres. The scene uses metres and +Y south. This file models
 the building, entry, carport and selected external works for coordination.
 """
 from collections import Counter, defaultdict
+from apertures import host_cut
 import json
 from math import cos, radians, sin
 from pathlib import Path
@@ -20,11 +21,14 @@ from ifcopenshell.api import aggregate, context, feature, geometry, project, roo
 OUT = Path(__file__).resolve().parents[1] / 'output/house'
 TARGET = OUT / 'Eden-Cottage.ifc'
 S = json.loads((OUT / 'scene.json').read_text())
+revision = S['revision']
+courtyard = 'courts' in S['site']
+prefix = 'V-WALL-' if courtyard else 'WALL-'
 F = project.create_file(version='IFC4')
 F.header.file_name.name = TARGET.name
 F.header.file_name.author = ('Eden Cottage',)
 F.header.file_name.organization = ('Eden Cottage',)
-F.header.file_name.authorization = 'R03 concept only. Not for construction.'
+F.header.file_name.authorization = f'{revision} concept only. Not for construction.'
 counts = Counter()
 bounds = {}
 volumes = {}
@@ -36,12 +40,15 @@ def product(cls, name, typ=None, key=None):
     # Stable IDs for regenerated elements with the same design key.
     counts[(cls, name)] += 1
     key = key or f'{name}-{counts[(cls, name)]}'
-    uid = uuid5(NAMESPACE_URL, f'eden-cottage/{cls}/{key}')
+    # Preserve the project identity. Never pair the same ordinal wall in two
+    # unrelated layouts during a model diff.
+    layout = 'courtyard/' if courtyard else ''
+    uid = uuid5(NAMESPACE_URL, f'eden-cottage/{layout}{cls}/{key}')
     obj.GlobalId = ifcopenshell.guid.compress(uid.hex)
     return obj
 
 
-project_obj = product('IfcProject', 'Eden Cottage | R03 | Concept only')
+project_obj = product('IfcProject', f'Eden Cottage | {revision} | Concept only')
 project_obj.Description = ('Coordination model. Local datum and assumed levels. Appearance colours only. '
                            'No specified assemblies, structural sizing or reinforcement. Not for construction.')
 project_obj.GlobalId = '2K0zM2up9NuvXjtLgoACp2'  # Permanent project identity across issues.
@@ -161,12 +168,22 @@ def window_parts():
     batches=[]
     previous=None
     for p in S['objects']:
-        if p['category'] not in ('door','window') or p['name']=='Vent rail':
+        # Vincy swing doors have fixed frames in the detail layer. Locksets
+        # are appended after the room geometry and share the leaf hinge ID.
+        if p['name'] in ('Lockset','Lock bolt','Lock shield'):
+            continue
+        if p['name'] not in ('Reveal','Transom') and (
+                p['category'] not in ('door','window') or p['name']=='Vent rail'):
             continue
         if p['name']=='Reveal' and previous!='Reveal':
             batches.append([])
         batches[-1].append(p)
         previous=p['name']
+    if courtyard:
+        doors = {o['hinge']:parts for parts in batches for o in parts if o['name']=='Door leaf'}
+        for o in S['objects']:
+            if o['name'] in ('Lockset','Lock bolt','Lock shield'):
+                doors[o['hinge']].append(o)
     return batches
 
 
@@ -190,18 +207,22 @@ def walls():
                         size=[thick,b-a,h] if vertical else [b-a,thick,h], mat=w['mat'])
         host=create('IfcWall',f'Wall {i:02d}',level,[part(0,length,0,height,t)],
                     'STANDARD',start,angle)
-        host.Tag=f'WALL-{i:02d}'
+        host.Tag=f'{prefix}{i:02d}'
         curve=geometry.add_axis_representation(F,context=axis,axis=((0.,0.),(float(length),0.)))
         geometry.assign_representation(F,product=host,representation=curve)
         net=length*height
         for j,op in enumerate(w['openings'],1):
             a,width,s,h=(op[k] for k in ('start','w','sill','h'))
             b=a+width
-            net-=width*h
-            void=part(a,b,s,h,t+.04)
+            cut_h, cut_sill=host_cut(S,w,op)
+            net-=width*cut_h
+            void=part(a,b,cut_sill,cut_h,t+.04)
             lower=start+(0,0,s)
             cut=create('IfcOpeningElement',f'Opening {i:02d}.{j}',level,[void],'OPENING',
-                       lower+tangent*a,angle,hole_in=host)
+                       start+(0,0,cut_sill)+tangent*a,angle,hole_in=host)
+            if a==0 and np.isclose(b,length) and cut_sill==0:
+                # The full-width, floor-height slider leaves only a header.
+                bounds[host.GlobalId][0][2]=z+cut_h
             kind=op['kind']
             if kind=='gap':
                 continue
@@ -217,18 +238,32 @@ def walls():
                     tags[dims]=('S' if kind=='slider' else 'W')+str(1+sum(k[0]==kind for k in tags))
                 tag=tags[dims]
             is_door=kind!='window'
+            # The frame centreline moves through the thickness of the bay
+            # while the cut remains in the main facade.
+            shift=np.zeros(3)
+            if not np.isclose(cut_sill,s):
+                assert kind=='window'
+                normal=int(not vertical)
+                shift[normal]=xyz(pieces[0])[normal]-start[normal]
             fill=create('IfcDoor' if is_door else 'IfcWindow',f'{tag} | {kind.capitalize()}',
-                        level,pieces,'DOOR' if is_door else 'WINDOW',lower+tangent*(b if reverse else a),
+                        level,pieces,'DOOR' if is_door else 'WINDOW',lower+shift+tangent*(b if reverse else a),
                         angle+(180 if reverse else 0),key=f'fill-{i}-{j}')
             fill.Tag=tag
-            if kind=='door' and level==0 and vertical and x>11:
+            if np.linalg.norm(shift)>0:
+                fill.Description=(f'Projected bay. Frame sill {s*1000:g} mm, '
+                                  f'masonry sill {cut_sill*1000:g} mm.')
+            if kind=='door' and level==0 and vertical and x>S['width']/2:
                 fill.Name=f'{tag} | Main entrance on east lane'
             fill.OverallWidth,fill.OverallHeight=float(1000*width),float(1000*h)
             if kind=='door':
                 left=(op['hinge']=='start')!=reverse
                 fill.OperationType='SINGLE_SWING_LEFT' if left else 'SINGLE_SWING_RIGHT'
             elif kind=='slider':
-                fill.OperationType='SLIDING_TO_RIGHT'
+                if any(p.get('slide') for p in pieces):
+                    fill.Name=f'{tag} | Kitchen / dining telescopic partition'
+                    fill.OperationType='SLIDING_TO_LEFT'
+                else:
+                    fill.OperationType='NOTDEFINED' if courtyard else 'SLIDING_TO_RIGHT'
             else:
                 count=1+sum(p['name']=='Mullion' for p in pieces)
                 fill.PartitioningType={1:'SINGLE_PANEL',2:'DOUBLE_PANEL_VERTICAL',
@@ -238,7 +273,11 @@ def walls():
             along=int(vertical)
             assert np.allclose(hi-lo,[t if vertical else width,width if vertical else t,h],atol=.1), (tag, hi-lo, t, width, h)
             assert np.isclose(hi[along]-lo[along],width) and np.isclose(hi[2]-lo[2],h)
-            assert np.allclose((lo+hi)/2,xyz(void)), (tag,lo,hi,xyz(void))
+            expected=xyz(part(a,b,s,h,t))+shift
+            # Hardware can project different distances on each side.
+            assert np.allclose((lo+hi)[[along,2]]/2,expected[[along,2]],atol=.00002), (tag,lo,hi,expected)
+            frame=next(p for p in pieces if p['name']=='Transom')
+            assert np.isclose(xyz(frame)[1-along],expected[1-along]), (tag,frame,expected)
         measured(host,Length=length,Width=t,Height=height,GrossSideArea=length*height,
                  NetSideArea=net,GrossVolume=length*height*t,NetVolume=net*t)
     assert next(batches,None) is None
@@ -254,12 +293,16 @@ def stairs():
                      origin=(x,-y,z))
         landing=[p for p in parts if p['name']=='Half landing']
         create('IfcSlab',f'Half landing {level+1}',level,landing,'LANDING',parent=stair)
-        for right in (False,True):
+        # A return flight starts one landing above its first flight.
+        # Sort by elevation so both plan orientations use the same logic.
+        names=('South flight','North return') if st.get('alongX') else ('West flight','East return')
+        half_height=(z+S['heights'][level+1])/2
+        for idx,label in enumerate(names):
             items=[o for o in parts if o['name']!='Half landing'
-                   and (o['center'][0]>x+st['width']/2)==right]
+                   and int(o['center'][2]>half_height)==idx]
             n=sum(o['name']=='Stair tread' for o in items)
             assert n==st['treads']
-            name=f'Stair {level+1} / '+('East return' if right else 'West flight')
+            name=f'Stair {level+1} / {label}'
             flight=create('IfcStairFlight',name,level,items,'STRAIGHT',parent=stair)
             flight.NumberOfRisers=n+1
             flight.NumberOfTreads=n
@@ -283,13 +326,25 @@ def envelope():
         'Porch tread':('IfcSlab','LANDING'), 'Garden tread':('IfcSlab','LANDING'),
         'Raised plinth':('IfcBuildingElementProxy','ELEMENT'), 'Floor slab':('IfcSlab','FLOOR'),
         'Porte cochere roof':('IfcSlab','ROOF'), 'Planter':('IfcBuildingElementProxy','ELEMENT')}
+    special.update({
+        'Court canopy':('IfcSlab','ROOF'), 'Courtyard post':('IfcMember','POST'),
+        'Court slab':('IfcCovering','FLOORING'), 'Drying slab':('IfcCovering','FLOORING'),
+        'Court foundation':('IfcBuildingElementProxy','ELEMENT'),
+        'Bamboo bed':('IfcBuildingElementProxy','ELEMENT'),
+        'Drying post':('IfcMember','POST'),
+    })
     for trim in ('Foyer infill', 'Stair infill', 'Spine infill'):
         special[trim]=('IfcBuildingElementProxy','ELEMENT')
-    omitted={'Pot','Light strip','Entry lamp','Glow line','Deck joint','Garden bed','Parking light'}
+    omitted={'Bamboo node','Pot','Light strip','Entry lamp','Glow line','Deck joint','Garden bed','Parking light'}
     groups=defaultdict(list)
     for o in S['objects']:
         cat,name=o['category'],o['name']
-        if name=='Vent rail':
+        if name in ('Reveal','Transom'):
+            continue
+        if name in ('Bay box','Bay cheek','Window backing','Recess lining'):
+            groups[(o['level'],'IfcCovering','CLADDING',name)].append(o)
+            continue
+        if name in ('Vent rail','Fixed pane rail'):
             groups[(o['level'],'IfcMember','MULLION',name)].append(o)
             continue
         if name=='PV module':
@@ -303,7 +358,7 @@ def envelope():
         if cat=='solar':
             groups[(2,'IfcMember','NOTDEFINED',name)].append(o)
             continue
-        if cat not in ('slab','roof','rail','detail','canopy') or name in omitted:
+        if name in omitted or (cat not in ('slab','roof','rail','detail','canopy') and name!='Court jali'):
             continue
         level=min(2,o['level'])
         if name in special:
@@ -313,6 +368,13 @@ def envelope():
         if cat=='rail':
             cls='IfcRailing'
             typ='HANDRAIL' if 'grip' in name or name=='Handrail' else 'GUARDRAIL'
+        elif name in ('Garden stone','Limestone step','Deck board','Balcony finish','Approach stone','Entry path'):
+            cls,typ='IfcCovering','FLOORING'
+        elif name in ('Roof edge','Fascia','Stone facing','Timber lining','Stair lining','Loggia lining'):
+            cls,typ='IfcCovering','CLADDING'
+        elif name in ('Frame','Nook back','Nook end','Court plinth','Herb trough','Office return','Office sill',
+                      'Loggia return','Loggia lintel','Loggia sill','Drying rail','Clothes line','Blackout track'):
+            cls,typ='IfcBuildingElementProxy','ELEMENT'
         elif 'soffit' in name.lower():
             cls,typ='IfcCovering','CEILING'
         else:
@@ -325,6 +387,10 @@ def envelope():
 def site_elements():
     """Site-level assemblies stay distinct from the three building storeys."""
     models = {
+        'Compound jali': ('IfcShadingDevice','NOTDEFINED'),
+        'Privacy panel': ('IfcPlate','SHEET'),
+        'Gate canopy': ('IfcSlab','ROOF'),
+        'Gate lining': ('IfcCovering','CEILING'),
         'Compound cap': ('IfcCovering', 'CLADDING'),
         'Compound plinth': ('IfcBuildingElementProxy', 'ELEMENT'),
         'Compound sill': ('IfcCovering', 'CLADDING'),
@@ -383,6 +449,10 @@ def site_elements():
         'Drive apron': ('IfcCovering', 'FLOORING'),
         'Patio': ('IfcCovering', 'FLOORING'),
     }
+    for name in ('Gate lever','Gate pull','Gate motor','Gate sensor','Parcel panel','Parcel rib',
+                 'Parcel box','Delivery hatch','Delivery flap','Drop grip','Letter slot','Collection door',
+                 'Collection lock','Intercom','Call panel','Call switch'):
+        models[name]=('IfcBuildingElementProxy','ELEMENT')
     groups = defaultdict(list)
     for part in S['objects']:
         if part['level'] != -1:
@@ -395,15 +465,27 @@ def site_elements():
             groups[name].append(part)
     for name, parts in groups.items():
         cls, kind = models[name]
-        obj = create(cls,name,-1,parts,kind)
         if kind == 'GATE':
-            gate = S['site']['pedestrianGate' if name == 'Pedestrian gate' else 'vehicleGate']
-            obj.OverallWidth = round((gate[3]-gate[1])*1000,2)
+            walk = name == 'Pedestrian gate'
+            gate = S['site']['pedestrianGate' if walk else 'vehicleGate']
+            a,b=gate[1],gate[3]
+            if walk and 'walkGate' in S['site']:
+                a,b=S['site']['walkGate']
+            # For the east entrance, local +Y is west (inward) and +X north.
+            # The left jamb holds the pedestrian hinge when viewed from the road.
+            origin=[parts[0]['center'][0],-b,min(p['center'][2]-p['size'][2]/2 for p in parts)]
+            obj=create(cls,name,-1,parts,kind,origin=origin,angle=90)
+            obj.OverallWidth = round((b-a)*1000,2)
             lo,hi = bounds[obj.GlobalId]
             obj.OverallHeight = round((hi[2]-lo[2])*1000,2)
-            if name == 'Pedestrian gate':
-                obj.OperationType = 'DOUBLE_DOOR_SLIDING'
-        elif name == 'Buried tank':
+            if walk and 'walkGate' in S['site']:
+                obj.OperationType='SINGLE_SWING_LEFT'
+                obj.Description='Opening width excludes the parcel panel. Verify clear passage at installation.'
+            else:
+                obj.OperationType='DOUBLE_DOOR_SLIDING'
+            continue
+        obj = create(cls,name,-1,parts,kind)
+        if name == 'Buried tank':
             obj.Name = 'Underground water tank | Space allowance'
             obj.Description = 'Indicative envelope only. Capacity, installation and construction to be designed.'
         elif name == 'Pond':
@@ -423,7 +505,7 @@ def validate(path):
     assert len(saved.by_type('IfcRelVoidsElement'))==n
     assert len(saved.by_type('IfcRelFillsElement'))==len(window_parts())
     all_walls=saved.by_type('IfcWall')
-    assert len([w for w in all_walls if w.Tag.startswith('WALL-')])==len(S['walls'])
+    assert len([w for w in all_walls if w.Tag.startswith(prefix)])==len(S['walls'])
     assert any(w.Tag.startswith('BOUNDARY-') for w in all_walls)
     assert len([d for d in saved.by_type('IfcDoor') if d.PredefinedType=='GATE'])==2
     assert len(saved.by_type('IfcTank'))==1

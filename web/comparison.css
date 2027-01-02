@@ -95,3 +95,24 @@
   #top #changes{right:calc(var(--edge) + 67px)}
   .comparing #layers{left:var(--edge);max-height:calc(100dvh - var(--top) - 146px)}
 }
+
+/* Use the same gate and blackout controls in the tour and the comparison. */
+#previewOptions{position:fixed;right:var(--edge);top:calc(var(--top) + 63px)}
+#previewOptions button{font-size:12px;background:var(--paper);box-shadow:0 4px 16px #12261a26;padding-inline:14px}
+#revisionList :is(strong,a){display:block;text-align:left;padding:12px;font-size:12px}
+#revisionList strong{background:#e5ede4;border-radius:10px}
+#revisionList a{color:#21554a}
+@media(max-width:760px){
+ #previewOptions{top:calc(var(--top) + 192px)}
+ #previewOptions button{min-height:36px;min-width:113px;padding:0 9px;font-size:11px}
+}
+@media(max-height:540px){
+ #previewOptions{top:calc(var(--top) + 53px);right:calc(var(--edge) + 72px)}
+}
+@media(max-width:499px) and (max-height:540px){
+ #previewOptions{top:auto;bottom:calc(var(--bottom) + 57px)}
+}
+@media(max-width:355px){
+ #compareOptions{gap:4px}
+ #revisions summary,#compareTools :is(#curtains,#gatePreview){font-size:10px;padding:7px 9px}
+}

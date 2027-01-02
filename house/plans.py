@@ -704,6 +704,8 @@ class Plan:
 
 def generate():
     scene=json.loads((OUT/'scene.json').read_text())
+    if scene['revision']!='R03':
+        raise SystemExit('Use house/current_drawings.py for the accepted courtyard design.')
     assert scene['revision']=='R03'
     doc=acad()
     pdf=Canvas(str(OUT/'Plans.pdf'),pagesize=(420*mm,297*mm),pageCompression=1)

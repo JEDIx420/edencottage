@@ -147,6 +147,30 @@ def forest_tree():
     return p
 
 
+def bamboo():
+    """Sprays at the height of each node on the modelled canes."""
+    p=Patch()
+    for i in range(4):
+        angle=2.4*i
+        axis=radial(angle)*uni(.34,.58)
+        side=axis.cross(Z).normalized()
+        rise=uni(.22,.41)
+        def at(t):return axis*t+Z*(rise*t-.16*t*t)
+        p.tube([at(t) for t in (0,.5,1)],[.009,.005,.002],4,5)
+        for j in range(9):
+            root=at(.18+j*.095)
+            run=axis*uni(.28,.53)+side*((1 if j%2 else -1)*uni(.084,.18))
+            cross=run.cross(Z).normalized()
+            down=uni(.13,.32)
+            rows=[]
+            for t in (0,.29,.58,.80,1):
+                mid=root+run*t+Z*(.088*t-down*t*t)
+                width=.024*sin(t*pi)
+                rows.append((mid-cross*width,mid+Z*(width*.25),mid+cross*width))
+            p.strips(rows,r.randrange(1,6))
+    return p
+
+
 def scatter(collection, material_fn):
     palette=[material_fn("Leaf %02d"%i, val, .58, leaf=i<7)
              for i,val in enumerate(("18422c","30512c","48632c","60782c","778435","8f9d36","897344","b29952","856e59","594c3c","9e8b77"))]
@@ -156,7 +180,7 @@ def scatter(collection, material_fn):
         key=(kind,index)
         if key not in assets:
             model={"Palm":lambda:coconut(hd=True), "Grove":lambda:coconut(hd=False),
-                   "Heliconia":lambda:rosette(True),"Fern":rosette,"Trees":forest_tree}[kind]()
+                   "Heliconia":lambda:rosette(True),"Fern":rosette,"Trees":forest_tree,"Bamboo":bamboo}[kind]()
             assets[key]=model.build(f"{kind} {index:02d}",palette)
         obj=bpy.data.objects.new(name or kind,assets[key])
         collection.objects.link(obj)

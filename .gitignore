@@ -21,3 +21,7 @@ pilot/INITIAL-WORKFLOW.md
 
 # Local Netlify project state
 .netlify/
+
+# The public release has its own sheet set. R03 remains archived.
+!docs/current/*.jpg
+!docs/current/*.zip

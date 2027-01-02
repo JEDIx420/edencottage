@@ -1,4 +1,4 @@
-"""Family views of the entry, garden, terrace and occupied rooms in the shared R03 model.
+"""Family views of the entry, garden, terrace and occupied rooms in the promoted model.
 
 Append -- --draft for small previews, and optionally --only Living,Dining to frame a subset.
 """
@@ -24,7 +24,7 @@ try:
         sc.cycles.device='GPU'
 except (ValueError,AttributeError):
     pass
-sc.cycles.samples = 4 if draft else 14
+sc.cycles.samples = 4 if draft else 10
 sc.cycles.adaptive_threshold = .042
 sc.render.resolution_x = 800 if draft else 1568
 sc.render.resolution_y = 500 if draft else 980
@@ -46,9 +46,13 @@ for obj in bpy.data.collections['06 / Distant context'].objects:
     if y < -29 and x < 13: obj.hide_render = True
 shot('Pond-and-coop')
 shot('Roof')
+sc.view_settings.exposure=.43
+shot('North-courtyard')
+sc.view_settings.exposure=.79
+shot('South-courtyard')
 for obj in bpy.data.collections['06 / Distant context'].objects:
     if obj.location.y>8: obj.hide_render=False
-sc.view_settings.exposure=1.12
+sc.view_settings.exposure=.92
 shot('Lounge')
 
 # Preserve daylight from the opening side. Raise diffuse depth inside the rooms.
@@ -56,12 +60,14 @@ for obj in bpy.data.collections['06 / Distant context'].objects:
     if obj.location.y>-29 or obj.location.y<-36.7: obj.hide_render=False
 for light in bpy.data.lights:
     if light.type=='AREA': light.color=(1.,.82,.66)
-sc.cycles.samples=6 if draft else 28
+sc.cycles.samples=6 if draft else 18
 sc.cycles.max_bounces=7
 sc.cycles.diffuse_bounces=4
-sc.view_settings.exposure=.68
+sc.view_settings.exposure=.73
 shot('Living')
 shot('Music')
 shot('Dining')
 shot('Bedroom')
 shot('Office')
+shot('Kitchen')
+shot('Master')

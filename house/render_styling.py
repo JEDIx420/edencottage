@@ -83,6 +83,7 @@ def guitar_stand(materials):
 
 
 def dress_rooms(objects, place, layers, materials):
+    mounted=any(o['name']=='Guitar mount' for o in objects)
     flowers=sprigs(materials)
     dining=Patch()
     turned(dining,[(.001,0),(.072,0),(.125,.019),(.126,.023),(.123,.025),
@@ -98,7 +99,7 @@ def dress_rooms(objects, place, layers, materials):
         w,d,h=o['size']
         level=layers[o['level']]
         name=o['name']
-        if name=='Guitar' and w>.35 and o['kind']=='ball':
+        if not mounted and name=='Guitar' and w>.35 and o['kind']=='ball':
             place('Guitar cradle and strings',guitar_stand(materials),level,(x,-y,z-.28))
         elif name in ('Vase','Centrepiece'):
             branch=place('Cut flowers',flowers,level,(x,-y,z+h*.5))

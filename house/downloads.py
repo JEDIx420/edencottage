@@ -251,6 +251,8 @@ def prepare(dest):
 
 
 def main():
+    if json.loads((SOURCE/'scene.json').read_text())['revision']!='R03':
+        raise SystemExit('Use house/publish.py for the current package. This generator is for the R03 archive.')
     for command in ("pdftoppm", "cjpeg"):
         require(which(command), f"Missing {command}. Install Poppler and libjpeg-turbo.")
     scratch = ROOT/"tmp/house"
